@@ -11,7 +11,7 @@ fun main() {
         protocol {
             broker = "default"
             topic = "sipkens/thesis/topics/test"
-            payload = 712
+            payload = true
         }
     }
 
@@ -65,7 +65,7 @@ class ProtocolBuilder() {
 
     var broker = "null"
     var topic = "sipkens/thesis/topics"
-    var payload = -1
+    var payload : Any = -1
 
     fun build() : Protocol {
         return MQTTProtocol(broker, topic, payload)
