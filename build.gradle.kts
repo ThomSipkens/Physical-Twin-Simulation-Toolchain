@@ -11,6 +11,7 @@ repositories {
 
 dependencies {
     testImplementation(kotlin("test"))
+    implementation("com.hivemq:hivemq-mqtt-client:1.3.0")
 }
 
 kotlin {
