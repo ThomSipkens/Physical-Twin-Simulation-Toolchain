@@ -17,11 +17,13 @@ fun main() {
     emulator {
         properties {
             observe {
-
+                observeVar("sensor1", 0.5)
+                observeVar("sensor2", true)
             }
 
             actuate {
-
+                actuateVar("actuator1", 0)
+                actuateVar("actuator2", false)
             }
         }
 

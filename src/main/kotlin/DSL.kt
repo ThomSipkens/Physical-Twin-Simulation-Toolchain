@@ -93,18 +93,21 @@ enum class ProtocolType {
 }
 */
 
-class DTEmulator(properties : EmulatorProperties, protocol : EmulatorProtocol, system : EmulatorSystem) {
+class DTEmulator(val properties : EmulatorProperties, val protocol : EmulatorProtocol, val system : EmulatorSystem) {
 
     fun start() {
-
+        println(properties.observables.observablesList)
+        println(properties.actuators.actuatorList)
+        if (protocol.protocol is MQTTProtocol) {
+            println("${protocol.protocol.broker} ${protocol.protocol.payload}")
+        }
+        println(system)
     }
 }
 
-class EmulatorProperties(observables : Observables, actuators: Actuators) {
+class EmulatorProperties(val observables : Observables, val actuators: Actuators)
 
-}
-
-class EmulatorProtocol(protocol : Protocol) {
+class EmulatorProtocol(val protocol : Protocol) {
 
 }
 
@@ -177,12 +180,26 @@ class SystemBuilder() {
 }
 
 class Observables() {
+    internal val observablesList = mutableListOf<DTProperty>()
 
+    fun observeVar(name : String, value : Any) {
+        observablesList.add(DTProperty(name, value, true))
+    }
+
+    //TODO, add functions for separate types. This is to avoid inference if that may not be appropriate.
 }
 
 class Actuators() {
+    internal val actuatorList = mutableListOf<DTProperty>()
 
+    fun actuateVar(name : String, value : Any) {
+        actuatorList.add(DTProperty(name, value, false))
+    }
+
+    //TODO, add functions for separate types. This is to avoid inference if that may not be appropriate.
 }
+
+data class DTProperty(val name : String, val value : Any, val observable : Boolean)
 
 class MQTTBuilder() {
     private val brokerBuilder = BrokerBuilder()
