@@ -3,103 +3,13 @@ package com.github.thomSipkens
 import com.hivemq.client.mqtt.mqtt3.Mqtt3Client
 import com.hivemq.client.mqtt.mqtt3.message.publish.Mqtt3Publish
 import java.nio.charset.StandardCharsets
-import java.util.Properties
-import java.util.concurrent.Executor
 import java.util.concurrent.Executors
 import java.util.concurrent.TimeUnit
-
-/*
-class Emulator(val protocol : Protocol) {
-
-    fun run() {
-        if (protocol is MQTTProtocol) {
-            var host = "Null"
-            var port = -1
-
-            if (protocol.broker == "default") {
-                host = "broker.hivemq.com"
-                port = 1883
-            }
-
-            val client = Mqtt3Client.builder()
-                .identifier("tester-${java.util.UUID.randomUUID()}")
-                .serverHost(host)
-                .serverPort(port)
-                .buildBlocking()
-
-            println("Connecting...")
-            client.connect()
-            println("Connected!")
-
-            client.toAsync().subscribeWith()
-                .topicFilter(protocol.topic)
-                .callback { publish: Mqtt3Publish ->
-                    val msg = String(publish.payloadAsBytes, StandardCharsets.UTF_8)
-                    println("Received: $msg")
-                }
-                .send()
-
-            println("Subscribed! Sending test...")
-
-            client.publishWith()
-                .topic(protocol.topic)
-                .payload(protocol.payload.toString().toByteArray())
-                .send()
-
-            Thread.sleep(5000)
-            client.disconnect()
-        }
-    }
-}
-
-class ProtocolBuilder() {
-
-    var broker = "null"
-    var topic = "sipkens/thesis/topics"
-    var payload : Any = -1
-
-    fun build() : Protocol {
-        return MQTTProtocol(broker, topic, payload)
-    }
-}
-
-class EmulatorBuilder {
-
-    private val protocolBuilder : ProtocolBuilder = ProtocolBuilder()
-
-    fun protocol(init : ProtocolBuilder.() -> Unit) {protocolBuilder.init() }
-
-    fun build() : Emulator {
-        return Emulator(this.protocolBuilder.build())
-    }
-}
-
-fun buildEmulator(init : EmulatorBuilder.()->Unit) : Emulator {
-    val builder = EmulatorBuilder()
-    builder.init()
-    return builder.build()
-}
-
-
-
-
-open class Protocol(val type : ProtocolType) {
-
-}
-
-class MQTTProtocol(val broker : String, val topic : String, val payload : Any) : Protocol(ProtocolType.MQTT) {
-
-}
-
-enum class ProtocolType {
-    MQTT
-}
-*/
 
 class DTEmulator(val properties : EmulatorProperties, val protocol : EmulatorProtocol, val system : EmulatorSystem) {
 
     fun start() {
-        val TOPIC = "sipkens/DSL/test"
+        val TOPIC = "sipkens/dsl/test"
         val observables = properties.observables.observablesList
         val actuators = properties.actuators.actuatorList
 
@@ -127,6 +37,18 @@ class DTEmulator(val properties : EmulatorProperties, val protocol : EmulatorPro
                         .callback { publish: Mqtt3Publish ->
                             val msg = String(publish.payloadAsBytes, StandardCharsets.UTF_8)
                             println("Received on $topic: $msg")
+
+                            actuator.value = when (actuator.value) {
+                                is Int -> msg.toIntOrNull() ?: {
+                                    actuator.value
+                                    println("failed to update on $topic because $msg was of a wrong type.")
+                                }
+                                is Boolean -> msg.toBooleanStrictOrNull() ?: {
+                                    actuator.value
+                                    println("failed to update on $topic because $msg was of a wrong type.")
+                                }
+                                else -> actuator.value
+                            }
                         }
                         .send()
 
@@ -146,10 +68,7 @@ class DTEmulator(val properties : EmulatorProperties, val protocol : EmulatorPro
                         println("Updated to $topic: ${observe.value}")
                     }
                 }, 5000L, payload.cooldown, TimeUnit.MILLISECONDS)
-
-
             }
-
         }
     }
 }
@@ -248,7 +167,7 @@ class Actuators() {
     //TODO, add functions for separate types. This is to avoid inference if that may not be appropriate.
 }
 
-data class DTProperty(val name : String, val value : Any, val observable : Boolean)
+data class DTProperty(val name : String, var value : Any, val observable : Boolean)
 
 class MQTTBuilder() {
     private val brokerBuilder = BrokerBuilder()

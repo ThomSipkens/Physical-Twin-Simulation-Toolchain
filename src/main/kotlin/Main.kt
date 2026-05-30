@@ -1,18 +1,5 @@
 package com.github.thomSipkens
 
-/*
-fun main() {
-    val emulator = buildEmulator {
-        protocol {
-            broker = "default"
-            topic = "sipkens/thesis/topics/test"
-            payload = true
-        }
-    }
-    emulator.run()
-}
-*/
-
 fun main() {
     emulator {
         properties {
