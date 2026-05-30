@@ -39,7 +39,7 @@ fun main() {
                     // how is data shared: plain defaults to single topic per var, JSON can be single or combined topic
                     plaintext()
                     // Shared cooldown for all observables
-                    cooldown = 10
+                    cooldown = 3000
                 }
             }
         }

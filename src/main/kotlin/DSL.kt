@@ -4,6 +4,9 @@ import com.hivemq.client.mqtt.mqtt3.Mqtt3Client
 import com.hivemq.client.mqtt.mqtt3.message.publish.Mqtt3Publish
 import java.nio.charset.StandardCharsets
 import java.util.Properties
+import java.util.concurrent.Executor
+import java.util.concurrent.Executors
+import java.util.concurrent.TimeUnit
 
 /*
 class Emulator(val protocol : Protocol) {
@@ -96,12 +99,58 @@ enum class ProtocolType {
 class DTEmulator(val properties : EmulatorProperties, val protocol : EmulatorProtocol, val system : EmulatorSystem) {
 
     fun start() {
-        println(properties.observables.observablesList)
-        println(properties.actuators.actuatorList)
+        val TOPIC = "sipkens/DSL/test"
+        val observables = properties.observables.observablesList
+        val actuators = properties.actuators.actuatorList
+
+        println("Observables: $observables")
+        println("Actuators: $actuators")
+
         if (protocol.protocol is MQTTProtocol) {
-            println("${protocol.protocol.broker} ${protocol.protocol.payload}")
+            with(protocol.protocol) {
+                println("Broker and payload: $broker $payload")
+
+                val client = Mqtt3Client.builder()
+                    .identifier("tester-${java.util.UUID.randomUUID()}")
+                    .serverHost(broker.host)
+                    .serverPort(broker.port)
+                    .buildBlocking()
+
+                println("Connecting to broker...")
+                client.connect()
+                println("Connected!")
+
+                for (actuator in actuators) {
+                    val topic = TOPIC + "/in/" + actuator.name
+                    client.toAsync().subscribeWith()
+                        .topicFilter(topic)
+                        .callback { publish: Mqtt3Publish ->
+                            val msg = String(publish.payloadAsBytes, StandardCharsets.UTF_8)
+                            println("Received on $topic: $msg")
+                        }
+                        .send()
+
+                    println("Subscribed to $topic")
+                }
+
+                val scheduler = Executors.newSingleThreadScheduledExecutor()
+
+                scheduler.scheduleAtFixedRate({
+                    for (observe in actuators + observables) {
+                        val topic = TOPIC + "/out/" + observe.name
+                        client.publishWith()
+                            .topic(topic)
+                            .payload(observe.value.toString().toByteArray())
+                            .send()
+
+                        println("Updated to $topic: ${observe.value}")
+                    }
+                }, 5000L, payload.cooldown, TimeUnit.MILLISECONDS)
+
+
+            }
+
         }
-        println(system)
     }
 }
 
@@ -250,7 +299,7 @@ data class Broker(val host : String, val port : Int)
 
 class PayloadBuilder() {
     var type : PayloadType = PayloadType.PLAINTEXT
-    var cooldown : Int = 1000
+    var cooldown : Long = 5000
 
     fun plaintext() {
         type = PayloadType.PLAINTEXT
@@ -269,7 +318,7 @@ class PayloadBuilder() {
     }
 }
 
-data class Payload(val type : PayloadType, val cooldown : Int)
+data class Payload(val type : PayloadType, val cooldown : Long)
 
 enum class PayloadType {
     PLAINTEXT, SINGLEJSON, SHAREDJSON
