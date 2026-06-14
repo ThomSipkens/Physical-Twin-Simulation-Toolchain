@@ -150,21 +150,129 @@ class SystemBuilder() {
 class Observables() {
     internal val observablesList = mutableListOf<DTProperty>()
 
+    /**
+     * Defines a system variable that can only be observed by external connections.
+     * The type is inferred: use type-specific functions if this may cause issues.
+     */
     fun observeVar(name : String, value : Any) {
         observablesList.add(DTProperty(name, value, true))
     }
 
-    //TODO, add functions for separate types. This is to avoid inference if that may not be appropriate.
+    fun byteVar(name : String, value : Byte) {
+        observablesList.add(DTProperty(name, value, true))
+    }
+
+    fun shortVar(name : String, value : Short) {
+        observablesList.add(DTProperty(name, value, true))
+    }
+
+    fun intVar(name : String, value : Int) {
+        observablesList.add(DTProperty(name, value, true))
+    }
+
+    fun longVar(name : String, value : Long) {
+        observablesList.add(DTProperty(name, value, true))
+    }
+
+    fun floatVar(name : String, value : Float) {
+        observablesList.add(DTProperty(name, value, true))
+    }
+
+    fun doubleVar(name : String, value : Double) {
+        observablesList.add(DTProperty(name, value, true))
+    }
+
+    fun uByteVar(name : String, value : UByte) {
+        observablesList.add(DTProperty(name, value, true))
+    }
+
+    fun uShortVar(name : String, value : UShort) {
+        observablesList.add(DTProperty(name, value, true))
+    }
+
+    fun uIntVar(name: String, value: UInt) {
+        observablesList.add(DTProperty(name, value, true))
+    }
+
+    fun uLongVar(name : String, value : ULong) {
+        observablesList.add(DTProperty(name, value, true))
+    }
+
+    fun boolVar(name : String, value : Boolean) {
+        observablesList.add(DTProperty(name, value, true))
+    }
+
+    fun charVar(name : String, value : Char) {
+        observablesList.add(DTProperty(name, value, true))
+    }
+
+    fun stringVar(name : String, value : String) {
+        observablesList.add(DTProperty(name, value, true))
+    }
 }
 
 class Actuators() {
     internal val actuatorList = mutableListOf<DTProperty>()
 
+    /**
+     * Defines a system variable that can be observed and mutated by external connections.
+     * The type is inferred: use type-specific functions if this may cause issues.
+     */
     fun actuateVar(name : String, value : Any) {
         actuatorList.add(DTProperty(name, value, false))
     }
 
-    //TODO, add functions for separate types. This is to avoid inference if that may not be appropriate.
+    fun byteVar(name : String, value : Byte) {
+        actuatorList.add(DTProperty(name, value, false))
+    }
+
+    fun shortVar(name : String, value : Short) {
+        actuatorList.add(DTProperty(name, value, false))
+    }
+
+    fun intVar(name : String, value : Int) {
+        actuatorList.add(DTProperty(name, value, false))
+    }
+
+    fun longVar(name : String, value : Long) {
+        actuatorList.add(DTProperty(name, value, false))
+    }
+
+    fun floatVar(name : String, value : Float) {
+        actuatorList.add(DTProperty(name, value, false))
+    }
+
+    fun doubleVar(name : String, value : Double) {
+        actuatorList.add(DTProperty(name, value, false))
+    }
+
+    fun uByteVar(name : String, value : UByte) {
+        actuatorList.add(DTProperty(name, value, false))
+    }
+
+    fun uShortVar(name : String, value : UShort) {
+        actuatorList.add(DTProperty(name, value, false))
+    }
+
+    fun uIntVar(name: String, value: UInt) {
+        actuatorList.add(DTProperty(name, value, false))
+    }
+
+    fun uLongVar(name : String, value : ULong) {
+        actuatorList.add(DTProperty(name, value, false))
+    }
+
+    fun boolVar(name : String, value : Boolean) {
+        actuatorList.add(DTProperty(name, value, false))
+    }
+
+    fun charVar(name : String, value : Char) {
+        actuatorList.add(DTProperty(name, value, false))
+    }
+
+    fun stringVar(name : String, value : String) {
+        actuatorList.add(DTProperty(name, value, false))
+    }
 }
 
 data class DTProperty(val name : String, var value : Any, val observable : Boolean)
