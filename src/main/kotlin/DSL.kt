@@ -2,19 +2,46 @@ package com.github.thomSipkens
 
 import com.hivemq.client.mqtt.mqtt3.Mqtt3Client
 import com.hivemq.client.mqtt.mqtt3.message.publish.Mqtt3Publish
+import io.ktor.server.application.Application
+import io.ktor.server.application.install
 import java.nio.charset.StandardCharsets
 import java.util.concurrent.Executors
 import java.util.concurrent.TimeUnit
 
+
+import io.ktor.server.engine.*
+import io.ktor.server.cio.CIO as ServerCIO
+import io.ktor.server.routing.*
+import io.ktor.server.websocket.webSocket
+import io.ktor.server.websocket.WebSockets as ServerWebSockets
+
+import io.ktor.client.plugins.websocket.WebSockets as ClientWebSockets
+import io.ktor.client.HttpClient
+import io.ktor.client.engine.cio.CIO as ClientCIO
+import io.ktor.client.plugins.websocket.webSocket as clientWebSocket
+
+import io.ktor.websocket.Frame
+import io.ktor.websocket.readText
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.channels.consumeEach
+import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.runBlocking
+
+import io.ktor.server.websocket.DefaultWebSocketServerSession
+import java.util.Collections
+
 class DTEmulator(val properties : EmulatorProperties, val protocol : EmulatorProtocol, val system : EmulatorSystem) {
 
-    fun start() {
+    fun start() = runBlocking {
         val TOPIC = "sipkens/dsl/test"
         val observables = properties.observables.observablesList
         val actuators = properties.actuators.actuatorList
 
         println("Observables: $observables")
         println("Actuators: $actuators")
+
 
         if (protocol.protocol is MQTTProtocol) {
             with(protocol.protocol) {
@@ -69,7 +96,98 @@ class DTEmulator(val properties : EmulatorProperties, val protocol : EmulatorPro
                     }
                 }, 5000L, payload.cooldown, TimeUnit.MILLISECONDS)
             }
+        } else if (protocol.protocol is WebSocketProtocol) {
+            coroutineScope {
+                launch(Dispatchers.IO) {
+                    println("[SYSTEM]: Starting WebServer...")
+                    startWebsocketServer(port = protocol.protocol.port)
+                }
+
+                delay(1000)
+
+                launch(Dispatchers.IO) {
+                    println("[SYSTEM]: Starting WebClient...")
+                    startWebsocketClient(url = protocol.protocol.url, cooldown = protocol.protocol.cooldown)
+                }
+            }
         }
+    }
+}
+
+val connectedClients: MutableSet<DefaultWebSocketServerSession> = Collections.synchronizedSet(LinkedHashSet())
+
+fun startWebsocketServer(port: Int) {
+    embeddedServer(ServerCIO, port = port) {
+        install(ServerWebSockets)
+
+        routing {
+            webSocket("/test") {
+                connectedClients.add(this)
+                println("[SERVER]: A new client connected! Total clients: ${connectedClients.size}")
+
+                try {
+                    incoming.consumeEach { frame ->
+                        if (frame is Frame.Text) {
+                            val textReceived = frame.readText()
+                            println("[SERVER] Broadcast routing payload: $textReceived")
+
+                            val currentSession = this
+                            connectedClients.forEach { client ->
+                                if (client != currentSession) {
+                                    client.send(Frame.Text(textReceived))
+                                }
+                            }
+                        }
+                    }
+                } catch (e: Exception) {
+                    println("[SERVER]: Connection lost with a client.")
+                } finally {
+                    connectedClients.remove(this)
+                    println("[SERVER]: Client left. Total remaining: ${connectedClients.size}")
+                }
+            }
+        }
+    }.start(wait = false)
+    println("[SERVER]: Broadcast Engine is listening on port $port...")
+}
+
+suspend fun startWebsocketClient(url: String, cooldown: Long) {
+    // Fixed: Properly installed the client plugin inside the block!
+    val client = HttpClient(ClientCIO) {
+        install(ClientWebSockets)
+    }
+
+    try {
+        client.clientWebSocket(url) {
+            println("[CLIENT]: Connected successfully to -> $url")
+
+            // Parallel background pipeline for active sending
+            launch {
+                var count = 0
+                while (true) {
+                    val payload = "{\"internal\": \"value\": ${20 - count}}"
+                    send(Frame.Text(payload))
+                    println("[CLIENT] Sending update #$count")
+
+                    count++
+                    delay(cooldown)
+                }
+            }
+
+            send(Frame.Text("{\"event\": \"engine_started\"}"))
+
+            // Continuous message consumer loop
+            incoming.consumeEach { frame ->
+                if (frame is Frame.Text) {
+                    val message = frame.readText()
+                    println("[CLIENT] Received from Host: $message")
+                }
+            }
+        }
+    } catch (e: Exception) {
+        println("[CLIENT CRITICAL ERROR]: ${e.localizedMessage}")
+    } finally {
+        client.close()
     }
 }
 
@@ -131,13 +249,24 @@ class PropertiesBuilder() {
 
 class ProtocolBuilder() {
     private val mqttBuilder = MQTTBuilder()
+    private val webSocketBuilder = WebSocketBuilder()
+    private var protocolType = ProtocolType.MQTT
 
     fun MQTT(init : MQTTBuilder.() -> Unit) {
         mqttBuilder.init()
+        protocolType = ProtocolType.MQTT
+    }
+
+    fun websocket(init : WebSocketBuilder.() -> Unit) {
+        webSocketBuilder.init()
+        protocolType = ProtocolType.WEBSOCKET
     }
 
     fun build() : EmulatorProtocol {
-        return EmulatorProtocol(mqttBuilder.build())
+        return when (protocolType) {
+            ProtocolType.MQTT -> EmulatorProtocol(mqttBuilder.build())
+            ProtocolType.WEBSOCKET -> EmulatorProtocol(webSocketBuilder.build())
+        }
     }
 }
 
@@ -302,15 +431,45 @@ class MQTTProtocol(val broker : Broker, val payload : Payload) : Protocol(Protoc
 
 }
 
+class WebSocketProtocol(val url : String, val port : Int, val cooldown: Long) : Protocol(ProtocolType.WEBSOCKET)
+
+class WebSocketBuilder() {
+    var url : String = "ws://localhost:8080/test"
+    var port : Int = 8080
+    var cooldown : Long = 5000L
+
+    fun local(appendix : String, customPort : Int) {
+        url = "ws://localhost:$customPort/$appendix"
+        port = customPort
+    }
+
+    fun custom(customUrl : String, customPort : Int) {
+        if (":$customPort" in customUrl) {
+            url = customUrl
+            port = customPort
+        } else {
+            println("$customPort does not match with $customUrl - Using default local server (ws://localhost:8080/test)")
+        }
+    }
+
+    fun cooldown(cooldown : Long) {
+        this.cooldown = cooldown
+    }
+
+    fun build() : WebSocketProtocol {
+        return WebSocketProtocol(url, port, cooldown)
+    }
+}
+
 enum class ProtocolType {
-    MQTT
+    MQTT, WEBSOCKET
 }
 
 class BrokerBuilder {
     var host : String = "broker.hivemq.com"
     var port : Int = 1883
 
-    fun default() {
+    fun local() {
         host = "broker.hivemq.com"
         port = 1883
     }
@@ -327,6 +486,8 @@ data class Broker(val host : String, val port : Int)
 class PayloadBuilder() {
     var type : PayloadType = PayloadType.PLAINTEXT
     var cooldown : Long = 5000
+
+    fun cooldown(cooldown : Long) = apply { this.cooldown = cooldown }
 
     fun plaintext() {
         type = PayloadType.PLAINTEXT

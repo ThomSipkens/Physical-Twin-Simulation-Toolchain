@@ -26,7 +26,7 @@ fun main() {
                     // You don't have to define the broker, but can do for clarity
 
                     // Default
-                    default()
+                    local()
 
                     // Custom with variables
                     host = "broker.hivemq.com"
@@ -40,7 +40,14 @@ fun main() {
                     plaintext()
                     // Shared cooldown for all observables
                     cooldown = 3000
+                    cooldown(3000)
                 }
+            }
+
+            websocket {
+                local("test", 8080)
+                custom("ws://localhost:8080/test", 8080)
+                cooldown(3000)
             }
         }
 
