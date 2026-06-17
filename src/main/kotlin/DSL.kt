@@ -2,7 +2,6 @@ package com.github.thomSipkens
 
 import com.hivemq.client.mqtt.mqtt3.Mqtt3Client
 import com.hivemq.client.mqtt.mqtt3.message.publish.Mqtt3Publish
-import io.ktor.server.application.Application
 import io.ktor.server.application.install
 import java.nio.charset.StandardCharsets
 import java.util.concurrent.Executors
@@ -31,6 +30,7 @@ import kotlinx.coroutines.runBlocking
 
 import io.ktor.server.websocket.DefaultWebSocketServerSession
 import java.util.Collections
+import kotlin.collections.mutableListOf
 
 class DTEmulator(val properties : EmulatorProperties, val protocol : EmulatorProtocol, val system : EmulatorSystem) {
 
@@ -129,7 +129,7 @@ fun startWebsocketServer(port: Int) {
                     incoming.consumeEach { frame ->
                         if (frame is Frame.Text) {
                             val textReceived = frame.readText()
-                            println("[SERVER] Broadcast routing payload: $textReceived")
+                            println("[SERVER] Broadcast: $textReceived")
 
                             val currentSession = this
                             connectedClients.forEach { client ->
@@ -180,7 +180,7 @@ suspend fun startWebsocketClient(url: String, cooldown: Long) {
             incoming.consumeEach { frame ->
                 if (frame is Frame.Text) {
                     val message = frame.readText()
-                    println("[CLIENT] Received from Host: $message")
+                    println("[CLIENT] Received from Server: $message")
                 }
             }
         }
@@ -271,9 +271,19 @@ class ProtocolBuilder() {
 }
 
 class SystemBuilder() {
+    private val moduleBuilder = ModuleBuilder()
+
+    fun module(init : ModuleBuilder.() -> Unit) {
+        moduleBuilder.init()
+    }
+
     fun build() : EmulatorSystem {
         return EmulatorSystem()
     }
+}
+
+class ModuleBuilder() {
+
 }
 
 class Observables() {
