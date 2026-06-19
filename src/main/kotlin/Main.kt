@@ -22,6 +22,7 @@ fun main() {
         }
 
         protocol {
+            // We will try to allow multiple protocols at the same time, if the user may want that
             MQTT {
                 broker {
                     // You don't have to define the broker, but can do for clarity
@@ -59,9 +60,27 @@ fun main() {
         }
 
         system {
-            // Have access to properties here
+            // You don't have direct access here to the variables due to the structure, but giving the access here through
+            // some backend would be too confusing. Just using strings works well and is often seen in other DSLs.
 
-            module {
+            // Shared between the subsystems, not exposed to the outside world
+            sharedVar("i", 0)
+            sharedStringVar("j", "ACTIVE")
+
+            subsystem("A") {
+                // Available only to the subsystem, not exposed to the outside world
+                internalVar("k", 0)
+
+                // Rules that will be evaluated and executed every step
+                rules {
+                    rule()
+                }
+            }
+
+            subsystem("B") {
+
+
+
             }
         }
     }.start()

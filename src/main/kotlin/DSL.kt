@@ -197,7 +197,7 @@ class EmulatorProtocol(val protocol : Protocol) {
 
 }
 
-class EmulatorSystem() {
+class EmulatorSystem(val subSystems : List<SubSystem>) {
 
 }
 
@@ -271,21 +271,117 @@ class ProtocolBuilder() {
 }
 
 class SystemBuilder() {
-    private val moduleBuilder = ModuleBuilder()
+    private val subSystemBuilders = mutableListOf<SubSystemBuilder>()
+    private val internalSharedVars = mutableMapOf<String, Any>()
 
-    fun module(init : ModuleBuilder.() -> Unit) {
-        moduleBuilder.init()
+    fun sharedVar(name : String, value : Any) {
+        if (internalSharedVars.containsKey(name)) {
+            println("[System] Internal shared variable: $name is defined multiple times. It will be overwritten.")
+        }
+        internalSharedVars[name] = value
+    }
+
+    fun sharedByteVar(name : String, value : Byte) {
+        sharedVar(name, value)
+    }
+
+    fun sharedShortVar(name : String, value : Short) {
+        sharedVar(name, value)
+    }
+
+    fun sharedIntVar(name : String, value : Int) {
+        sharedVar(name, value)
+    }
+
+    fun sharedLongVar(name : String, value : Long) {
+        sharedVar(name, value)
+    }
+
+    fun sharedFloatVar(name : String, value : Float) {
+
+    }
+
+    fun sharedDoubleVar(name : String, value : Double) {
+        sharedVar(name, value)
+    }
+
+    fun sharedUByteVar(name : String, value : UByte) {
+        sharedVar(name, value)
+    }
+
+    fun sharedUShortVar(name : String, value : UShort) {
+        sharedVar(name, value)
+    }
+
+    fun sharedUIntVar(name : String, value : UInt) {
+        sharedVar(name, value)
+    }
+
+    fun sharedULongVar(name : String, value : ULong) {
+        sharedVar(name, value)
+    }
+
+    fun sharedBoolVar(name : String, value : Boolean) {
+        sharedVar(name, value)
+    }
+
+    fun sharedCharVar(name : String, value : Char) {
+        sharedVar(name, value)
+    }
+
+    fun sharedStringVar(name : String, value : String) {
+        sharedVar(name, value)
+    }
+
+    fun subsystem(name : String, init : SubSystemBuilder.() -> Unit) {
+        val subSystemBuilder = SubSystemBuilder(name)
+        subSystemBuilder.init()
+        subSystemBuilders.add(subSystemBuilder)
     }
 
     fun build() : EmulatorSystem {
-        return EmulatorSystem()
+        val subSystems : List<SubSystem> = subSystemBuilders.map { it.build() }
+        return EmulatorSystem(subSystems)
     }
 }
 
-class ModuleBuilder() {
+class SubSystemBuilder(val subSystemName : String) {
+    private val rulesBuilder = RulesBuilder()
+    private val internalVars = mutableMapOf<String, Any>()
+
+    fun internalVar(name : String, value : Any) {
+        if (internalVars.containsKey(name)) {
+            println("[SubSystem $subSystemName] Internal Var: $name is defined multiple times. It will be overwritten.")
+        }
+        internalVars[name] = value
+    }
+
+    fun rules(init : RulesBuilder.() -> Unit) {
+        rulesBuilder.init()
+    }
+
+    fun build() : SubSystem {
+        return SubSystem()
+    }
+}
+
+class RulesBuilder() {
+    private val rules = mutableListOf<SystemRule>()
+
+    fun rule() {
+        rules.add(SystemRule())
+    }
+}
+
+class SystemRule() {
 
 }
 
+class SubSystem() {
+
+}
+
+//TODO Make sure that variables can not be defined multiple times
 class Observables() {
     internal val observablesList = mutableListOf<DTProperty>()
 
@@ -298,58 +394,59 @@ class Observables() {
     }
 
     fun byteVar(name : String, value : Byte) {
-        observablesList.add(DTProperty(name, value, true))
+        observeVar(name, value)
     }
 
     fun shortVar(name : String, value : Short) {
-        observablesList.add(DTProperty(name, value, true))
+        observeVar(name, value)
     }
 
     fun intVar(name : String, value : Int) {
-        observablesList.add(DTProperty(name, value, true))
+        observeVar(name, value)
     }
 
     fun longVar(name : String, value : Long) {
-        observablesList.add(DTProperty(name, value, true))
+        observeVar(name, value)
     }
 
     fun floatVar(name : String, value : Float) {
-        observablesList.add(DTProperty(name, value, true))
+        observeVar(name, value)
     }
 
     fun doubleVar(name : String, value : Double) {
-        observablesList.add(DTProperty(name, value, true))
+        observeVar(name, value)
     }
 
     fun uByteVar(name : String, value : UByte) {
-        observablesList.add(DTProperty(name, value, true))
+        observeVar(name, value)
     }
 
     fun uShortVar(name : String, value : UShort) {
-        observablesList.add(DTProperty(name, value, true))
+        observeVar(name, value)
     }
 
     fun uIntVar(name: String, value: UInt) {
-        observablesList.add(DTProperty(name, value, true))
+        observeVar(name, value)
     }
 
     fun uLongVar(name : String, value : ULong) {
-        observablesList.add(DTProperty(name, value, true))
+        observeVar(name, value)
     }
 
     fun boolVar(name : String, value : Boolean) {
-        observablesList.add(DTProperty(name, value, true))
+        observeVar(name, value)
     }
 
     fun charVar(name : String, value : Char) {
-        observablesList.add(DTProperty(name, value, true))
+        observeVar(name, value)
     }
 
     fun stringVar(name : String, value : String) {
-        observablesList.add(DTProperty(name, value, true))
+        observeVar(name, value)
     }
 }
 
+//TODO Make sure that variables can not be defined multiple times
 class Actuators() {
     internal val actuatorList = mutableListOf<DTProperty>()
 
@@ -362,55 +459,55 @@ class Actuators() {
     }
 
     fun byteVar(name : String, value : Byte) {
-        actuatorList.add(DTProperty(name, value, false))
+        actuateVar(name, value)
     }
 
     fun shortVar(name : String, value : Short) {
-        actuatorList.add(DTProperty(name, value, false))
+        actuateVar(name, value)
     }
 
     fun intVar(name : String, value : Int) {
-        actuatorList.add(DTProperty(name, value, false))
+        actuateVar(name, value)
     }
 
     fun longVar(name : String, value : Long) {
-        actuatorList.add(DTProperty(name, value, false))
+        actuateVar(name, value)
     }
 
     fun floatVar(name : String, value : Float) {
-        actuatorList.add(DTProperty(name, value, false))
+        actuateVar(name, value)
     }
 
     fun doubleVar(name : String, value : Double) {
-        actuatorList.add(DTProperty(name, value, false))
+        actuateVar(name, value)
     }
 
     fun uByteVar(name : String, value : UByte) {
-        actuatorList.add(DTProperty(name, value, false))
+        actuateVar(name, value)
     }
 
     fun uShortVar(name : String, value : UShort) {
-        actuatorList.add(DTProperty(name, value, false))
+        actuateVar(name, value)
     }
 
     fun uIntVar(name: String, value: UInt) {
-        actuatorList.add(DTProperty(name, value, false))
+        actuateVar(name, value)
     }
 
     fun uLongVar(name : String, value : ULong) {
-        actuatorList.add(DTProperty(name, value, false))
+        actuateVar(name, value)
     }
 
     fun boolVar(name : String, value : Boolean) {
-        actuatorList.add(DTProperty(name, value, false))
+        actuateVar(name, value)
     }
 
     fun charVar(name : String, value : Char) {
-        actuatorList.add(DTProperty(name, value, false))
+        actuateVar(name, value)
     }
 
     fun stringVar(name : String, value : String) {
-        actuatorList.add(DTProperty(name, value, false))
+        actuateVar(name, value)
     }
 }
 

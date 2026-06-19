@@ -5,6 +5,7 @@
   </component>
   <component name="ChangeListManager">
     <list default="true" id="3676ba03-3307-46cd-b6c2-bb72465e42ec" name="Changes" comment="">
+      <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/src/main/kotlin/DSL.kt" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/kotlin/DSL.kt" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/src/main/kotlin/Main.kt" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/kotlin/Main.kt" afterDir="false" />
     </list>
@@ -68,7 +69,9 @@
       <workItem from="1781528576757" duration="3418000" />
       <workItem from="1781608802245" duration="1590000" />
       <workItem from="1781683157639" duration="828000" />
-      <workItem from="1781696903402" duration="5951000" />
+      <workItem from="1781696903402" duration="6052000" />
+      <workItem from="1781791494427" duration="646000" />
+      <workItem from="1781865292304" duration="5428000" />
     </task>
     <servers />
   </component>
