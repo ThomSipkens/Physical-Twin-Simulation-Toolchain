@@ -368,17 +368,79 @@ class SubSystemBuilder(val subSystemName : String) {
 class RulesBuilder() {
     private val rules = mutableListOf<SystemRule>()
 
-    fun rule() {
-        rules.add(SystemRule())
+
+    fun rule(ruleCondition: RuleCondition = DefaultRuleCondition(), init: RuleBuilder.() -> Unit) {
+        val ruleBuilder = RuleBuilder(ruleCondition)
+        ruleBuilder.init()
+        rules.add(ruleBuilder.build())
     }
 }
 
-class SystemRule() {
+class RuleBuilder(val ruleCondition: RuleCondition) {
+    private var ruleUpdate = RuleUpdate()
 
+    infix fun String.becomes(ruleExpression: RuleExpression) {
+
+    }
+
+    infix fun String.increases(ruleExpression: RuleExpression) {
+
+    }
+
+    infix fun String.decreases(ruleExpression: RuleExpression) {
+
+    }
+
+    fun build() : SystemRule{
+        return SystemRule(ruleCondition, ruleUpdate)
+    }
+}
+
+interface RuleCondition {
+    // Default condition should be true
+    fun evaluate(state : State) : Boolean
+}
+
+class DefaultRuleCondition : RuleCondition {
+    override fun evaluate(state : State) : Boolean {
+        return true
+    }
+}
+
+class EqualsRuleCondition(val varName : String, val targetValue : Any) : RuleCondition {
+    override fun evaluate(state : State) : Boolean {
+        val value = state.getValue(varName)
+
+        if (value::class == targetValue::class) {
+            return value == targetValue
+        } else {
+            //TODO Error, something went wrong
+            return false
+        }
+    }
+}
+
+class RuleExpression() {
+    // For updates
+}
+
+class RuleUpdate() {
+
+}
+
+class SystemRule(ruleCondition: RuleCondition, ruleUpdate: RuleUpdate) {
 }
 
 class SubSystem() {
 
+}
+
+class State(val properties : EmulatorProperties, val system : EmulatorSystem) {
+
+    fun getValue(varName : String) : Any {
+        // TODO value lookup
+        return true
+    }
 }
 
 //TODO Make sure that variables can not be defined multiple times

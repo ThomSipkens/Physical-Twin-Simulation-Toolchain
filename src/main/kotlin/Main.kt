@@ -71,9 +71,29 @@ fun main() {
                 // Available only to the subsystem, not exposed to the outside world
                 internalVar("k", 0)
 
-                // Rules that will be evaluated and executed every step
+                // Rules that will be evaluated and executed every step. This is based on the previous state
+                // It is important to consider when state updates may take place. What if they happen during evaluation?
+                // The state may have to be locked/stored when evaluation starts (perhaps receives changes happen right after
                 rules {
-                    rule()
+                    rule {
+                        // Could put it in here
+                        condition {
+                            "i" equals 0 and "k" equals 0
+                        }
+
+                        action {
+                            println("This is the situation")
+                            "i" increases 1
+                            "j" decreases 1
+                        }
+
+                    }
+                    rule() {
+                        "i" increases 1
+                        "i" decreases 1
+                    }
+
+
                 }
             }
 
