@@ -197,7 +197,7 @@ class EmulatorProtocol(val protocol : Protocol) {
 
 }
 
-class EmulatorSystem(val subSystems : List<SubSystem>) {
+class EmulatorSystem(val sharedInternalVars : MutableMap<String, Any>, val subSystems : List<SubSystem>) {
 
 }
 
@@ -341,7 +341,7 @@ class SystemBuilder() {
 
     fun build() : EmulatorSystem {
         val subSystems : List<SubSystem> = subSystemBuilders.map { it.build() }
-        return EmulatorSystem(subSystems)
+        return EmulatorSystem(internalSharedVars, subSystems)
     }
 }
 
@@ -361,38 +361,58 @@ class SubSystemBuilder(val subSystemName : String) {
     }
 
     fun build() : SubSystem {
-        return SubSystem()
+        return SubSystem(internalVars, rulesBuilder.build())
     }
 }
 
 class RulesBuilder() {
     private val rules = mutableListOf<SystemRule>()
 
-
-    fun rule(ruleCondition: RuleCondition = DefaultRuleCondition(), init: RuleBuilder.() -> Unit) {
-        val ruleBuilder = RuleBuilder(ruleCondition)
+    fun rule(init: RuleBuilder.() -> Unit) {
+        val ruleBuilder = RuleBuilder()
         ruleBuilder.init()
         rules.add(ruleBuilder.build())
     }
+
+    fun build() : List<SystemRule> {
+        return rules.toList()
+    }
 }
 
-class RuleBuilder(val ruleCondition: RuleCondition) {
-    private var ruleUpdate = RuleUpdate()
+class RuleBuilder() {
+    private val actionsBuilder = ActionsBuilder()
+    private val conditionBuilder = ConditionBuilder()
 
-    infix fun String.becomes(ruleExpression: RuleExpression) {
-
+    fun condition(init: ConditionBuilder.() -> Unit) {
+        conditionBuilder.init()
     }
 
-    infix fun String.increases(ruleExpression: RuleExpression) {
-
-    }
-
-    infix fun String.decreases(ruleExpression: RuleExpression) {
-
+    fun action(init: ActionsBuilder.() -> Unit) {
+        actionsBuilder.init()
     }
 
     fun build() : SystemRule{
-        return SystemRule(ruleCondition, ruleUpdate)
+        return SystemRule(conditionBuilder.build(), RuleUpdate(actionsBuilder.build()))
+    }
+}
+
+class ConditionBuilder() {
+    private var ruleCondition : RuleCondition = DefaultRuleCondition()
+
+    fun evaluate(condition: RuleCondition) {
+        this.ruleCondition = condition
+    }
+
+    infix fun String.eq(target : Any) : RuleCondition {
+        return EqualsRuleCondition(this, target)
+    }
+
+    infix fun RuleCondition.and(target: RuleCondition) : RuleCondition {
+        return AndRuleCondition(this, target)
+    }
+
+    fun build() : RuleCondition {
+        return ruleCondition
     }
 }
 
@@ -420,19 +440,44 @@ class EqualsRuleCondition(val varName : String, val targetValue : Any) : RuleCon
     }
 }
 
+class AndRuleCondition(val inputCondition : RuleCondition, val targetCondition : RuleCondition) : RuleCondition {
+    override fun evaluate(state : State) : Boolean {
+        return inputCondition.evaluate(state) && targetCondition.evaluate(state)
+    }
+}
+
 class RuleExpression() {
     // For updates
 }
 
-class RuleUpdate() {
+class RuleUpdate(val actions : MutableList<RuleExpression>) {
+}
+
+class SystemRule(val ruleCondition: RuleCondition, val ruleUpdate: RuleUpdate) {
+}
+
+class SubSystem(val internalVars : MutableMap<String, Any>, val rules : List<SystemRule>) {
 
 }
 
-class SystemRule(ruleCondition: RuleCondition, ruleUpdate: RuleUpdate) {
-}
+class ActionsBuilder() {
+    private val actions = mutableListOf<RuleExpression>()
 
-class SubSystem() {
+    infix fun String.becomes(ruleExpression: RuleExpression) {
 
+    }
+
+    infix fun String.increases(ruleExpression: RuleExpression) {
+
+    }
+
+    infix fun String.decreases(ruleExpression: RuleExpression) {
+
+    }
+
+    fun build(): MutableList<RuleExpression> {
+        return actions
+    }
 }
 
 class State(val properties : EmulatorProperties, val system : EmulatorSystem) {

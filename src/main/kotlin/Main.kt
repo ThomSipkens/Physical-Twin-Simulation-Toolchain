@@ -76,24 +76,20 @@ fun main() {
                 // The state may have to be locked/stored when evaluation starts (perhaps receives changes happen right after
                 rules {
                     rule {
-                        // Could put it in here
+
+                        // Had to put it in parenthesis to force a format that works. Line by line has many ways of failing
+                        // Also, the functions are defined in a way that it may throw errors if you don't use parentesis
+                        // correctly within the condition.
                         condition {
-                            "i" equals 0 and "k" equals 0
+                            evaluate(("i" eq 0) and ("k" eq 0))
                         }
-
+                        // Here we can assume AND between the lines, unlike the condition
                         action {
-                            println("This is the situation")
-                            "i" increases 1
-                            "j" decreases 1
+                            //update("i" increases 1)
+                            //update("j" decreases 1)
                         }
 
                     }
-                    rule() {
-                        "i" increases 1
-                        "i" decreases 1
-                    }
-
-
                 }
             }
 
