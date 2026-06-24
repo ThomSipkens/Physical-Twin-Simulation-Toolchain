@@ -458,7 +458,7 @@ interface RuleExpression {
 // TODO Make sure overflows are detected, which leads to wrapping around.
 class VariablePlusRuleExpression(val varName : String, val value : Comparable<Any>) : RuleExpression {
     override fun compute(state : State) : Number {
-
+        
         return when (val currentValue = state.getValue(varName)) {
             is Byte -> {
                 when (value) {
@@ -505,7 +505,10 @@ fun checkOverflow(var1 : Comparable<*>, var2 : Comparable<*>, operator : String)
                 "+" -> return (v1.toInt() + v2.toInt() > Byte.MAX_VALUE) || (v1.toInt() + v2.toInt() < Byte.MIN_VALUE)
                 "-" -> return (v1.toInt() - v2.toInt() > Byte.MAX_VALUE) || (v1.toInt() - v2.toInt() < Byte.MIN_VALUE)
                 "*" -> return (v1.toInt() * v2.toInt() > Byte.MAX_VALUE) || (v1.toInt() * v2.toInt() < Byte.MIN_VALUE)
-                "/" -> return (v1.toInt() / v2.toInt() > Byte.MAX_VALUE) || (v1.toInt() / v2.toInt() < Byte.MIN_VALUE)
+                "/" -> return when {
+                    v2.toInt() == 0 -> throw ArithmeticException("A division by zero was detected when performing an update of an action (Byte / 0")
+                    else -> (v1.toInt() / v2.toInt() > Byte.MAX_VALUE) || (v1.toInt() / v2.toInt() < Byte.MIN_VALUE)
+                }
             }
         }
         is Short -> {
@@ -514,7 +517,10 @@ fun checkOverflow(var1 : Comparable<*>, var2 : Comparable<*>, operator : String)
                 "+" -> return (v1.toInt() + v2.toInt() > Short.MAX_VALUE) || (v1.toInt() + v2.toInt() < Short.MIN_VALUE)
                 "-" -> return (v1.toInt() - v2.toInt() > Short.MAX_VALUE) || (v1.toInt() - v2.toInt() < Short.MIN_VALUE)
                 "*" -> return (v1.toInt() * v2.toInt() > Short.MAX_VALUE) || (v1.toInt() * v2.toInt() < Short.MIN_VALUE)
-                "/" -> return (v1.toInt() / v2.toInt() > Short.MAX_VALUE) || (v1.toInt() / v2.toInt() < Short.MIN_VALUE)
+                "/" -> return when {
+                    v2.toInt() == 0 -> throw ArithmeticException("A division by zero was detected when performing an update of an action (Short / 0")
+                    else -> (v1.toInt() / v2.toInt() > Short.MAX_VALUE) || (v1.toInt() / v2.toInt() < Short.MIN_VALUE)
+                }
             }
         }
         is Int -> {
@@ -523,7 +529,10 @@ fun checkOverflow(var1 : Comparable<*>, var2 : Comparable<*>, operator : String)
                 "+" -> return (v1.toLong() + v2.toLong() > Int.MAX_VALUE) || (v1.toLong() + v2.toLong() < Int.MIN_VALUE)
                 "-" -> return (v1.toLong() - v2.toLong() > Int.MAX_VALUE) || (v1.toLong() - v2.toLong() < Int.MIN_VALUE)
                 "*" -> return (v1.toLong() * v2.toLong() > Int.MAX_VALUE) || (v1.toLong() * v2.toLong() < Int.MIN_VALUE)
-                "/" -> return (v1.toLong() / v2.toLong() > Int.MAX_VALUE) || (v1.toLong() / v2.toLong() < Int.MIN_VALUE)
+                "/" -> return when {
+                    v2 == 0 -> throw ArithmeticException("A division by zero was detected when performing an update of an action (Int / 0")
+                    else -> (v1.toLong() / v2.toLong() > Int.MAX_VALUE) || (v1.toLong() / v2.toLong() < Int.MIN_VALUE)
+                }
             }
         }
         // Cannot grow the space, so we calculate
@@ -539,36 +548,111 @@ fun checkOverflow(var1 : Comparable<*>, var2 : Comparable<*>, operator : String)
                     else -> (v1 > Long.MAX_VALUE + v2)
                 }
                 "*" -> return when {
+                    // since the negative value is 1 greater than the positive one, multiplying by -1 would overflow.
+                    v1 == Long.MIN_VALUE -> v2 == -1L
+                    v2 == Long.MIN_VALUE -> v1 == -1L
+                    (v1 == 0L || v2 == 0L) -> false
                     v2 > 0L -> (v1 > Long.MAX_VALUE / v2) || (v1 < Long.MIN_VALUE / v2)
-                    v2 == 0L -> false
                     else -> (v1 < Long.MAX_VALUE / v2) || (v1 > Long.MIN_VALUE / v2)
                 }
                 "/" -> return when {
                     // since the negative value is 1 greater than the positive one, dividing by -1 would overflow.
-                    (v1 == Long.MIN_VALUE && v2 == -1L) -> true
+                    (v1 == Long.MIN_VALUE) -> v2 == -1L
+                    (v2 == Long.MIN_VALUE) -> v1 == -1L
+                    v2 == 0L -> throw ArithmeticException("A division by zero was detected when performing an update of an action (Long / 0)")
+                    else -> false
+                }
+            }
+        }
+        // Doubles and floats don't wrap around, but turn to Infinite or NaN. Unlike natural numbers, they can actually compute.
+        is Double -> {
+            val v2 = var2 as Double
+            when (operator) {
+                "+" -> return (v1 + v2).isInfinite() || (v1 + v2).isNaN()
+                "-" -> return (v1 - v2).isInfinite() || (v1 - v2).isNaN()
+                "*" -> return (v1 * v2).isInfinite() || (v1 * v2).isNaN()
+                "/" -> return when {
+                    v2 == 0.0 -> throw ArithmeticException("A division by zero was detected when performing an update of an action (Double / 0.0) " +
+                            "For Doubles this would result in Infinity or NaN.")
+                    else -> (v1 / v2).isInfinite() || (v1 / v2).isNaN()
+                }
+            }
+        }
+
+        is Float -> {
+            val v2 = var2 as Float
+            when (operator) {
+                "+" -> return (v1 + v2).isInfinite() || (v1 + v2).isNaN()
+                "-" -> return (v1 - v2).isInfinite() || (v1 - v2).isNaN()
+                "*" -> return (v1 * v2).isInfinite() || (v1 * v2).isNaN()
+                "/" -> return when {
+                    v2 == 0.0f -> throw ArithmeticException("A division by zero was detected when performing an update of an action (Float / 0.0) " +
+                            "For Floats this would result in Infinity or NaN.")
+                    else -> (v1 / v2).isInfinite() || (v1 / v2).isNaN()
+                }
+            }
+        }
+
+        is UByte -> {
+            val v2 = var2 as UByte
+            when (operator) {
+                "+" -> return (v1.toUInt() + v2.toUInt() > UByte.MAX_VALUE) || (v1.toUInt() + v2.toUInt() < UByte.MIN_VALUE)
+                "-" -> return (v1.toUInt() - v2.toUInt() > UByte.MAX_VALUE) || (v1.toUInt() - v2.toUInt() < UByte.MIN_VALUE)
+                "*" -> return (v1.toUInt() * v2.toUInt() > UByte.MAX_VALUE) || (v1.toUInt() * v2.toUInt() < UByte.MIN_VALUE)
+                "/" -> return when {
+                    v2.toUInt() == 0U -> throw ArithmeticException("A division by zero was detected when performing an update of an action (UByte / 0)")
                     else -> false
                 }
             }
         }
 
-        is Double -> {}
-            return false
-        is Float -> {}
-            return false
-        is UByte -> {}
-            return false
-        is UShort -> {}
-            return false
-        is UInt -> {}
-            return false
-        is ULong -> {}
-            return false
-        else -> {
-            throw IllegalArgumentException("An overflow check is performed on an unsupported type. " +
-                    "This means that the backend calls the checkOverflow(..) function for a type that is not a Number " +
-                    "or an Unsigned Number. This is a mistake in the backend and should be checked.")
+        is UShort -> {
+            val v2 = var2 as UShort
+            when (operator) {
+                "+" -> return (v1.toUInt() + v2.toUInt() > UShort.MAX_VALUE) || (v1.toUInt() + v2.toUInt() < UShort.MIN_VALUE)
+                "-" -> return (v1.toUInt() - v2.toUInt() > UShort.MAX_VALUE) || (v1.toUInt() - v2.toUInt() < UShort.MIN_VALUE)
+                "*" -> return (v1.toUInt() * v2.toUInt() > UShort.MAX_VALUE) || (v1.toUInt() * v2.toUInt() < UShort.MIN_VALUE)
+                "/" -> return when {
+                    v2.toUInt() == 0U -> throw ArithmeticException("A division by zero was detected when performing an update of an action (UShort / 0)")
+                    else -> false
+                }
+
+            }
+        }
+
+        is UInt -> {
+            val v2 = var2 as UInt
+            when (operator) {
+                "+" -> return (v1.toULong() + v2.toULong() > UInt.MAX_VALUE) || (v1.toULong() + v2.toULong() < UInt.MIN_VALUE)
+                "-" -> return (v1.toULong() - v2.toULong() > UInt.MAX_VALUE) || (v1.toULong() - v2.toULong() < UInt.MIN_VALUE)
+                "*" -> return (v1.toULong() * v2.toULong() > UInt.MAX_VALUE) || (v1.toULong() * v2.toULong() < UInt.MIN_VALUE)
+                "/" -> return when {
+                    v2 == 0U -> throw ArithmeticException("A division by zero was detected when performing an update of an action (UInt / 0)")
+                    else -> false
+                }
+            }
+        }
+
+        is ULong -> {
+            val v2 = var2 as ULong
+            when (operator) {
+                "+" -> return (v1 > ULong.MAX_VALUE - v2)
+                "-" -> return (v1 < ULong.MIN_VALUE + v2)
+                "*" -> return when {
+                    (v1 == 0UL || v2 == 0UL) -> false
+                    else -> (v1 > ULong.MAX_VALUE / v2)
+                }
+                "/" -> return when {
+                    v2 == 0UL -> throw ArithmeticException("A division by zero was detected when performing an update of an action (ULong / 0)")
+                    else -> false
+                }
+            }
+
         }
     }
+    throw IllegalArgumentException("An overflow check is performed on an unsupported type. " +
+            "This means that the backend calls the checkOverflow(..) function for a type that is not a Number " +
+            "or an Unsigned Number. This is a mistake in the backend and should be checked.")
 }
 
 
