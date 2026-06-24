@@ -391,6 +391,10 @@ class RuleBuilder() {
         actionsBuilder.init()
     }
 
+    fun v(v : String) : Variable {
+        return Variable(v)
+    }
+
     fun build() : SystemRule{
         return SystemRule(conditionBuilder.build(), RuleUpdate(actionsBuilder.build()))
     }
@@ -403,8 +407,9 @@ class ConditionBuilder() {
         this.ruleCondition = condition
     }
 
-    infix fun String.eq(target : Any) : RuleCondition {
-        return EqualsRuleCondition(this, target)
+    //TODO consider bitmasks as options in the condition
+    infix fun Variable.eq(target : Any) : RuleCondition {
+        return EqualsRuleCondition(this.name, target)
     }
 
     infix fun RuleCondition.and(target: RuleCondition) : RuleCondition {
@@ -446,11 +451,129 @@ class AndRuleCondition(val inputCondition : RuleCondition, val targetCondition :
     }
 }
 
-class RuleExpression() {
-    // For updates
+interface RuleExpression {
+    fun compute(state : State) : Any
 }
 
-class RuleUpdate(val actions : MutableList<RuleExpression>) {
+// TODO Make sure overflows are detected, which leads to wrapping around.
+class VariablePlusRuleExpression(val varName : String, val value : Comparable<Any>) : RuleExpression {
+    override fun compute(state : State) : Number {
+
+        return when (val currentValue = state.getValue(varName)) {
+            is Byte -> {
+                when (value) {
+                    is Byte -> currentValue + value
+                }
+
+
+            }
+
+            is Short -> {
+                currentValue + value.toShort()
+            }
+
+            is Int -> {
+                currentValue + value.toInt()
+            }
+
+            is Long -> {
+                currentValue + value.toLong()
+            }
+
+            is Double -> {
+                currentValue + value.toDouble()
+            }
+
+            is Float -> {
+                currentValue + value.toFloat()
+            }
+
+            else -> { throw IllegalArgumentException("$varName type does not match the type of $value. Could not update variable")}
+        }
+    }
+}
+
+//TODO Deal with %. It can't really overflow except if INT is at its max and you use -1
+//TODO: what if you want to use / to change the type?
+fun checkOverflow(var1 : Comparable<*>, var2 : Comparable<*>, operator : String) : Boolean  {
+    require(var1::class == var2::class)
+
+    when (val v1 = var1) {
+        is Byte -> {
+            val v2 = var2 as Byte
+            when (operator) {
+                "+" -> return (v1.toInt() + v2.toInt() > Byte.MAX_VALUE) || (v1.toInt() + v2.toInt() < Byte.MIN_VALUE)
+                "-" -> return (v1.toInt() - v2.toInt() > Byte.MAX_VALUE) || (v1.toInt() - v2.toInt() < Byte.MIN_VALUE)
+                "*" -> return (v1.toInt() * v2.toInt() > Byte.MAX_VALUE) || (v1.toInt() * v2.toInt() < Byte.MIN_VALUE)
+                "/" -> return (v1.toInt() / v2.toInt() > Byte.MAX_VALUE) || (v1.toInt() / v2.toInt() < Byte.MIN_VALUE)
+            }
+        }
+        is Short -> {
+            val v2 = var2 as Short
+            when (operator) {
+                "+" -> return (v1.toInt() + v2.toInt() > Short.MAX_VALUE) || (v1.toInt() + v2.toInt() < Short.MIN_VALUE)
+                "-" -> return (v1.toInt() - v2.toInt() > Short.MAX_VALUE) || (v1.toInt() - v2.toInt() < Short.MIN_VALUE)
+                "*" -> return (v1.toInt() * v2.toInt() > Short.MAX_VALUE) || (v1.toInt() * v2.toInt() < Short.MIN_VALUE)
+                "/" -> return (v1.toInt() / v2.toInt() > Short.MAX_VALUE) || (v1.toInt() / v2.toInt() < Short.MIN_VALUE)
+            }
+        }
+        is Int -> {
+            val v2 = var2 as Int
+            when (operator) {
+                "+" -> return (v1.toLong() + v2.toLong() > Int.MAX_VALUE) || (v1.toLong() + v2.toLong() < Int.MIN_VALUE)
+                "-" -> return (v1.toLong() - v2.toLong() > Int.MAX_VALUE) || (v1.toLong() - v2.toLong() < Int.MIN_VALUE)
+                "*" -> return (v1.toLong() * v2.toLong() > Int.MAX_VALUE) || (v1.toLong() * v2.toLong() < Int.MIN_VALUE)
+                "/" -> return (v1.toLong() / v2.toLong() > Int.MAX_VALUE) || (v1.toLong() / v2.toLong() < Int.MIN_VALUE)
+            }
+        }
+        // Cannot grow the space, so we calculate
+        is Long -> {
+            val v2 = var2 as Long
+            when (operator) {
+                "+" -> return when {
+                    v2 > 0L -> (v1 > Long.MAX_VALUE - v2)
+                    else -> (v1 < Long.MIN_VALUE - v2)
+                }
+                "-" -> return when {
+                    v2 > 0L -> (v1 < Long.MIN_VALUE + v2)
+                    else -> (v1 > Long.MAX_VALUE + v2)
+                }
+                "*" -> return when {
+                    v2 > 0L -> (v1 > Long.MAX_VALUE / v2) || (v1 < Long.MIN_VALUE / v2)
+                    v2 == 0L -> false
+                    else -> (v1 < Long.MAX_VALUE / v2) || (v1 > Long.MIN_VALUE / v2)
+                }
+                "/" -> return when {
+                    // since the negative value is 1 greater than the positive one, dividing by -1 would overflow.
+                    (v1 == Long.MIN_VALUE && v2 == -1L) -> true
+                    else -> false
+                }
+            }
+        }
+
+        is Double -> {}
+            return false
+        is Float -> {}
+            return false
+        is UByte -> {}
+            return false
+        is UShort -> {}
+            return false
+        is UInt -> {}
+            return false
+        is ULong -> {}
+            return false
+        else -> {
+            throw IllegalArgumentException("An overflow check is performed on an unsupported type. " +
+                    "This means that the backend calls the checkOverflow(..) function for a type that is not a Number " +
+                    "or an Unsigned Number. This is a mistake in the backend and should be checked.")
+        }
+    }
+}
+
+
+
+class RuleUpdate(val actions : MutableMap<String, RuleExpression>) {
 }
 
 class SystemRule(val ruleCondition: RuleCondition, val ruleUpdate: RuleUpdate) {
@@ -461,10 +584,10 @@ class SubSystem(val internalVars : MutableMap<String, Any>, val rules : List<Sys
 }
 
 class ActionsBuilder() {
-    private val actions = mutableListOf<RuleExpression>()
+    private val actions = mutableMapOf<String, RuleExpression>()
 
     infix fun String.becomes(ruleExpression: RuleExpression) {
-
+        checkOverflow(1, 1.0, "+")
     }
 
     infix fun String.increases(ruleExpression: RuleExpression) {
@@ -475,7 +598,15 @@ class ActionsBuilder() {
 
     }
 
-    fun build(): MutableList<RuleExpression> {
+    operator fun Variable.plus(inc : Number) : VariablePlusRuleExpression {
+        return VariablePlusRuleExpression(this.name, inc)
+    }
+
+    fun update(varName : String, value : RuleExpression) {
+        actions[varName] = value
+    }
+
+    fun build(): MutableMap<String, RuleExpression> {
         return actions
     }
 }
@@ -486,7 +617,15 @@ class State(val properties : EmulatorProperties, val system : EmulatorSystem) {
         // TODO value lookup
         return true
     }
+
+    fun setValue(varName : String, value : Any) {
+        // TODO value change
+    }
 }
+
+// TODO check if this can be used for all variables to make it more efficient.
+// We do not store the value because this is only to have a class for our infix and operator functions
+data class Variable(val name : String)
 
 //TODO Make sure that variables can not be defined multiple times
 class Observables() {

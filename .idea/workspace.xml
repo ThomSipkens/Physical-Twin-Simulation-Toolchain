@@ -47,6 +47,7 @@
     "Gradle.DSLPrototype [:com.github.thomSipkens.MainKt.main()].executor": "Debug",
     "ModuleVcsDetector.initialDetectionPerformed": "true",
     "RunOnceActivity.ShowReadmeOnStart": "true",
+    "RunOnceActivity.TerminalTabsStorage.copyFrom.TerminalArrangementManager.252": "true",
     "RunOnceActivity.git.unshallow": "true",
     "RunOnceActivity.typescript.service.memoryLimit.init": "true",
     "codeWithMe.voiceChat.enabledByDefault": "false",
@@ -54,6 +55,7 @@
     "kotlin-language-version-configured": "true",
     "last_opened_file_path": "C:/Users/Thom/IdeaProjects/Kotlin/DSLPrototype",
     "nodejs_package_manager_path": "npm",
+    "settings.editor.selected.configurable": "advanced.settings",
     "vue.rearranger.settings.migration": "true"
   }
 }]]></component>
@@ -73,7 +75,8 @@
       <workItem from="1781791494427" duration="646000" />
       <workItem from="1781865292304" duration="5477000" />
       <workItem from="1782221531040" duration="6906000" />
-      <workItem from="1782239411815" duration="4449000" />
+      <workItem from="1782239411815" duration="4483000" />
+      <workItem from="1782298172468" duration="16433000" />
     </task>
     <servers />
   </component>
@@ -90,5 +93,9 @@
         </line-breakpoint>
       </breakpoints>
     </breakpoint-manager>
+  </component>
+  <component name="XSLT-Support.FileAssociations.UIState">
+    <expand />
+    <select />
   </component>
 </project>

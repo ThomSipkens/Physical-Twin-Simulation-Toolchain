@@ -81,12 +81,11 @@ fun main() {
                         // Also, the functions are defined in a way that it may throw errors if you don't use parentesis
                         // correctly within the condition.
                         condition {
-                            evaluate(("i" eq 0) and ("k" eq 0))
+                            evaluate((v("i") eq 0) and (v("k") eq 0))
                         }
                         // Here we can assume AND between the lines, unlike the condition
                         action {
-                            //update("i" increases 1)
-                            //update("j" decreases 1)
+                            update("i", v("i") + 1)
                         }
 
                     }
@@ -94,7 +93,6 @@ fun main() {
             }
 
             subsystem("B") {
-
 
 
             }
