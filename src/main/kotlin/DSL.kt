@@ -455,207 +455,55 @@ interface RuleExpression {
     fun compute(state : State) : Any
 }
 
+// TODO Think carefully about using this with the incorrect types. It is any for ease of use.
+class BasicRuleExpression(val v : Any) : RuleExpression {
+    override fun compute(state : State) : Any {
+        return v
+    }
+}
+
+class VariableRuleExpression(val v : Variable) : RuleExpression {
+    override fun compute(state : State) : Any {
+        return state.getValue(v.name)
+    }
+}
+
 // TODO Make sure overflows are detected, which leads to wrapping around.
-class VariablePlusRuleExpression(val varName : String, val value : Comparable<Any>) : RuleExpression {
+class VariableBasicRuleExpression(val varName : String, val value : Any, val operator : String) : RuleExpression {
     override fun compute(state : State) : Number {
-        
+        /*
         return when (val currentValue = state.getValue(varName)) {
-            is Byte -> {
-                when (value) {
-                    is Byte -> currentValue + value
-                }
 
-
-            }
-
-            is Short -> {
-                currentValue + value.toShort()
-            }
-
-            is Int -> {
-                currentValue + value.toInt()
-            }
-
-            is Long -> {
-                currentValue + value.toLong()
-            }
-
-            is Double -> {
-                currentValue + value.toDouble()
-            }
-
-            is Float -> {
-                currentValue + value.toFloat()
-            }
 
             else -> { throw IllegalArgumentException("$varName type does not match the type of $value. Could not update variable")}
-        }
+        }*/
+        return TODO()
     }
 }
 
-//TODO Deal with %. It can't really overflow except if INT is at its max and you use -1
-//TODO: what if you want to use / to change the type?
-fun checkOverflow(var1 : Comparable<*>, var2 : Comparable<*>, operator : String) : Boolean  {
-    require(var1::class == var2::class)
-
-    when (val v1 = var1) {
-        is Byte -> {
-            val v2 = var2 as Byte
-            when (operator) {
-                "+" -> return (v1.toInt() + v2.toInt() > Byte.MAX_VALUE) || (v1.toInt() + v2.toInt() < Byte.MIN_VALUE)
-                "-" -> return (v1.toInt() - v2.toInt() > Byte.MAX_VALUE) || (v1.toInt() - v2.toInt() < Byte.MIN_VALUE)
-                "*" -> return (v1.toInt() * v2.toInt() > Byte.MAX_VALUE) || (v1.toInt() * v2.toInt() < Byte.MIN_VALUE)
-                "/" -> return when {
-                    v2.toInt() == 0 -> throw ArithmeticException("A division by zero was detected when performing an update of an action (Byte / 0")
-                    else -> (v1.toInt() / v2.toInt() > Byte.MAX_VALUE) || (v1.toInt() / v2.toInt() < Byte.MIN_VALUE)
-                }
-            }
-        }
-        is Short -> {
-            val v2 = var2 as Short
-            when (operator) {
-                "+" -> return (v1.toInt() + v2.toInt() > Short.MAX_VALUE) || (v1.toInt() + v2.toInt() < Short.MIN_VALUE)
-                "-" -> return (v1.toInt() - v2.toInt() > Short.MAX_VALUE) || (v1.toInt() - v2.toInt() < Short.MIN_VALUE)
-                "*" -> return (v1.toInt() * v2.toInt() > Short.MAX_VALUE) || (v1.toInt() * v2.toInt() < Short.MIN_VALUE)
-                "/" -> return when {
-                    v2.toInt() == 0 -> throw ArithmeticException("A division by zero was detected when performing an update of an action (Short / 0")
-                    else -> (v1.toInt() / v2.toInt() > Short.MAX_VALUE) || (v1.toInt() / v2.toInt() < Short.MIN_VALUE)
-                }
-            }
-        }
-        is Int -> {
-            val v2 = var2 as Int
-            when (operator) {
-                "+" -> return (v1.toLong() + v2.toLong() > Int.MAX_VALUE) || (v1.toLong() + v2.toLong() < Int.MIN_VALUE)
-                "-" -> return (v1.toLong() - v2.toLong() > Int.MAX_VALUE) || (v1.toLong() - v2.toLong() < Int.MIN_VALUE)
-                "*" -> return (v1.toLong() * v2.toLong() > Int.MAX_VALUE) || (v1.toLong() * v2.toLong() < Int.MIN_VALUE)
-                "/" -> return when {
-                    v2 == 0 -> throw ArithmeticException("A division by zero was detected when performing an update of an action (Int / 0")
-                    else -> (v1.toLong() / v2.toLong() > Int.MAX_VALUE) || (v1.toLong() / v2.toLong() < Int.MIN_VALUE)
-                }
-            }
-        }
-        // Cannot grow the space, so we calculate
-        is Long -> {
-            val v2 = var2 as Long
-            when (operator) {
-                "+" -> return when {
-                    v2 > 0L -> (v1 > Long.MAX_VALUE - v2)
-                    else -> (v1 < Long.MIN_VALUE - v2)
-                }
-                "-" -> return when {
-                    v2 > 0L -> (v1 < Long.MIN_VALUE + v2)
-                    else -> (v1 > Long.MAX_VALUE + v2)
-                }
-                "*" -> return when {
-                    // since the negative value is 1 greater than the positive one, multiplying by -1 would overflow.
-                    v1 == Long.MIN_VALUE -> v2 == -1L
-                    v2 == Long.MIN_VALUE -> v1 == -1L
-                    (v1 == 0L || v2 == 0L) -> false
-                    v2 > 0L -> (v1 > Long.MAX_VALUE / v2) || (v1 < Long.MIN_VALUE / v2)
-                    else -> (v1 < Long.MAX_VALUE / v2) || (v1 > Long.MIN_VALUE / v2)
-                }
-                "/" -> return when {
-                    // since the negative value is 1 greater than the positive one, dividing by -1 would overflow.
-                    (v1 == Long.MIN_VALUE) -> v2 == -1L
-                    (v2 == Long.MIN_VALUE) -> v1 == -1L
-                    v2 == 0L -> throw ArithmeticException("A division by zero was detected when performing an update of an action (Long / 0)")
-                    else -> false
-                }
-            }
-        }
-        // Doubles and floats don't wrap around, but turn to Infinite or NaN. Unlike natural numbers, they can actually compute.
-        is Double -> {
-            val v2 = var2 as Double
-            when (operator) {
-                "+" -> return (v1 + v2).isInfinite() || (v1 + v2).isNaN()
-                "-" -> return (v1 - v2).isInfinite() || (v1 - v2).isNaN()
-                "*" -> return (v1 * v2).isInfinite() || (v1 * v2).isNaN()
-                "/" -> return when {
-                    v2 == 0.0 -> throw ArithmeticException("A division by zero was detected when performing an update of an action (Double / 0.0) " +
-                            "For Doubles this would result in Infinity or NaN.")
-                    else -> (v1 / v2).isInfinite() || (v1 / v2).isNaN()
-                }
-            }
-        }
-
-        is Float -> {
-            val v2 = var2 as Float
-            when (operator) {
-                "+" -> return (v1 + v2).isInfinite() || (v1 + v2).isNaN()
-                "-" -> return (v1 - v2).isInfinite() || (v1 - v2).isNaN()
-                "*" -> return (v1 * v2).isInfinite() || (v1 * v2).isNaN()
-                "/" -> return when {
-                    v2 == 0.0f -> throw ArithmeticException("A division by zero was detected when performing an update of an action (Float / 0.0) " +
-                            "For Floats this would result in Infinity or NaN.")
-                    else -> (v1 / v2).isInfinite() || (v1 / v2).isNaN()
-                }
-            }
-        }
-
-        is UByte -> {
-            val v2 = var2 as UByte
-            when (operator) {
-                "+" -> return (v1.toUInt() + v2.toUInt() > UByte.MAX_VALUE) || (v1.toUInt() + v2.toUInt() < UByte.MIN_VALUE)
-                "-" -> return (v1.toUInt() - v2.toUInt() > UByte.MAX_VALUE) || (v1.toUInt() - v2.toUInt() < UByte.MIN_VALUE)
-                "*" -> return (v1.toUInt() * v2.toUInt() > UByte.MAX_VALUE) || (v1.toUInt() * v2.toUInt() < UByte.MIN_VALUE)
-                "/" -> return when {
-                    v2.toUInt() == 0U -> throw ArithmeticException("A division by zero was detected when performing an update of an action (UByte / 0)")
-                    else -> false
-                }
-            }
-        }
-
-        is UShort -> {
-            val v2 = var2 as UShort
-            when (operator) {
-                "+" -> return (v1.toUInt() + v2.toUInt() > UShort.MAX_VALUE) || (v1.toUInt() + v2.toUInt() < UShort.MIN_VALUE)
-                "-" -> return (v1.toUInt() - v2.toUInt() > UShort.MAX_VALUE) || (v1.toUInt() - v2.toUInt() < UShort.MIN_VALUE)
-                "*" -> return (v1.toUInt() * v2.toUInt() > UShort.MAX_VALUE) || (v1.toUInt() * v2.toUInt() < UShort.MIN_VALUE)
-                "/" -> return when {
-                    v2.toUInt() == 0U -> throw ArithmeticException("A division by zero was detected when performing an update of an action (UShort / 0)")
-                    else -> false
-                }
-
-            }
-        }
-
-        is UInt -> {
-            val v2 = var2 as UInt
-            when (operator) {
-                "+" -> return (v1.toULong() + v2.toULong() > UInt.MAX_VALUE) || (v1.toULong() + v2.toULong() < UInt.MIN_VALUE)
-                "-" -> return (v1.toULong() - v2.toULong() > UInt.MAX_VALUE) || (v1.toULong() - v2.toULong() < UInt.MIN_VALUE)
-                "*" -> return (v1.toULong() * v2.toULong() > UInt.MAX_VALUE) || (v1.toULong() * v2.toULong() < UInt.MIN_VALUE)
-                "/" -> return when {
-                    v2 == 0U -> throw ArithmeticException("A division by zero was detected when performing an update of an action (UInt / 0)")
-                    else -> false
-                }
-            }
-        }
-
-        is ULong -> {
-            val v2 = var2 as ULong
-            when (operator) {
-                "+" -> return (v1 > ULong.MAX_VALUE - v2)
-                "-" -> return (v1 < ULong.MIN_VALUE + v2)
-                "*" -> return when {
-                    (v1 == 0UL || v2 == 0UL) -> false
-                    else -> (v1 > ULong.MAX_VALUE / v2)
-                }
-                "/" -> return when {
-                    v2 == 0UL -> throw ArithmeticException("A division by zero was detected when performing an update of an action (ULong / 0)")
-                    else -> false
-                }
-            }
-
-        }
+class RuleExpressionBasicRuleExpression(val expression : RuleExpression, val value : Any, val operator : String) : RuleExpression {
+    override fun compute(state : State) : Any {
+        return TODO()
     }
-    throw IllegalArgumentException("An overflow check is performed on an unsupported type. " +
-            "This means that the backend calls the checkOverflow(..) function for a type that is not a Number " +
-            "or an Unsigned Number. This is a mistake in the backend and should be checked.")
 }
 
+class VariableVariableRuleExpression(val v1 : String, val v2 : String, val operator : String) : RuleExpression {
+    override fun compute(state : State) : Any {
+        return TODO()
+    }
+}
 
+class VariableRuleExpressionRuleExpression(val varName : String, val expression : RuleExpression, val operator : String) : RuleExpression {
+    override fun compute(state : State) : Any {
+        return TODO()
+    }
+}
+
+class RuleExpressionRuleExpression(val expr1 : RuleExpression, val expr2 : RuleExpression, val operator : String) : RuleExpression {
+    override fun compute(state : State) : Any {
+        return TODO()
+    }
+}
 
 class RuleUpdate(val actions : MutableMap<String, RuleExpression>) {
 }
@@ -670,24 +518,197 @@ class SubSystem(val internalVars : MutableMap<String, Any>, val rules : List<Sys
 class ActionsBuilder() {
     private val actions = mutableMapOf<String, RuleExpression>()
 
-    infix fun String.becomes(ruleExpression: RuleExpression) {
-        checkOverflow(1, 1.0, "+")
-    }
+    // Variables + Basic Types
+    operator fun Variable.plus(inc : Number) : VariableBasicRuleExpression = VariableBasicRuleExpression(this.name, inc, "+")
+    operator fun Variable.plus(inc : UByte) : VariableBasicRuleExpression = VariableBasicRuleExpression(this.name, inc, "+")
+    operator fun Variable.plus(inc : UShort) : VariableBasicRuleExpression = VariableBasicRuleExpression(this.name, inc, "+")
+    operator fun Variable.plus(inc : UInt) : VariableBasicRuleExpression = VariableBasicRuleExpression(this.name, inc, "+")
+    operator fun Variable.plus(inc : ULong) : VariableBasicRuleExpression = VariableBasicRuleExpression(this.name, inc, "+")
+    operator fun Variable.plus(inc : String) : VariableBasicRuleExpression = VariableBasicRuleExpression(this.name, inc, "+")
+    operator fun Variable.plus(inc : Char) : VariableBasicRuleExpression = VariableBasicRuleExpression(this.name, inc, "+")
+    operator fun Number.plus(v : Variable) : VariableBasicRuleExpression = VariableBasicRuleExpression(v.name, this, "+")
+    operator fun UByte.plus(v : Variable) : VariableBasicRuleExpression = VariableBasicRuleExpression(v.name, this, "+")
+    operator fun UShort.plus(v : Variable) : VariableBasicRuleExpression = VariableBasicRuleExpression(v.name, this, "+")
+    operator fun UInt.plus(v : Variable) : VariableBasicRuleExpression = VariableBasicRuleExpression(v.name, this, "+")
+    operator fun ULong.plus(v : Variable) : VariableBasicRuleExpression = VariableBasicRuleExpression(v.name, this, "+")
+    operator fun String.plus(v : Variable) : VariableBasicRuleExpression = VariableBasicRuleExpression(v.name, this, "+")
+    operator fun Char.plus(v : Variable) : VariableBasicRuleExpression = VariableBasicRuleExpression(v.name, this, "+")
 
-    infix fun String.increases(ruleExpression: RuleExpression) {
+    // Variables - Basic Types
+    operator fun Variable.minus(inc : Number) : VariableBasicRuleExpression = VariableBasicRuleExpression(this.name, inc, "-")
+    operator fun Variable.minus(inc : UByte) : VariableBasicRuleExpression = VariableBasicRuleExpression(this.name, inc, "-")
+    operator fun Variable.minus(inc : UShort) : VariableBasicRuleExpression = VariableBasicRuleExpression(this.name, inc, "-")
+    operator fun Variable.minus(inc : UInt) : VariableBasicRuleExpression = VariableBasicRuleExpression(this.name, inc, "-")
+    operator fun Variable.minus(inc : ULong) : VariableBasicRuleExpression = VariableBasicRuleExpression(this.name, inc, "-")
+    operator fun Variable.minus(inc : String) : VariableBasicRuleExpression = VariableBasicRuleExpression(this.name, inc, "-")
+    operator fun Variable.minus(inc : Char) : VariableBasicRuleExpression = VariableBasicRuleExpression(this.name, inc, "-")
+    operator fun Number.minus(v : Variable) : VariableBasicRuleExpression = VariableBasicRuleExpression(v.name, this, "-")
+    operator fun UByte.minus(v : Variable) : VariableBasicRuleExpression = VariableBasicRuleExpression(v.name, this, "-")
+    operator fun UShort.minus(v : Variable) : VariableBasicRuleExpression = VariableBasicRuleExpression(v.name, this, "-")
+    operator fun UInt.minus(v : Variable) : VariableBasicRuleExpression = VariableBasicRuleExpression(v.name, this, "-")
+    operator fun ULong.minus(v : Variable) : VariableBasicRuleExpression = VariableBasicRuleExpression(v.name, this, "-")
+    operator fun String.minus(v : Variable) : VariableBasicRuleExpression = VariableBasicRuleExpression(v.name, this, "-")
+    operator fun Char.minus(v : Variable) : VariableBasicRuleExpression = VariableBasicRuleExpression(v.name, this, "-")
 
-    }
+    // Variable * Basic Types (Strings and Chars do not support this)
+    operator fun Variable.times(inc : Number) : VariableBasicRuleExpression = VariableBasicRuleExpression(this.name, inc, "*")
+    operator fun Variable.times(inc : UByte) : VariableBasicRuleExpression = VariableBasicRuleExpression(this.name, inc, "*")
+    operator fun Variable.times(inc : UShort) : VariableBasicRuleExpression = VariableBasicRuleExpression(this.name, inc, "*")
+    operator fun Variable.times(inc : UInt) : VariableBasicRuleExpression = VariableBasicRuleExpression(this.name, inc, "*")
+    operator fun Variable.times(inc : ULong) : VariableBasicRuleExpression = VariableBasicRuleExpression(this.name, inc, "*")
+    operator fun Number.times(v : Variable) : VariableBasicRuleExpression = VariableBasicRuleExpression(v.name, this, "*")
+    operator fun UByte.times(v : Variable) : VariableBasicRuleExpression = VariableBasicRuleExpression(v.name, this, "*")
+    operator fun UShort.times(v : Variable) : VariableBasicRuleExpression = VariableBasicRuleExpression(v.name, this, "*")
+    operator fun UInt.times(v : Variable) : VariableBasicRuleExpression = VariableBasicRuleExpression(v.name, this, "*")
+    operator fun ULong.times(v : Variable) : VariableBasicRuleExpression = VariableBasicRuleExpression(v.name, this, "*")
 
-    infix fun String.decreases(ruleExpression: RuleExpression) {
+    // Variable / Basic Types (Strings and Chars do not support this)
+    operator fun Variable.div(inc : Number) : VariableBasicRuleExpression = VariableBasicRuleExpression(this.name, inc, "/")
+    operator fun Variable.div(inc : UByte) : VariableBasicRuleExpression = VariableBasicRuleExpression(this.name, inc, "/")
+    operator fun Variable.div(inc : UShort) : VariableBasicRuleExpression = VariableBasicRuleExpression(this.name, inc, "/")
+    operator fun Variable.div(inc : UInt) : VariableBasicRuleExpression = VariableBasicRuleExpression(this.name, inc, "/")
+    operator fun Variable.div(inc : ULong) : VariableBasicRuleExpression = VariableBasicRuleExpression(this.name, inc, "/")
+    operator fun Number.div(v : Variable) : VariableBasicRuleExpression = VariableBasicRuleExpression(v.name, this, "/")
+    operator fun UByte.div(v : Variable) : VariableBasicRuleExpression = VariableBasicRuleExpression(v.name, this, "/")
+    operator fun UShort.div(v : Variable) : VariableBasicRuleExpression = VariableBasicRuleExpression(v.name, this, "/")
+    operator fun UInt.div(v : Variable) : VariableBasicRuleExpression = VariableBasicRuleExpression(v.name, this, "/")
+    operator fun ULong.div(v : Variable) : VariableBasicRuleExpression = VariableBasicRuleExpression(v.name, this, "/")
 
-    }
+    // RuleExpression + Basic Types
+    operator fun RuleExpression.plus(inc : Number) : RuleExpressionBasicRuleExpression = RuleExpressionBasicRuleExpression(this, inc, "+")
+    operator fun RuleExpression.plus(inc : UByte) : RuleExpressionBasicRuleExpression = RuleExpressionBasicRuleExpression(this, inc, "+")
+    operator fun RuleExpression.plus(inc : UShort) : RuleExpressionBasicRuleExpression = RuleExpressionBasicRuleExpression(this, inc, "+")
+    operator fun RuleExpression.plus(inc : UInt) : RuleExpressionBasicRuleExpression = RuleExpressionBasicRuleExpression(this, inc, "+")
+    operator fun RuleExpression.plus(inc : ULong) : RuleExpressionBasicRuleExpression = RuleExpressionBasicRuleExpression(this, inc, "+")
+    operator fun RuleExpression.plus(inc : String) : RuleExpressionBasicRuleExpression = RuleExpressionBasicRuleExpression(this, inc, "+")
+    operator fun RuleExpression.plus(inc : Char) : RuleExpressionBasicRuleExpression = RuleExpressionBasicRuleExpression(this, inc, "+")
+    operator fun Number.plus(expr: RuleExpression) : RuleExpressionBasicRuleExpression = RuleExpressionBasicRuleExpression(expr, this, "+")
+    operator fun UByte.plus(expr : RuleExpression) : RuleExpressionBasicRuleExpression = RuleExpressionBasicRuleExpression(expr, this, "+")
+    operator fun UShort.plus(expr : RuleExpression) : RuleExpressionBasicRuleExpression = RuleExpressionBasicRuleExpression(expr, this, "+")
+    operator fun UInt.plus(expr : RuleExpression) : RuleExpressionBasicRuleExpression = RuleExpressionBasicRuleExpression(expr, this, "+")
+    operator fun ULong.plus(expr : RuleExpression) : RuleExpressionBasicRuleExpression = RuleExpressionBasicRuleExpression(expr, this, "+")
+    operator fun String.plus(expr : RuleExpression) : RuleExpressionBasicRuleExpression = RuleExpressionBasicRuleExpression(expr, this, "+")
+    operator fun Char.plus(expr : RuleExpression) : RuleExpressionBasicRuleExpression = RuleExpressionBasicRuleExpression(expr, this, "+")
 
-    operator fun Variable.plus(inc : Number) : VariablePlusRuleExpression {
-        return VariablePlusRuleExpression(this.name, inc)
-    }
+    // RuleExpression - Basic Types
+    operator fun RuleExpression.minus(inc : Number) : RuleExpressionBasicRuleExpression = RuleExpressionBasicRuleExpression(this, inc, "-")
+    operator fun RuleExpression.minus(inc : UByte) : RuleExpressionBasicRuleExpression = RuleExpressionBasicRuleExpression(this, inc, "-")
+    operator fun RuleExpression.minus(inc : UShort) : RuleExpressionBasicRuleExpression = RuleExpressionBasicRuleExpression(this, inc, "-")
+    operator fun RuleExpression.minus(inc : UInt) : RuleExpressionBasicRuleExpression = RuleExpressionBasicRuleExpression(this, inc, "-")
+    operator fun RuleExpression.minus(inc : ULong) : RuleExpressionBasicRuleExpression = RuleExpressionBasicRuleExpression(this, inc, "-")
+    operator fun RuleExpression.minus(inc : String) : RuleExpressionBasicRuleExpression = RuleExpressionBasicRuleExpression(this, inc, "-")
+    operator fun RuleExpression.minus(inc : Char) : RuleExpressionBasicRuleExpression = RuleExpressionBasicRuleExpression(this, inc, "-")
+    operator fun Number.minus(expr: RuleExpression) : RuleExpressionBasicRuleExpression = RuleExpressionBasicRuleExpression(expr, this, "-")
+    operator fun UByte.minus(expr : RuleExpression) : RuleExpressionBasicRuleExpression = RuleExpressionBasicRuleExpression(expr, this, "-")
+    operator fun UShort.minus(expr : RuleExpression) : RuleExpressionBasicRuleExpression = RuleExpressionBasicRuleExpression(expr, this, "-")
+    operator fun UInt.minus(expr : RuleExpression) : RuleExpressionBasicRuleExpression = RuleExpressionBasicRuleExpression(expr, this, "-")
+    operator fun ULong.minus(expr : RuleExpression) : RuleExpressionBasicRuleExpression = RuleExpressionBasicRuleExpression(expr, this, "-")
+    operator fun String.minus(expr : RuleExpression) : RuleExpressionBasicRuleExpression = RuleExpressionBasicRuleExpression(expr, this, "-")
+    operator fun Char.minus(expr : RuleExpression) : RuleExpressionBasicRuleExpression = RuleExpressionBasicRuleExpression(expr, this, "-")
+
+    // RuleExpression * Basic Types (Strings and Chars do not support this)
+    operator fun RuleExpression.times(inc : Number) : RuleExpressionBasicRuleExpression = RuleExpressionBasicRuleExpression(this, inc, "*")
+    operator fun RuleExpression.times(inc : UByte) : RuleExpressionBasicRuleExpression = RuleExpressionBasicRuleExpression(this, inc, "*")
+    operator fun RuleExpression.times(inc : UShort) : RuleExpressionBasicRuleExpression = RuleExpressionBasicRuleExpression(this, inc, "*")
+    operator fun RuleExpression.times(inc : UInt) : RuleExpressionBasicRuleExpression = RuleExpressionBasicRuleExpression(this, inc, "*")
+    operator fun RuleExpression.times(inc : ULong) : RuleExpressionBasicRuleExpression = RuleExpressionBasicRuleExpression(this, inc, "*")
+    operator fun Number.times(expr: RuleExpression) : RuleExpressionBasicRuleExpression = RuleExpressionBasicRuleExpression(expr, this, "*")
+    operator fun UByte.times(expr : RuleExpression) : RuleExpressionBasicRuleExpression = RuleExpressionBasicRuleExpression(expr, this, "*")
+    operator fun UShort.times(expr : RuleExpression) : RuleExpressionBasicRuleExpression = RuleExpressionBasicRuleExpression(expr, this, "*")
+    operator fun UInt.times(expr : RuleExpression) : RuleExpressionBasicRuleExpression = RuleExpressionBasicRuleExpression(expr, this, "*")
+    operator fun ULong.times(expr : RuleExpression) : RuleExpressionBasicRuleExpression = RuleExpressionBasicRuleExpression(expr, this, "*")
+
+    // RuleExpression / Basic Types (Strings and Chars do not support this)
+    operator fun RuleExpression.div(inc : Number) : RuleExpressionBasicRuleExpression = RuleExpressionBasicRuleExpression(this, inc, "/")
+    operator fun RuleExpression.div(inc : UByte) : RuleExpressionBasicRuleExpression = RuleExpressionBasicRuleExpression(this, inc, "/")
+    operator fun RuleExpression.div(inc : UShort) : RuleExpressionBasicRuleExpression = RuleExpressionBasicRuleExpression(this, inc, "/")
+    operator fun RuleExpression.div(inc : UInt) : RuleExpressionBasicRuleExpression = RuleExpressionBasicRuleExpression(this, inc, "/")
+    operator fun RuleExpression.div(inc : ULong) : RuleExpressionBasicRuleExpression = RuleExpressionBasicRuleExpression(this, inc, "/")
+    operator fun Number.div(expr: RuleExpression) : RuleExpressionBasicRuleExpression = RuleExpressionBasicRuleExpression(expr, this, "/")
+    operator fun UByte.div(expr : RuleExpression) : RuleExpressionBasicRuleExpression = RuleExpressionBasicRuleExpression(expr, this, "/")
+    operator fun UShort.div(expr : RuleExpression) : RuleExpressionBasicRuleExpression = RuleExpressionBasicRuleExpression(expr, this, "/")
+    operator fun UInt.div(expr : RuleExpression) : RuleExpressionBasicRuleExpression = RuleExpressionBasicRuleExpression(expr, this, "/")
+    operator fun ULong.div(expr : RuleExpression) : RuleExpressionBasicRuleExpression = RuleExpressionBasicRuleExpression(expr, this, "/")
+
+
+    // Variables + Variables
+    operator fun Variable.plus(v : Variable) : VariableVariableRuleExpression = VariableVariableRuleExpression(this.name, v.name, "+")
+
+    // Variables - Variables
+    operator fun Variable.minus(v : Variable) : VariableVariableRuleExpression = VariableVariableRuleExpression(this.name, v.name, "-")
+
+    // Variables * Variables
+    operator fun Variable.times(v : Variable) : VariableVariableRuleExpression = VariableVariableRuleExpression(this.name, v.name, "*")
+
+    // Variables / Variables
+    operator fun Variable.div(v : Variable) : VariableVariableRuleExpression = VariableVariableRuleExpression(this.name, v.name, "/")
+
+    // Variables + RuleExpression
+    operator fun Variable.plus(expr : RuleExpression) : VariableRuleExpressionRuleExpression = VariableRuleExpressionRuleExpression(this.name, expr, "+")
+    operator fun RuleExpression.plus(v : Variable) : VariableRuleExpressionRuleExpression = VariableRuleExpressionRuleExpression(v.name, this, "+")
+
+    // Variables - RuleExpression
+    operator fun Variable.minus(expr : RuleExpression) : VariableRuleExpressionRuleExpression = VariableRuleExpressionRuleExpression(this.name, expr, "-")
+    operator fun RuleExpression.minus(v : Variable) : VariableRuleExpressionRuleExpression = VariableRuleExpressionRuleExpression(v.name, this, "-")
+
+    // Variables * RuleExpression
+    operator fun Variable.times(expr : RuleExpression) : VariableRuleExpressionRuleExpression = VariableRuleExpressionRuleExpression(this.name, expr, "*")
+    operator fun RuleExpression.times(v : Variable) : VariableRuleExpressionRuleExpression = VariableRuleExpressionRuleExpression(v.name, this, "*")
+
+    // Variables / RuleExpression
+    operator fun Variable.div(expr : RuleExpression) : VariableRuleExpressionRuleExpression = VariableRuleExpressionRuleExpression(this.name, expr, "/")
+    operator fun RuleExpression.div(v : Variable) : VariableRuleExpressionRuleExpression = VariableRuleExpressionRuleExpression(v.name, this, "/")
+
+    // RuleExpression + RuleExpression
+    operator fun RuleExpression.plus(expr : RuleExpression) : RuleExpressionRuleExpression = RuleExpressionRuleExpression(this, expr, "+")
+
+    // RuleExpression - RuleExpression
+    operator fun RuleExpression.minus(expr : RuleExpression) : RuleExpressionRuleExpression = RuleExpressionRuleExpression(this, expr, "-")
+
+    // RuleExpression * RuleExpression
+    operator fun RuleExpression.times(expr : RuleExpression) : RuleExpressionRuleExpression = RuleExpressionRuleExpression(this, expr, "*")
+
+    // RuleExpression / RuleExpression
+    operator fun RuleExpression.div(expr : RuleExpression) : RuleExpressionRuleExpression = RuleExpressionRuleExpression(this, expr, "/")
 
     fun update(varName : String, value : RuleExpression) {
         actions[varName] = value
+    }
+
+    fun update(varName : String, value : Variable) {
+        update(varName, VariableRuleExpression(value))
+    }
+
+    fun update(varName : String, value : Number) {
+        update(varName, BasicRuleExpression(value))
+    }
+
+    fun update(varName : String, value : UByte) {
+        update(varName, BasicRuleExpression(value))
+    }
+
+    fun update(varName : String, value : UShort) {
+        update(varName, BasicRuleExpression(value))
+    }
+
+    fun update(varName : String, value : UInt) {
+        update(varName, BasicRuleExpression(value))
+    }
+
+    fun update(varName : String, value : ULong) {
+        update(varName, BasicRuleExpression(value))
+    }
+
+    fun update(varName : String, value : String) {
+        update(varName, BasicRuleExpression(value))
+    }
+
+    fun update(varName : String, value : Char) {
+        update(varName, BasicRuleExpression(value))
+    }
+
+    fun update(varName : String, value : Boolean) {
+        update(varName, BasicRuleExpression(value))
     }
 
     fun build(): MutableMap<String, RuleExpression> {
@@ -949,3 +970,164 @@ enum class PayloadType {
     PLAINTEXT, SINGLEJSON, SHAREDJSON
 }
 
+//TODO Deal with %. It can't really overflow except if INT is at its max and you use -1
+//TODO: what if you want to use / to change the type?
+fun checkOverflow(var1 : Comparable<*>, var2 : Comparable<*>, operator : String) : Boolean  {
+    require(var1::class == var2::class)
+
+    when (val v1 = var1) {
+        is Byte -> {
+            val v2 = var2 as Byte
+            when (operator) {
+                "+" -> return (v1.toInt() + v2.toInt() > Byte.MAX_VALUE) || (v1.toInt() + v2.toInt() < Byte.MIN_VALUE)
+                "-" -> return (v1.toInt() - v2.toInt() > Byte.MAX_VALUE) || (v1.toInt() - v2.toInt() < Byte.MIN_VALUE)
+                "*" -> return (v1.toInt() * v2.toInt() > Byte.MAX_VALUE) || (v1.toInt() * v2.toInt() < Byte.MIN_VALUE)
+                "/" -> return when {
+                    v2.toInt() == 0 -> throw ArithmeticException("A division by zero was detected when performing an update of an action (Byte / 0")
+                    else -> (v1.toInt() / v2.toInt() > Byte.MAX_VALUE) || (v1.toInt() / v2.toInt() < Byte.MIN_VALUE)
+                }
+            }
+        }
+        is Short -> {
+            val v2 = var2 as Short
+            when (operator) {
+                "+" -> return (v1.toInt() + v2.toInt() > Short.MAX_VALUE) || (v1.toInt() + v2.toInt() < Short.MIN_VALUE)
+                "-" -> return (v1.toInt() - v2.toInt() > Short.MAX_VALUE) || (v1.toInt() - v2.toInt() < Short.MIN_VALUE)
+                "*" -> return (v1.toInt() * v2.toInt() > Short.MAX_VALUE) || (v1.toInt() * v2.toInt() < Short.MIN_VALUE)
+                "/" -> return when {
+                    v2.toInt() == 0 -> throw ArithmeticException("A division by zero was detected when performing an update of an action (Short / 0")
+                    else -> (v1.toInt() / v2.toInt() > Short.MAX_VALUE) || (v1.toInt() / v2.toInt() < Short.MIN_VALUE)
+                }
+            }
+        }
+        is Int -> {
+            val v2 = var2 as Int
+            when (operator) {
+                "+" -> return (v1.toLong() + v2.toLong() > Int.MAX_VALUE) || (v1.toLong() + v2.toLong() < Int.MIN_VALUE)
+                "-" -> return (v1.toLong() - v2.toLong() > Int.MAX_VALUE) || (v1.toLong() - v2.toLong() < Int.MIN_VALUE)
+                "*" -> return (v1.toLong() * v2.toLong() > Int.MAX_VALUE) || (v1.toLong() * v2.toLong() < Int.MIN_VALUE)
+                "/" -> return when {
+                    v2 == 0 -> throw ArithmeticException("A division by zero was detected when performing an update of an action (Int / 0")
+                    else -> (v1.toLong() / v2.toLong() > Int.MAX_VALUE) || (v1.toLong() / v2.toLong() < Int.MIN_VALUE)
+                }
+            }
+        }
+        // Cannot grow the space, so we calculate
+        is Long -> {
+            val v2 = var2 as Long
+            when (operator) {
+                "+" -> return when {
+                    v2 > 0L -> (v1 > Long.MAX_VALUE - v2)
+                    else -> (v1 < Long.MIN_VALUE - v2)
+                }
+                "-" -> return when {
+                    v2 > 0L -> (v1 < Long.MIN_VALUE + v2)
+                    else -> (v1 > Long.MAX_VALUE + v2)
+                }
+                "*" -> return when {
+                    // since the negative value is 1 greater than the positive one, multiplying by -1 would overflow.
+                    v1 == Long.MIN_VALUE -> v2 == -1L
+                    v2 == Long.MIN_VALUE -> v1 == -1L
+                    (v1 == 0L || v2 == 0L) -> false
+                    v2 > 0L -> (v1 > Long.MAX_VALUE / v2) || (v1 < Long.MIN_VALUE / v2)
+                    else -> (v1 < Long.MAX_VALUE / v2) || (v1 > Long.MIN_VALUE / v2)
+                }
+                "/" -> return when {
+                    // since the negative value is 1 greater than the positive one, dividing by -1 would overflow.
+                    (v1 == Long.MIN_VALUE) -> v2 == -1L
+                    (v2 == Long.MIN_VALUE) -> v1 == -1L
+                    v2 == 0L -> throw ArithmeticException("A division by zero was detected when performing an update of an action (Long / 0)")
+                    else -> false
+                }
+            }
+        }
+        // Doubles and floats don't wrap around, but turn to Infinite or NaN. Unlike natural numbers, they can actually compute.
+        is Double -> {
+            val v2 = var2 as Double
+            when (operator) {
+                "+" -> return (v1 + v2).isInfinite() || (v1 + v2).isNaN()
+                "-" -> return (v1 - v2).isInfinite() || (v1 - v2).isNaN()
+                "*" -> return (v1 * v2).isInfinite() || (v1 * v2).isNaN()
+                "/" -> return when {
+                    v2 == 0.0 -> throw ArithmeticException("A division by zero was detected when performing an update of an action (Double / 0.0) " +
+                            "For Doubles this would result in Infinity or NaN.")
+                    else -> (v1 / v2).isInfinite() || (v1 / v2).isNaN()
+                }
+            }
+        }
+
+        is Float -> {
+            val v2 = var2 as Float
+            when (operator) {
+                "+" -> return (v1 + v2).isInfinite() || (v1 + v2).isNaN()
+                "-" -> return (v1 - v2).isInfinite() || (v1 - v2).isNaN()
+                "*" -> return (v1 * v2).isInfinite() || (v1 * v2).isNaN()
+                "/" -> return when {
+                    v2 == 0.0f -> throw ArithmeticException("A division by zero was detected when performing an update of an action (Float / 0.0) " +
+                            "For Floats this would result in Infinity or NaN.")
+                    else -> (v1 / v2).isInfinite() || (v1 / v2).isNaN()
+                }
+            }
+        }
+
+        is UByte -> {
+            val v2 = var2 as UByte
+            when (operator) {
+                "+" -> return (v1.toUInt() + v2.toUInt() > UByte.MAX_VALUE) || (v1.toUInt() + v2.toUInt() < UByte.MIN_VALUE)
+                "-" -> return (v1.toUInt() - v2.toUInt() > UByte.MAX_VALUE) || (v1.toUInt() - v2.toUInt() < UByte.MIN_VALUE)
+                "*" -> return (v1.toUInt() * v2.toUInt() > UByte.MAX_VALUE) || (v1.toUInt() * v2.toUInt() < UByte.MIN_VALUE)
+                "/" -> return when {
+                    v2.toUInt() == 0U -> throw ArithmeticException("A division by zero was detected when performing an update of an action (UByte / 0)")
+                    else -> false
+                }
+            }
+        }
+
+        is UShort -> {
+            val v2 = var2 as UShort
+            when (operator) {
+                "+" -> return (v1.toUInt() + v2.toUInt() > UShort.MAX_VALUE) || (v1.toUInt() + v2.toUInt() < UShort.MIN_VALUE)
+                "-" -> return (v1.toUInt() - v2.toUInt() > UShort.MAX_VALUE) || (v1.toUInt() - v2.toUInt() < UShort.MIN_VALUE)
+                "*" -> return (v1.toUInt() * v2.toUInt() > UShort.MAX_VALUE) || (v1.toUInt() * v2.toUInt() < UShort.MIN_VALUE)
+                "/" -> return when {
+                    v2.toUInt() == 0U -> throw ArithmeticException("A division by zero was detected when performing an update of an action (UShort / 0)")
+                    else -> false
+                }
+
+            }
+        }
+
+        is UInt -> {
+            val v2 = var2 as UInt
+            when (operator) {
+                "+" -> return (v1.toULong() + v2.toULong() > UInt.MAX_VALUE) || (v1.toULong() + v2.toULong() < UInt.MIN_VALUE)
+                "-" -> return (v1.toULong() - v2.toULong() > UInt.MAX_VALUE) || (v1.toULong() - v2.toULong() < UInt.MIN_VALUE)
+                "*" -> return (v1.toULong() * v2.toULong() > UInt.MAX_VALUE) || (v1.toULong() * v2.toULong() < UInt.MIN_VALUE)
+                "/" -> return when {
+                    v2 == 0U -> throw ArithmeticException("A division by zero was detected when performing an update of an action (UInt / 0)")
+                    else -> false
+                }
+            }
+        }
+
+        is ULong -> {
+            val v2 = var2 as ULong
+            when (operator) {
+                "+" -> return (v1 > ULong.MAX_VALUE - v2)
+                "-" -> return (v1 < ULong.MIN_VALUE + v2)
+                "*" -> return when {
+                    (v1 == 0UL || v2 == 0UL) -> false
+                    else -> (v1 > ULong.MAX_VALUE / v2)
+                }
+                "/" -> return when {
+                    v2 == 0UL -> throw ArithmeticException("A division by zero was detected when performing an update of an action (ULong / 0)")
+                    else -> false
+                }
+            }
+
+        }
+    }
+    throw IllegalArgumentException("An overflow check is performed on an unsupported type. " +
+            "This means that the backend calls the checkOverflow(..) function for a type that is not a Number " +
+            "or an Unsigned Number. This is a mistake in the backend and should be checked.")
+}

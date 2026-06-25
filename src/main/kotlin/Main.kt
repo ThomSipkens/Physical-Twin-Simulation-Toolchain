@@ -84,8 +84,12 @@ fun main() {
                             evaluate((v("i") eq 0) and (v("k") eq 0))
                         }
                         // Here we can assume AND between the lines, unlike the condition
+                        // Expressions are always evaluated from left to right, unless parenthesis are introduced.
+                        // We attempt to limit the options to the only viable ones, but we cannot check everything.
+                        // We do a sanity check to eliminate those that can only be checked compile-time.
+                        // If it somehow passes this Kotlin will throw an error when running into this at run-time.
                         action {
-                            update("i", v("i") + 1)
+                            update("i", 1)
                         }
 
                     }
@@ -96,6 +100,8 @@ fun main() {
 
 
             }
+
+            // Should we suppress errors/warning anywhere?
         }
     }.start()
 }
