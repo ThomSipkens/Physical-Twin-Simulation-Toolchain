@@ -31,6 +31,8 @@ import kotlinx.coroutines.runBlocking
 import io.ktor.server.websocket.DefaultWebSocketServerSession
 import java.util.Collections
 import kotlin.collections.mutableListOf
+import kotlin.reflect.KClass
+import kotlin.reflect.full.isSubclassOf
 
 class DTEmulator(val properties : EmulatorProperties, val protocol : EmulatorProtocol, val system : EmulatorSystem) {
 
@@ -274,6 +276,7 @@ class SystemBuilder() {
     private val subSystemBuilders = mutableListOf<SubSystemBuilder>()
     private val internalSharedVars = mutableMapOf<String, Any>()
 
+    //TODO: overload to limit the input
     fun sharedVar(name : String, value : Any) {
         if (internalSharedVars.containsKey(name)) {
             println("[System] Internal shared variable: $name is defined multiple times. It will be overwritten.")
@@ -349,6 +352,7 @@ class SubSystemBuilder(val subSystemName : String) {
     private val rulesBuilder = RulesBuilder()
     private val internalVars = mutableMapOf<String, Any>()
 
+    //TODO: overload to limit the input
     fun internalVar(name : String, value : Any) {
         if (internalVars.containsKey(name)) {
             println("[SubSystem $subSystemName] Internal Var: $name is defined multiple times. It will be overwritten.")
@@ -451,7 +455,124 @@ class AndRuleCondition(val inputCondition : RuleCondition, val targetCondition :
     }
 }
 
+// This method will only check if two types can be computed together. This does not mean that the result will be
+// compatible with the variable. This is most relevant for when one of the components is not yet known.
+fun checkTypeComputability(type1 : KClass<*>, type2 : KClass<*>, operator : String) : Boolean {
+    // Numbers are compatible
+    if (type1.isSubclassOf(Number::class) && type2.isSubclassOf(Number::class)) {
+
+        return true
+    }
+
+    // Unsigned Numbers are compatible
+    if ((type1 == UByte::class || type1 == UShort::class || type1 == UInt::class || type1 == ULong::class) &&
+        (type2 == UByte::class || type2 == UShort::class || type2 == UInt::class || type2 == ULong::class)) {
+        return true
+    }
+
+    // A string with any of the other supported types
+    if ((operator == "+")
+                &&
+        ((type1 == String::class && (type2.isSubclassOf(Number::class) || type2 == UByte::class ||
+                type2 == UShort::class || type2 == UInt::class || type2 == ULong::class || type2 == String::class ||
+                type2 == Char::class || type2 == Boolean::class))
+                ||
+        (type2 == String::class && (type1.isSubclassOf(Number::class) || type1 == UByte::class ||
+                type1 == UShort::class || type1 == UInt::class || type1 == ULong::class || type1 == Char::class ||
+                type1 == Boolean::class)))
+        ) {
+
+        return true
+    }
+
+    // A char has very specific operations
+    if ((type1 == Char::class && operator == "-" && (type2 == Char::class || type2 == Int::class))
+        ||
+        (type1 == Char::class && operator == "+" && type2 == Int::class)
+        ||
+        (type2 == Char::class && operator == "-" && type1 == Char::class)
+        ) {
+        return true
+    }
+
+    // A boolean does not support any other regular operator.
+
+    return false
+}
+
+fun ComputeExpression(var1 : Any, var2 : Any, operator : String) : Any {
+    // Numbers are compatible
+    if (var1::class.isSubclassOf(Number::class) && var2::class.isSubclassOf(Number::class)) {
+        return when (operator) {
+            "+" -> {
+                when {
+                    var1 is Byte && var2 is Byte -> var1 + var2
+
+                    else -> {
+                        return false
+                    }
+                }
+            }
+
+            else -> {
+                throw Exception("[System] - Error - Could not compute action update expression. The operator '$operator' is unsupported.")
+            }
+        }
+    }
+
+    // Unsigned Numbers are compatible
+    if ((type1 == UByte::class || type1 == UShort::class || type1 == UInt::class || type1 == ULong::class) &&
+        (type2 == UByte::class || type2 == UShort::class || type2 == UInt::class || type2 == ULong::class)) {
+        return true
+    }
+
+    // A string with any of the other supported types
+    if ((operator == "+")
+        &&
+        ((type1 == String::class && (type2.isSubclassOf(Number::class) || type2 == UByte::class ||
+                type2 == UShort::class || type2 == UInt::class || type2 == ULong::class || type2 == String::class ||
+                type2 == Char::class || type2 == Boolean::class))
+                ||
+                (type2 == String::class && (type1.isSubclassOf(Number::class) || type1 == UByte::class ||
+                        type1 == UShort::class || type1 == UInt::class || type1 == ULong::class || type1 == Char::class ||
+                        type1 == Boolean::class)))
+    ) {
+
+        return true
+    }
+
+    // A char has very specific operations
+    if ((type1 == Char::class && operator == "-" && (type2 == Char::class || type2 == Int::class))
+        ||
+        (type1 == Char::class && operator == "+" && type2 == Int::class)
+        ||
+        (type2 == Char::class && operator == "-" && type1 == Char::class)
+    ) {
+        return true
+    }
+
+    // A boolean does not support any other regular operator.
+
+    return false
+}
+
+// This function attempts to make a RuleExpression compatible with the variable that needs to be updated.
+fun attemptCompatibility(type1 : KClass<*>, type2 : KClass<*>, operator : String) : Any {
+
+
+    // Taken from the original check. Could be used here.
+    //throw Exception("[System] - Error - The type of variable $updateVar is not equal to the type of its action update expression (${updateVar::class} != ${v::class}). " +
+    //        "If these types can match, you may override the original variable type (update(<v>, <e>, preserveType = false)). By default types must match.")
+
+
+    return false
+}
+
 interface RuleExpression {
+
+    //TODO change this description
+    // The compute function does not only compute the value of the expression, it also performs multiple checks to ensure that the variable
+    // can take the result. After running this, you can safely apply the result to the intended variable without extra checks.
     fun compute(state : State) : Any
 }
 
@@ -470,14 +591,21 @@ class VariableRuleExpression(val v : Variable) : RuleExpression {
 
 // TODO Make sure overflows are detected, which leads to wrapping around.
 class VariableBasicRuleExpression(val varName : String, val value : Any, val operator : String) : RuleExpression {
-    override fun compute(state : State) : Number {
-        /*
-        return when (val currentValue = state.getValue(varName)) {
+    override fun compute(state : State) : Any {
+        val varVal = state.getValue(varName)
+        if (checkTypeComputability(varVal::class, value::class, operator)) {
+            return when (operator) {
+                    "+" -> {
 
-
-            else -> { throw IllegalArgumentException("$varName type does not match the type of $value. Could not update variable")}
-        }*/
-        return TODO()
+                    }
+                else -> {
+                    throw Exception("[System] - Error - Could not compute action update expression. The operator '$operator' is unsupported.")
+                }
+            }
+        } else {
+            throw Exception("[System] - Error - Could not compute action update expression. The type of variable $varName " +
+                    "is not compatible with $value under the operation '$operator'.")
+        }
     }
 }
 
@@ -671,44 +799,47 @@ class ActionsBuilder() {
     // RuleExpression / RuleExpression
     operator fun RuleExpression.div(expr : RuleExpression) : RuleExpressionRuleExpression = RuleExpressionRuleExpression(this, expr, "/")
 
-    fun update(varName : String, value : RuleExpression) {
+    fun update(varName : String, value : RuleExpression, preserveType : Boolean = true) {
+        value.preserveType = preserveType
+        value.updateVar = varName
+
         actions[varName] = value
     }
 
-    fun update(varName : String, value : Variable) {
-        update(varName, VariableRuleExpression(value))
+    fun update(varName : String, value : Variable, preserveType : Boolean = true) {
+        update(varName, VariableRuleExpression(value), preserveType)
     }
 
-    fun update(varName : String, value : Number) {
-        update(varName, BasicRuleExpression(value))
+    fun update(varName : String, value : Number, preserveType : Boolean = true) {
+        update(varName, BasicRuleExpression(value), preserveType)
     }
 
-    fun update(varName : String, value : UByte) {
-        update(varName, BasicRuleExpression(value))
+    fun update(varName : String, value : UByte, preserveType : Boolean = true) {
+        update(varName, BasicRuleExpression(value), preserveType)
     }
 
-    fun update(varName : String, value : UShort) {
-        update(varName, BasicRuleExpression(value))
+    fun update(varName : String, value : UShort, preserveType : Boolean = true) {
+        update(varName, BasicRuleExpression(value), preserveType)
     }
 
-    fun update(varName : String, value : UInt) {
-        update(varName, BasicRuleExpression(value))
+    fun update(varName : String, value : UInt, preserveType : Boolean = true) {
+        update(varName, BasicRuleExpression(value), preserveType)
     }
 
-    fun update(varName : String, value : ULong) {
-        update(varName, BasicRuleExpression(value))
+    fun update(varName : String, value : ULong, preserveType : Boolean = true) {
+        update(varName, BasicRuleExpression(value), preserveType)
     }
 
-    fun update(varName : String, value : String) {
-        update(varName, BasicRuleExpression(value))
+    fun update(varName : String, value : String, preserveType : Boolean = true) {
+        update(varName, BasicRuleExpression(value), preserveType)
     }
 
-    fun update(varName : String, value : Char) {
-        update(varName, BasicRuleExpression(value))
+    fun update(varName : String, value : Char, preserveType : Boolean = true) {
+        update(varName, BasicRuleExpression(value), preserveType)
     }
 
-    fun update(varName : String, value : Boolean) {
-        update(varName, BasicRuleExpression(value))
+    fun update(varName : String, value : Boolean, preserveType : Boolean = true) {
+        update(varName, BasicRuleExpression(value), preserveType)
     }
 
     fun build(): MutableMap<String, RuleExpression> {
@@ -733,6 +864,7 @@ class State(val properties : EmulatorProperties, val system : EmulatorSystem) {
 data class Variable(val name : String)
 
 //TODO Make sure that variables can not be defined multiple times
+//TODO overload observeVar to limit the input
 class Observables() {
     internal val observablesList = mutableListOf<DTProperty>()
 
@@ -798,6 +930,7 @@ class Observables() {
 }
 
 //TODO Make sure that variables can not be defined multiple times
+//TODO overload actuateVar to limit the input
 class Actuators() {
     internal val actuatorList = mutableListOf<DTProperty>()
 

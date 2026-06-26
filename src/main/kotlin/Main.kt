@@ -89,7 +89,7 @@ fun main() {
                         // We do a sanity check to eliminate those that can only be checked compile-time.
                         // If it somehow passes this Kotlin will throw an error when running into this at run-time.
                         action {
-                            update("i", 1)
+                            update("i", v("j") + v("k") * 4 / 5.0)
                         }
 
                     }
