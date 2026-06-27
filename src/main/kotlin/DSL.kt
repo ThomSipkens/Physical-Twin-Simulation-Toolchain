@@ -44,7 +44,6 @@ class DTEmulator(val properties : EmulatorProperties, val protocol : EmulatorPro
         println("Observables: $observables")
         println("Actuators: $actuators")
 
-
         if (protocol.protocol is MQTTProtocol) {
             with(protocol.protocol) {
                 println("Broker and payload: $broker $payload")
@@ -546,33 +545,33 @@ fun safeComputeLong(var1 : Long, var2 : Long, operator : String, isUnsigned : Bo
         "+" -> try {
             return Math.addExact(var1, var2)
         } catch (e : ArithmeticException) {
-            throw Exception("[System] - Error - Could not compute operation 'Long $operator Long'. It resulted in an overflow.", e)
+            throw Exception("[System] - Error - Could not compute action update expression. Operation 'Long $operator Long' resulted in an overflow", e)
         }
         // Minus is the only operator that could mess with the transfer back to ULong
         "-" -> try {
             val result = Math.subtractExact(var1, var2)
             if (isUnsigned && result < 0L) {
-                throw Exception("[System] - Error - Could not compute operation 'ULong $operator ULong'. It resulted in an overflow.")
+                throw Exception("[System] - Error - Could not compute action update expression. Operation 'ULong $operator ULong' resulted in an overflow")
             }
             return result
         } catch (e : ArithmeticException) {
-            throw Exception("[System] - Error - Could not compute operation 'Long $operator Long'. It resulted in an overflow.", e)
+            throw Exception("[System] - Error - Could not compute action update expression. Operation 'Long $operator Long' resulted in an overflow", e)
         }
         "*" -> try {
                 return Math.multiplyExact(var1, var2)
             } catch (e : ArithmeticException) {
-                throw Exception("[System] - Error - Could not compute operation 'Long $operator Long'. It resulted in an overflow.", e)
+                throw Exception("[System] - Error - Could not compute action update expression. Operation 'Long $operator Long' resulted in an overflow", e)
             }
         "/" -> {
             if (var1 == Long.MIN_VALUE && var2 == -1L) {
-                throw Exception("[System] - Error - Could not compute operation 'Long $operator Long'. It resulted in an overflow.")
+                throw Exception("[System] - Error - Could not compute action update expression. Operation 'Long $operator Long' resulted in an overflow")
             } else if (var2 == 0L){
-                throw Exception("[System] - Error - Could not compute operation 'Long $operator Long'. It contains a division by 0.")
+                throw Exception("[System] - Error - Could not compute action update expression. Operation 'Long $operator Long' contains a division by 0.")
             } else {
                 return var1 / var2
             }
         }
-        else -> throw Exception("[System] - Error - Could not compute operation 'Long $operator Long. It resulted in an overflow")
+        else -> throw Exception("[System] - Error - Could not compute action update expression. Operation 'Long $operator Long' is not supported.")
     }
 }
 
@@ -582,33 +581,33 @@ fun safeComputeInt(var1 : Int, var2 : Int, operator : String, isUnsigned : Boole
         "+" -> try {
             return Math.addExact(var1, var2)
         } catch (e : ArithmeticException) {
-            throw Exception("[System] - Error - Could not compute operation 'Int $operator Int'. It resulted in an overflow.", e)
+            throw Exception("[System] - Error - Could not compute action update expression. Operation 'Int $operator Int' resulted in an overflow", e)
         }
         // Minus is the only operator that could mess with the transfer back to UInt
         "-" -> try {
             val result = Math.subtractExact(var1, var2)
             if (isUnsigned && result < 0) {
-                throw Exception("[System] - Error - Could not compute operation 'UInt $operator UInt'. It resulted in an overflow.")
+                throw Exception("[System] - Error - Could not compute action update expression. Operation 'UInt $operator UInt' resulted in an overflow")
             }
             return result
         } catch (e : ArithmeticException) {
-            throw Exception("[System] - Error - Could not compute operation 'Int $operator Int'. It resulted in an overflow.", e)
+            throw Exception("[System] - Error - Could not compute action update expression. Operation 'Int $operator Int' resulted in an overflow", e)
         }
         "*" -> try {
             return Math.multiplyExact(var1, var2)
         } catch (e : ArithmeticException) {
-            throw Exception("[System] - Error - Could not compute operation 'Int $operator Int'. It resulted in an overflow.", e)
+            throw Exception("[System] - Error - Could not compute action update expression. Operation 'Int $operator Int' resulted in an overflow", e)
         }
         "/" -> {
             if (var1 == Int.MIN_VALUE && var2 == -1) {
-                throw Exception("[System] - Error - Could not compute operation 'Int $operator Int'. It resulted in an overflow.")
+                throw Exception("[System] - Error - Could not compute action update expression. Operation 'Int $operator Int' resulted in an overflow")
             } else if (var2 == 0){
-                throw Exception("[System] - Error - Could not compute operation 'Int $operator Int'. It contains a division by 0.")
+                throw Exception("[System] - Error - Could not compute action update expression. Operation 'Int $operator Int' contains a division by 0.")
             } else {
                 return var1 / var2
             }
         }
-        else -> throw Exception("[System] - Error - Could not compute operation 'Int $operator Int. It resulted in an overflow")
+        else -> throw Exception("[System] - Error - Could not compute action update expression. Operation 'Int $operator Int' is not supported.")
     }
 }
 
@@ -616,14 +615,14 @@ fun safeComputeInt(var1 : Int, var2 : Int, operator : String, isUnsigned : Boole
 // won't work. But, once it works, you never have to check again for type because its implied everywhere below it.
 // We attempt to check in an order of most commonly used expressions to reduce the average number of checks as much
 // as possible.
-fun ComputeExpression(var1 : Any, var2 : Any, operator : String) : Any {
+fun computeExpression(var1 : Any, var2 : Any, operator : String) : Any {
 
     // We have to make use of smart casting, otherwise the operations won't work as the compiler isn't sure which method to pick
     // We use the same widening of types as Kotlin uses to significantly reduce the number of checks.
     if (var1 is Number && var2 is Number) {
         when {
             var1 is Double || var2 is Double -> {
-                return when (operator) {
+                val result = when (operator) {
                     "+" -> var1.toDouble() + var2.toDouble()
                     "-" -> var1.toDouble() - var2.toDouble()
                     "*" -> var1.toDouble() * var2.toDouble()
@@ -632,9 +631,13 @@ fun ComputeExpression(var1 : Any, var2 : Any, operator : String) : Any {
                         throw Exception("[System] - Error - Could not compute action update expression. The operator '$operator' is unsupported for Double.")
                     }
                 }
+                if (result.isInfinite() || result.isNaN()) {
+                    throw Exception("[System] - Error - Could not compute action update expression. The operation 'Double $operator Double' resulted in an overflow or invalid result.")
+                }
+                return result
             }
             var1 is Float || var2 is Float -> {
-                return when (operator) {
+                val result = when (operator) {
                     "+" -> var1.toFloat() + var2.toFloat()
                     "-" -> var1.toFloat() - var2.toFloat()
                     "*" -> var1.toFloat() * var2.toFloat()
@@ -643,6 +646,10 @@ fun ComputeExpression(var1 : Any, var2 : Any, operator : String) : Any {
                         throw Exception("[System] - Error - Could not compute action update expression. The operator '$operator' is unsupported for Float.")
                     }
                 }
+                if (result.isInfinite() || result.isNaN()) {
+                    throw Exception("[System] - Error - Could not compute action update expression. The operation 'Float $operator Float' resulted in an overflow or invalid result.")
+                }
+                return result
             }
             var1 is Long || var2 is Long -> {
                 return safeComputeLong(var1.toLong(), var2.toLong(), operator, false)
@@ -653,7 +660,7 @@ fun ComputeExpression(var1 : Any, var2 : Any, operator : String) : Any {
         }
     }
 
-    // Samrt casting works differently with unsigned numbers. We turn everything into signed numbers, check overflow
+    // Smart casting works differently with unsigned numbers. We turn everything into signed numbers, check overflow
     // and turn it back. This follows the types that normal artihmatic in Kotlin would do. (UByte + UByte = UInt)
     if (isUnsigned(var1) && isUnsigned(var2)) {
         if (var1 is ULong || var2 is ULong) {
@@ -671,35 +678,24 @@ fun ComputeExpression(var1 : Any, var2 : Any, operator : String) : Any {
         }
     }
 
-
-    // A string with any of the other supported types
-    if ((operator == "+")
-        &&
-        ((type1 == String::class && (type2.isSubclassOf(Number::class) || type2 == UByte::class ||
-                type2 == UShort::class || type2 == UInt::class || type2 == ULong::class || type2 == String::class ||
-                type2 == Char::class || type2 == Boolean::class))
-                ||
-                (type2 == String::class && (type1.isSubclassOf(Number::class) || type1 == UByte::class ||
-                        type1 == UShort::class || type1 == UInt::class || type1 == ULong::class || type1 == Char::class ||
-                        type1 == Boolean::class)))
-    ) {
-
-        return true
+    // Strings can be combined with any other supported type for operator '+'
+    if ((var1 is String || var2 is String) && operator == "+") {
+        return var1.toString() + var2.toString()
     }
 
-    // A char has very specific operations
-    if ((type1 == Char::class && operator == "-" && (type2 == Char::class || type2 == Int::class))
-        ||
-        (type1 == Char::class && operator == "+" && type2 == Int::class)
-        ||
-        (type2 == Char::class && operator == "-" && type1 == Char::class)
-    ) {
-        return true
+    if (var1 is Char && operator == "-") {
+        if (var2 is Char) {
+            return var1 - var2
+        } else if (var2 is Int) {
+            return var1 - var2
+        }
     }
 
-    // A boolean does not support any other regular operator.
+    if (var1 is Char && operator == "+" && var2 is Int) {
+        return var1 + var2
+    }
 
-    return false
+    throw Exception("[System] - Error - Could not compute action update expression. The operation '${var1::class} $operator ${var2::class}' is not supported.'")
 }
 
 // This function attempts to make a RuleExpression compatible with the variable that needs to be updated.
@@ -716,13 +712,14 @@ fun attemptCompatibility(type1 : KClass<*>, type2 : KClass<*>, operator : String
 
 interface RuleExpression {
 
-    //TODO change this description
+
     // The compute function does not only compute the value of the expression, it also performs multiple checks to ensure that the variable
     // can take the result. After running this, you can safely apply the result to the intended variable without extra checks.
+    // You might still want to change the result to preserve the type.
     fun compute(state : State) : Any
 }
 
-// TODO Think carefully about using this with the incorrect types. It is any for ease of use.
+// Think carefully about using this with the incorrect types. It is any for ease of use.
 class BasicRuleExpression(val v : Any) : RuleExpression {
     override fun compute(state : State) : Any {
         return v
@@ -735,47 +732,33 @@ class VariableRuleExpression(val v : Variable) : RuleExpression {
     }
 }
 
-// TODO Make sure overflows are detected, which leads to wrapping around.
 class VariableBasicRuleExpression(val varName : String, val value : Any, val operator : String) : RuleExpression {
     override fun compute(state : State) : Any {
-        val varVal = state.getValue(varName)
-        if (checkTypeComputability(varVal::class, value::class, operator)) {
-            return when (operator) {
-                    "+" -> {
-
-                    }
-                else -> {
-                    throw Exception("[System] - Error - Could not compute action update expression. The operator '$operator' is unsupported.")
-                }
-            }
-        } else {
-            throw Exception("[System] - Error - Could not compute action update expression. The type of variable $varName " +
-                    "is not compatible with $value under the operation '$operator'.")
-        }
+        return computeExpression(state.getValue(varName), value, operator)
     }
 }
 
 class RuleExpressionBasicRuleExpression(val expression : RuleExpression, val value : Any, val operator : String) : RuleExpression {
     override fun compute(state : State) : Any {
-        return TODO()
+        return computeExpression(expression.compute(state), value, operator)
     }
 }
 
 class VariableVariableRuleExpression(val v1 : String, val v2 : String, val operator : String) : RuleExpression {
     override fun compute(state : State) : Any {
-        return TODO()
+        return computeExpression(state.getValue(v1), state.getValue(v2), operator)
     }
 }
 
 class VariableRuleExpressionRuleExpression(val varName : String, val expression : RuleExpression, val operator : String) : RuleExpression {
     override fun compute(state : State) : Any {
-        return TODO()
+        return computeExpression(state.getValue(varName), expression.compute(state), operator)
     }
 }
 
 class RuleExpressionRuleExpression(val expr1 : RuleExpression, val expr2 : RuleExpression, val operator : String) : RuleExpression {
     override fun compute(state : State) : Any {
-        return TODO()
+        return computeExpression(expr1.compute(state), expr2.compute(state), operator)
     }
 }
 
