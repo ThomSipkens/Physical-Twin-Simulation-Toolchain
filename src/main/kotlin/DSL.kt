@@ -500,31 +500,177 @@ fun checkTypeComputability(type1 : KClass<*>, type2 : KClass<*>, operator : Stri
     return false
 }
 
-fun ComputeExpression(var1 : Any, var2 : Any, operator : String) : Any {
-    // Numbers are compatible
-    if (var1::class.isSubclassOf(Number::class) && var2::class.isSubclassOf(Number::class)) {
-        return when (operator) {
-            "+" -> {
-                when {
-                    var1 is Byte && var2 is Byte -> var1 + var2
+// The order can help with efficiency. UInt is put at the front because it's expected to appear most often.
+fun isUnsigned(var1 : Any) : Boolean {
+    return (var1 is UInt || var1 is ULong || var1 is UByte || var1 is UShort)
+}
 
+fun toLong(var1 : Any) : Long {
+    return when (var1) {
+        is UInt -> var1.toLong()
+        is ULong -> {
+            if (var1 > Long.MAX_VALUE.toULong()) {
+                throw Exception("[System] - Error - Could not convert type ULong to Long. The value would overflow. " +
+                        "This is required to compute an operation with a ULong. Check your variables.")
+            } else {
+                var1.toLong()
+            }
+        }
+        is UByte -> var1.toLong()
+        is UShort -> var1.toLong()
+        else -> throw Exception("[System] - Error - Could not convert type ${var1::class} to Long. " +
+                "This function is meant for unsigned numbers only. This is a backend error.")
+    }
+}
+
+fun toInt(var1 : Any) : Int {
+    return when (var1) {
+        is UInt -> {
+            if (var1 > Int.MAX_VALUE.toUInt()) {
+                throw Exception("[System] - Error - Could not convert type UInt to Int. The value would overflow. " +
+                        "This is required to compute an operation with a UInt. Check your variables.")
+            } else {
+                var1.toInt()
+            }
+        }
+        is UByte -> var1.toInt()
+        is UShort -> var1.toInt()
+        else -> throw Exception("[System] - Error - Could not convert type ${var1::class} to Int. " +
+                "This function is meant for UByte, UShort, or UInt. This is a backend error.")
+    }
+}
+
+// Checks for overflows in Signed and Unsigned Long operations and performs them.
+fun safeComputeLong(var1 : Long, var2 : Long, operator : String, isUnsigned : Boolean) : Long {
+    when (operator) {
+        "+" -> try {
+            return Math.addExact(var1, var2)
+        } catch (e : ArithmeticException) {
+            throw Exception("[System] - Error - Could not compute operation 'Long $operator Long'. It resulted in an overflow.", e)
+        }
+        // Minus is the only operator that could mess with the transfer back to ULong
+        "-" -> try {
+            val result = Math.subtractExact(var1, var2)
+            if (isUnsigned && result < 0L) {
+                throw Exception("[System] - Error - Could not compute operation 'ULong $operator ULong'. It resulted in an overflow.")
+            }
+            return result
+        } catch (e : ArithmeticException) {
+            throw Exception("[System] - Error - Could not compute operation 'Long $operator Long'. It resulted in an overflow.", e)
+        }
+        "*" -> try {
+                return Math.multiplyExact(var1, var2)
+            } catch (e : ArithmeticException) {
+                throw Exception("[System] - Error - Could not compute operation 'Long $operator Long'. It resulted in an overflow.", e)
+            }
+        "/" -> {
+            if (var1 == Long.MIN_VALUE && var2 == -1L) {
+                throw Exception("[System] - Error - Could not compute operation 'Long $operator Long'. It resulted in an overflow.")
+            } else if (var2 == 0L){
+                throw Exception("[System] - Error - Could not compute operation 'Long $operator Long'. It contains a division by 0.")
+            } else {
+                return var1 / var2
+            }
+        }
+        else -> throw Exception("[System] - Error - Could not compute operation 'Long $operator Long. It resulted in an overflow")
+    }
+}
+
+// Checks for overflows in Signed and Unsigned Integer operations and performs them.
+fun safeComputeInt(var1 : Int, var2 : Int, operator : String, isUnsigned : Boolean) : Int {
+    when (operator) {
+        "+" -> try {
+            return Math.addExact(var1, var2)
+        } catch (e : ArithmeticException) {
+            throw Exception("[System] - Error - Could not compute operation 'Int $operator Int'. It resulted in an overflow.", e)
+        }
+        // Minus is the only operator that could mess with the transfer back to UInt
+        "-" -> try {
+            val result = Math.subtractExact(var1, var2)
+            if (isUnsigned && result < 0) {
+                throw Exception("[System] - Error - Could not compute operation 'UInt $operator UInt'. It resulted in an overflow.")
+            }
+            return result
+        } catch (e : ArithmeticException) {
+            throw Exception("[System] - Error - Could not compute operation 'Int $operator Int'. It resulted in an overflow.", e)
+        }
+        "*" -> try {
+            return Math.multiplyExact(var1, var2)
+        } catch (e : ArithmeticException) {
+            throw Exception("[System] - Error - Could not compute operation 'Int $operator Int'. It resulted in an overflow.", e)
+        }
+        "/" -> {
+            if (var1 == Int.MIN_VALUE && var2 == -1) {
+                throw Exception("[System] - Error - Could not compute operation 'Int $operator Int'. It resulted in an overflow.")
+            } else if (var2 == 0){
+                throw Exception("[System] - Error - Could not compute operation 'Int $operator Int'. It contains a division by 0.")
+            } else {
+                return var1 / var2
+            }
+        }
+        else -> throw Exception("[System] - Error - Could not compute operation 'Int $operator Int. It resulted in an overflow")
+    }
+}
+
+// Smart casting is both our enemy and friend in this method. We have to use it properly otherwise the computations
+// won't work. But, once it works, you never have to check again for type because its implied everywhere below it.
+// We attempt to check in an order of most commonly used expressions to reduce the average number of checks as much
+// as possible.
+fun ComputeExpression(var1 : Any, var2 : Any, operator : String) : Any {
+
+    // We have to make use of smart casting, otherwise the operations won't work as the compiler isn't sure which method to pick
+    // We use the same widening of types as Kotlin uses to significantly reduce the number of checks.
+    if (var1 is Number && var2 is Number) {
+        when {
+            var1 is Double || var2 is Double -> {
+                return when (operator) {
+                    "+" -> var1.toDouble() + var2.toDouble()
+                    "-" -> var1.toDouble() - var2.toDouble()
+                    "*" -> var1.toDouble() * var2.toDouble()
+                    "/" -> var1.toDouble() / var2.toDouble()
                     else -> {
-                        return false
+                        throw Exception("[System] - Error - Could not compute action update expression. The operator '$operator' is unsupported for Double.")
                     }
                 }
             }
-
+            var1 is Float || var2 is Float -> {
+                return when (operator) {
+                    "+" -> var1.toFloat() + var2.toFloat()
+                    "-" -> var1.toFloat() - var2.toFloat()
+                    "*" -> var1.toFloat() * var2.toFloat()
+                    "/" -> var1.toFloat() / var2.toFloat()
+                    else -> {
+                        throw Exception("[System] - Error - Could not compute action update expression. The operator '$operator' is unsupported for Float.")
+                    }
+                }
+            }
+            var1 is Long || var2 is Long -> {
+                return safeComputeLong(var1.toLong(), var2.toLong(), operator, false)
+            }
             else -> {
-                throw Exception("[System] - Error - Could not compute action update expression. The operator '$operator' is unsupported.")
+                return safeComputeInt(var1.toInt(), var2.toInt(), operator, false)
             }
         }
     }
 
-    // Unsigned Numbers are compatible
-    if ((type1 == UByte::class || type1 == UShort::class || type1 == UInt::class || type1 == ULong::class) &&
-        (type2 == UByte::class || type2 == UShort::class || type2 == UInt::class || type2 == ULong::class)) {
-        return true
+    // Samrt casting works differently with unsigned numbers. We turn everything into signed numbers, check overflow
+    // and turn it back. This follows the types that normal artihmatic in Kotlin would do. (UByte + UByte = UInt)
+    if (isUnsigned(var1) && isUnsigned(var2)) {
+        if (var1 is ULong || var2 is ULong) {
+            val v1 = toLong(var1)
+            val v2 = toLong(var2)
+            // The safe function allows us to assume that the transfer back to ULong is possible.
+            val result = safeComputeLong(v1, v2, operator, true)
+            return result.toULong()
+        } else {
+            val v1 = toInt(var1)
+            val v2 = toInt(var2)
+            // The safe function allows us to assume that the transfer back to UInt is possible.
+            val result = safeComputeInt(v1, v2, operator, true)
+            return result.toUInt()
+        }
     }
+
 
     // A string with any of the other supported types
     if ((operator == "+")
@@ -800,9 +946,6 @@ class ActionsBuilder() {
     operator fun RuleExpression.div(expr : RuleExpression) : RuleExpressionRuleExpression = RuleExpressionRuleExpression(this, expr, "/")
 
     fun update(varName : String, value : RuleExpression, preserveType : Boolean = true) {
-        value.preserveType = preserveType
-        value.updateVar = varName
-
         actions[varName] = value
     }
 

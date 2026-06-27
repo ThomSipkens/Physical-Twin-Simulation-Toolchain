@@ -7,7 +7,6 @@
     <list default="true" id="3676ba03-3307-46cd-b6c2-bb72465e42ec" name="Changes" comment="">
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/src/main/kotlin/DSL.kt" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/kotlin/DSL.kt" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/kotlin/Main.kt" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/kotlin/Main.kt" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -81,7 +80,8 @@
       <workItem from="1782329642890" duration="474000" />
       <workItem from="1782374756945" duration="3228000" />
       <workItem from="1782378023206" duration="4694000" />
-      <workItem from="1782476513972" duration="14686000" />
+      <workItem from="1782476513972" duration="14724000" />
+      <workItem from="1782564580510" duration="11491000" />
     </task>
     <servers />
   </component>
