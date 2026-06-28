@@ -65,11 +65,12 @@ fun main() {
 
             // Shared between the subsystems, not exposed to the outside world
             sharedVar("i", 0)
-            sharedStringVar("j", "ACTIVE")
+            sharedDoubleVar("j", 3.1)
+            sharedStringVar("k", "HELLO WORLD")
 
             subsystem("A") {
                 // Available only to the subsystem, not exposed to the outside world
-                internalVar("k", 0)
+                internalVar("l", 0)
 
                 // Rules that will be evaluated and executed every step. This is based on the previous state
                 // It is important to consider when state updates may take place. What if they happen during evaluation?
@@ -89,7 +90,7 @@ fun main() {
                         // We do a sanity check to eliminate those that can only be checked compile-time.
                         // If it somehow passes this Kotlin will throw an error when running into this at run-time.
                         action {
-                            update("i", v("j") + v("k") * 4 / 5.0)
+                            update("i", v("j") + v("i"))
                         }
 
                     }

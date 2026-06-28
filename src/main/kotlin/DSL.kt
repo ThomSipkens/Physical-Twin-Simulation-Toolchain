@@ -40,10 +40,20 @@ class DTEmulator(val properties : EmulatorProperties, val protocol : EmulatorPro
         val TOPIC = "sipkens/dsl/test"
         val observables = properties.observables.observablesList
         val actuators = properties.actuators.actuatorList
+        val state = State(properties, system)
 
         println("Observables: $observables")
         println("Actuators: $actuators")
 
+        for (syst in system.subSystems) {
+            for (rule in syst.rules) {
+                for (action in rule.ruleUpdate.actions) {
+                    val computation = action.value.compute(state)
+                    println("Computation complete: $computation")
+                }
+            }
+        }
+        /*
         if (protocol.protocol is MQTTProtocol) {
             with(protocol.protocol) {
                 println("Broker and payload: $broker $payload")
@@ -112,6 +122,7 @@ class DTEmulator(val properties : EmulatorProperties, val protocol : EmulatorPro
                 }
             }
         }
+        */
     }
 }
 
@@ -198,7 +209,7 @@ class EmulatorProtocol(val protocol : Protocol) {
 
 }
 
-class EmulatorSystem(val sharedInternalVars : MutableMap<String, Any>, val subSystems : List<SubSystem>) {
+class EmulatorSystem(val sharedInternalVars : MutableList<SystemProperty>, val subSystems : List<SubSystem>) {
 
 }
 
@@ -273,14 +284,20 @@ class ProtocolBuilder() {
 
 class SystemBuilder() {
     private val subSystemBuilders = mutableListOf<SubSystemBuilder>()
-    private val internalSharedVars = mutableMapOf<String, Any>()
+    private val internalSharedVars = mutableListOf<SystemProperty>()
 
-    //TODO: overload to limit the input
-    fun sharedVar(name : String, value : Any) {
-        if (internalSharedVars.containsKey(name)) {
-            println("[System] Internal shared variable: $name is defined multiple times. It will be overwritten.")
+    fun isDefined(varName : String) : Boolean {
+        for (property in internalSharedVars) {
+            if (property.getName() == varName) return true
         }
-        internalSharedVars[name] = value
+        return false
+    }
+
+    fun sharedVar(name : String, value : Any) {
+        if (isDefined(name)) {
+            throw Exception("[System] - Error - Could not register internal shared variable $name. This variable has a duplicate definition within its scope.")
+        }
+        internalSharedVars.add(SystemProperty(name, value))
     }
 
     fun sharedByteVar(name : String, value : Byte) {
@@ -300,7 +317,7 @@ class SystemBuilder() {
     }
 
     fun sharedFloatVar(name : String, value : Float) {
-
+        sharedVar(name, value)
     }
 
     fun sharedDoubleVar(name : String, value : Double) {
@@ -342,21 +359,87 @@ class SystemBuilder() {
     }
 
     fun build() : EmulatorSystem {
+        val foundNames = mutableListOf<String>()
+        for (subsys in subSystemBuilders) {
+            if (foundNames.contains(subsys.subSystemName)) {
+                throw Exception("[system] - Error - Could not register Subsystem ${subsys.subSystemName}. A duplicate subsystem name was detected.")
+            }
+            foundNames.add(subsys.subSystemName)
+        }
+
         val subSystems : List<SubSystem> = subSystemBuilders.map { it.build() }
         return EmulatorSystem(internalSharedVars, subSystems)
     }
 }
 
 class SubSystemBuilder(val subSystemName : String) {
-    private val rulesBuilder = RulesBuilder()
-    private val internalVars = mutableMapOf<String, Any>()
+    private val rulesBuilder = RulesBuilder(subSystemName)
+    private val internalVars = mutableListOf<SubsystemProperty>()
 
-    //TODO: overload to limit the input
-    fun internalVar(name : String, value : Any) {
-        if (internalVars.containsKey(name)) {
-            println("[SubSystem $subSystemName] Internal Var: $name is defined multiple times. It will be overwritten.")
+    fun isDefined(varName : String) : Boolean {
+        for (property in internalVars) {
+            if (property.getName() == varName) return true
         }
-        internalVars[name] = value
+        return false
+    }
+
+    fun internalVar(name : String, value : Any) {
+        if (isDefined(name)) {
+            throw Exception("[System] - Error - Could not register internal subsystem variable $name. This variable has a duplicate definition within its scope.")
+        }
+        internalVars.add(SubsystemProperty(name, value, subSystemName))
+    }
+
+    fun internalByteVar(name : String, value : Byte) {
+        internalVar(name, value)
+    }
+
+    fun internalShortVar(name : String, value : Short) {
+        internalVar(name, value)
+    }
+
+    fun internalIntVar(name : String, value : Int) {
+        internalVar(name, value)
+    }
+
+    fun internalLongVar(name : String, value : Long) {
+        internalVar(name, value)
+    }
+
+    fun internalFloatVar(name : String, value : Float) {
+        internalVar(name, value)
+    }
+
+    fun internalDoubleVar(name : String, value : Double) {
+        internalVar(name, value)
+    }
+
+    fun internalUByteVar(name : String, value : UByte) {
+        internalVar(name, value)
+    }
+
+    fun internalUShortVar(name : String, value : UShort) {
+        internalVar(name, value)
+    }
+
+    fun internalUIntVar(name : String, value : UInt) {
+        internalVar(name, value)
+    }
+
+    fun internalULongVar(name : String, value : ULong) {
+        internalVar(name, value)
+    }
+
+    fun internalBoolVar(name : String, value : Boolean) {
+        internalVar(name, value)
+    }
+
+    fun internalCharVar(name : String, value : Char) {
+        internalVar(name, value)
+    }
+
+    fun internalStringVar(name : String, value : String) {
+        internalVar(name, value)
     }
 
     fun rules(init : RulesBuilder.() -> Unit) {
@@ -364,15 +447,15 @@ class SubSystemBuilder(val subSystemName : String) {
     }
 
     fun build() : SubSystem {
-        return SubSystem(internalVars, rulesBuilder.build())
+        return SubSystem(subSystemName,internalVars, rulesBuilder.build())
     }
 }
 
-class RulesBuilder() {
+class RulesBuilder(val subsystemName : String) {
     private val rules = mutableListOf<SystemRule>()
 
     fun rule(init: RuleBuilder.() -> Unit) {
-        val ruleBuilder = RuleBuilder()
+        val ruleBuilder = RuleBuilder(subsystemName)
         ruleBuilder.init()
         rules.add(ruleBuilder.build())
     }
@@ -382,9 +465,9 @@ class RulesBuilder() {
     }
 }
 
-class RuleBuilder() {
-    private val actionsBuilder = ActionsBuilder()
-    private val conditionBuilder = ConditionBuilder()
+class RuleBuilder(val subsystemName : String) {
+    private val actionsBuilder = ActionsBuilder(subsystemName)
+    private val conditionBuilder = ConditionBuilder(subsystemName)
 
     fun condition(init: ConditionBuilder.() -> Unit) {
         conditionBuilder.init()
@@ -403,7 +486,7 @@ class RuleBuilder() {
     }
 }
 
-class ConditionBuilder() {
+class ConditionBuilder(val subsystemName : String) {
     private var ruleCondition : RuleCondition = DefaultRuleCondition()
 
     fun evaluate(condition: RuleCondition) {
@@ -412,7 +495,7 @@ class ConditionBuilder() {
 
     //TODO consider bitmasks as options in the condition
     infix fun Variable.eq(target : Any) : RuleCondition {
-        return EqualsRuleCondition(this.name, target)
+        return EqualsRuleCondition(this.name, target, subsystemName)
     }
 
     infix fun RuleCondition.and(target: RuleCondition) : RuleCondition {
@@ -435,9 +518,9 @@ class DefaultRuleCondition : RuleCondition {
     }
 }
 
-class EqualsRuleCondition(val varName : String, val targetValue : Any) : RuleCondition {
+class EqualsRuleCondition(val varName : String, val targetValue : Any, val subsystemName: String) : RuleCondition {
     override fun evaluate(state : State) : Boolean {
-        val value = state.getValue(varName)
+        val value = state.getValue(varName, subsystemName)
 
         if (value::class == targetValue::class) {
             return value == targetValue
@@ -452,51 +535,6 @@ class AndRuleCondition(val inputCondition : RuleCondition, val targetCondition :
     override fun evaluate(state : State) : Boolean {
         return inputCondition.evaluate(state) && targetCondition.evaluate(state)
     }
-}
-
-// This method will only check if two types can be computed together. This does not mean that the result will be
-// compatible with the variable. This is most relevant for when one of the components is not yet known.
-fun checkTypeComputability(type1 : KClass<*>, type2 : KClass<*>, operator : String) : Boolean {
-    // Numbers are compatible
-    if (type1.isSubclassOf(Number::class) && type2.isSubclassOf(Number::class)) {
-
-        return true
-    }
-
-    // Unsigned Numbers are compatible
-    if ((type1 == UByte::class || type1 == UShort::class || type1 == UInt::class || type1 == ULong::class) &&
-        (type2 == UByte::class || type2 == UShort::class || type2 == UInt::class || type2 == ULong::class)) {
-        return true
-    }
-
-    // A string with any of the other supported types
-    if ((operator == "+")
-                &&
-        ((type1 == String::class && (type2.isSubclassOf(Number::class) || type2 == UByte::class ||
-                type2 == UShort::class || type2 == UInt::class || type2 == ULong::class || type2 == String::class ||
-                type2 == Char::class || type2 == Boolean::class))
-                ||
-        (type2 == String::class && (type1.isSubclassOf(Number::class) || type1 == UByte::class ||
-                type1 == UShort::class || type1 == UInt::class || type1 == ULong::class || type1 == Char::class ||
-                type1 == Boolean::class)))
-        ) {
-
-        return true
-    }
-
-    // A char has very specific operations
-    if ((type1 == Char::class && operator == "-" && (type2 == Char::class || type2 == Int::class))
-        ||
-        (type1 == Char::class && operator == "+" && type2 == Int::class)
-        ||
-        (type2 == Char::class && operator == "-" && type1 == Char::class)
-        ) {
-        return true
-    }
-
-    // A boolean does not support any other regular operator.
-
-    return false
 }
 
 // The order can help with efficiency. UInt is put at the front because it's expected to appear most often.
@@ -726,15 +764,15 @@ class BasicRuleExpression(val v : Any) : RuleExpression {
     }
 }
 
-class VariableRuleExpression(val v : Variable) : RuleExpression {
+class VariableRuleExpression(val v : Variable, val subsystemName: String) : RuleExpression {
     override fun compute(state : State) : Any {
-        return state.getValue(v.name)
+        return state.getValue(v.name, subsystemName)
     }
 }
 
-class VariableBasicRuleExpression(val varName : String, val value : Any, val operator : String) : RuleExpression {
+class VariableBasicRuleExpression(val varName : String, val value : Any, val operator : String, val subsystemName: String) : RuleExpression {
     override fun compute(state : State) : Any {
-        return computeExpression(state.getValue(varName), value, operator)
+        return computeExpression(state.getValue(varName, subsystemName), value, operator)
     }
 }
 
@@ -744,15 +782,15 @@ class RuleExpressionBasicRuleExpression(val expression : RuleExpression, val val
     }
 }
 
-class VariableVariableRuleExpression(val v1 : String, val v2 : String, val operator : String) : RuleExpression {
+class VariableVariableRuleExpression(val v1 : String, val v2 : String, val operator : String, val subsystemName: String) : RuleExpression {
     override fun compute(state : State) : Any {
-        return computeExpression(state.getValue(v1), state.getValue(v2), operator)
+        return computeExpression(state.getValue(v1, subsystemName), state.getValue(v2, subsystemName), operator)
     }
 }
 
-class VariableRuleExpressionRuleExpression(val varName : String, val expression : RuleExpression, val operator : String) : RuleExpression {
+class VariableRuleExpressionRuleExpression(val varName : String, val expression : RuleExpression, val operator : String, val subsystemName: String) : RuleExpression {
     override fun compute(state : State) : Any {
-        return computeExpression(state.getValue(varName), expression.compute(state), operator)
+        return computeExpression(state.getValue(varName, subsystemName), expression.compute(state), operator)
     }
 }
 
@@ -768,68 +806,68 @@ class RuleUpdate(val actions : MutableMap<String, RuleExpression>) {
 class SystemRule(val ruleCondition: RuleCondition, val ruleUpdate: RuleUpdate) {
 }
 
-class SubSystem(val internalVars : MutableMap<String, Any>, val rules : List<SystemRule>) {
+class SubSystem(val name : String, val internalVars : MutableList<SubsystemProperty>, val rules : List<SystemRule>) {
 
 }
 
-class ActionsBuilder() {
+class ActionsBuilder(val subsystemName: String) {
     private val actions = mutableMapOf<String, RuleExpression>()
 
     // Variables + Basic Types
-    operator fun Variable.plus(inc : Number) : VariableBasicRuleExpression = VariableBasicRuleExpression(this.name, inc, "+")
-    operator fun Variable.plus(inc : UByte) : VariableBasicRuleExpression = VariableBasicRuleExpression(this.name, inc, "+")
-    operator fun Variable.plus(inc : UShort) : VariableBasicRuleExpression = VariableBasicRuleExpression(this.name, inc, "+")
-    operator fun Variable.plus(inc : UInt) : VariableBasicRuleExpression = VariableBasicRuleExpression(this.name, inc, "+")
-    operator fun Variable.plus(inc : ULong) : VariableBasicRuleExpression = VariableBasicRuleExpression(this.name, inc, "+")
-    operator fun Variable.plus(inc : String) : VariableBasicRuleExpression = VariableBasicRuleExpression(this.name, inc, "+")
-    operator fun Variable.plus(inc : Char) : VariableBasicRuleExpression = VariableBasicRuleExpression(this.name, inc, "+")
-    operator fun Number.plus(v : Variable) : VariableBasicRuleExpression = VariableBasicRuleExpression(v.name, this, "+")
-    operator fun UByte.plus(v : Variable) : VariableBasicRuleExpression = VariableBasicRuleExpression(v.name, this, "+")
-    operator fun UShort.plus(v : Variable) : VariableBasicRuleExpression = VariableBasicRuleExpression(v.name, this, "+")
-    operator fun UInt.plus(v : Variable) : VariableBasicRuleExpression = VariableBasicRuleExpression(v.name, this, "+")
-    operator fun ULong.plus(v : Variable) : VariableBasicRuleExpression = VariableBasicRuleExpression(v.name, this, "+")
-    operator fun String.plus(v : Variable) : VariableBasicRuleExpression = VariableBasicRuleExpression(v.name, this, "+")
-    operator fun Char.plus(v : Variable) : VariableBasicRuleExpression = VariableBasicRuleExpression(v.name, this, "+")
+    operator fun Variable.plus(inc : Number) : VariableBasicRuleExpression = VariableBasicRuleExpression(this.name, inc, "+", subsystemName)
+    operator fun Variable.plus(inc : UByte) : VariableBasicRuleExpression = VariableBasicRuleExpression(this.name, inc, "+", subsystemName)
+    operator fun Variable.plus(inc : UShort) : VariableBasicRuleExpression = VariableBasicRuleExpression(this.name, inc, "+", subsystemName)
+    operator fun Variable.plus(inc : UInt) : VariableBasicRuleExpression = VariableBasicRuleExpression(this.name, inc, "+", subsystemName)
+    operator fun Variable.plus(inc : ULong) : VariableBasicRuleExpression = VariableBasicRuleExpression(this.name, inc, "+", subsystemName)
+    operator fun Variable.plus(inc : String) : VariableBasicRuleExpression = VariableBasicRuleExpression(this.name, inc, "+", subsystemName)
+    operator fun Variable.plus(inc : Char) : VariableBasicRuleExpression = VariableBasicRuleExpression(this.name, inc, "+", subsystemName)
+    operator fun Number.plus(v : Variable) : VariableBasicRuleExpression = VariableBasicRuleExpression(v.name, this, "+", subsystemName)
+    operator fun UByte.plus(v : Variable) : VariableBasicRuleExpression = VariableBasicRuleExpression(v.name, this, "+", subsystemName)
+    operator fun UShort.plus(v : Variable) : VariableBasicRuleExpression = VariableBasicRuleExpression(v.name, this, "+", subsystemName)
+    operator fun UInt.plus(v : Variable) : VariableBasicRuleExpression = VariableBasicRuleExpression(v.name, this, "+", subsystemName)
+    operator fun ULong.plus(v : Variable) : VariableBasicRuleExpression = VariableBasicRuleExpression(v.name, this, "+", subsystemName)
+    operator fun String.plus(v : Variable) : VariableBasicRuleExpression = VariableBasicRuleExpression(v.name, this, "+", subsystemName)
+    operator fun Char.plus(v : Variable) : VariableBasicRuleExpression = VariableBasicRuleExpression(v.name, this, "+", subsystemName)
 
     // Variables - Basic Types
-    operator fun Variable.minus(inc : Number) : VariableBasicRuleExpression = VariableBasicRuleExpression(this.name, inc, "-")
-    operator fun Variable.minus(inc : UByte) : VariableBasicRuleExpression = VariableBasicRuleExpression(this.name, inc, "-")
-    operator fun Variable.minus(inc : UShort) : VariableBasicRuleExpression = VariableBasicRuleExpression(this.name, inc, "-")
-    operator fun Variable.minus(inc : UInt) : VariableBasicRuleExpression = VariableBasicRuleExpression(this.name, inc, "-")
-    operator fun Variable.minus(inc : ULong) : VariableBasicRuleExpression = VariableBasicRuleExpression(this.name, inc, "-")
-    operator fun Variable.minus(inc : String) : VariableBasicRuleExpression = VariableBasicRuleExpression(this.name, inc, "-")
-    operator fun Variable.minus(inc : Char) : VariableBasicRuleExpression = VariableBasicRuleExpression(this.name, inc, "-")
-    operator fun Number.minus(v : Variable) : VariableBasicRuleExpression = VariableBasicRuleExpression(v.name, this, "-")
-    operator fun UByte.minus(v : Variable) : VariableBasicRuleExpression = VariableBasicRuleExpression(v.name, this, "-")
-    operator fun UShort.minus(v : Variable) : VariableBasicRuleExpression = VariableBasicRuleExpression(v.name, this, "-")
-    operator fun UInt.minus(v : Variable) : VariableBasicRuleExpression = VariableBasicRuleExpression(v.name, this, "-")
-    operator fun ULong.minus(v : Variable) : VariableBasicRuleExpression = VariableBasicRuleExpression(v.name, this, "-")
-    operator fun String.minus(v : Variable) : VariableBasicRuleExpression = VariableBasicRuleExpression(v.name, this, "-")
-    operator fun Char.minus(v : Variable) : VariableBasicRuleExpression = VariableBasicRuleExpression(v.name, this, "-")
+    operator fun Variable.minus(inc : Number) : VariableBasicRuleExpression = VariableBasicRuleExpression(this.name, inc, "-", subsystemName)
+    operator fun Variable.minus(inc : UByte) : VariableBasicRuleExpression = VariableBasicRuleExpression(this.name, inc, "-", subsystemName)
+    operator fun Variable.minus(inc : UShort) : VariableBasicRuleExpression = VariableBasicRuleExpression(this.name, inc, "-", subsystemName)
+    operator fun Variable.minus(inc : UInt) : VariableBasicRuleExpression = VariableBasicRuleExpression(this.name, inc, "-", subsystemName)
+    operator fun Variable.minus(inc : ULong) : VariableBasicRuleExpression = VariableBasicRuleExpression(this.name, inc, "-", subsystemName)
+    operator fun Variable.minus(inc : String) : VariableBasicRuleExpression = VariableBasicRuleExpression(this.name, inc, "-", subsystemName)
+    operator fun Variable.minus(inc : Char) : VariableBasicRuleExpression = VariableBasicRuleExpression(this.name, inc, "-", subsystemName)
+    operator fun Number.minus(v : Variable) : VariableBasicRuleExpression = VariableBasicRuleExpression(v.name, this, "-", subsystemName)
+    operator fun UByte.minus(v : Variable) : VariableBasicRuleExpression = VariableBasicRuleExpression(v.name, this, "-", subsystemName)
+    operator fun UShort.minus(v : Variable) : VariableBasicRuleExpression = VariableBasicRuleExpression(v.name, this, "-", subsystemName)
+    operator fun UInt.minus(v : Variable) : VariableBasicRuleExpression = VariableBasicRuleExpression(v.name, this, "-", subsystemName)
+    operator fun ULong.minus(v : Variable) : VariableBasicRuleExpression = VariableBasicRuleExpression(v.name, this, "-", subsystemName)
+    operator fun String.minus(v : Variable) : VariableBasicRuleExpression = VariableBasicRuleExpression(v.name, this, "-", subsystemName)
+    operator fun Char.minus(v : Variable) : VariableBasicRuleExpression = VariableBasicRuleExpression(v.name, this, "-", subsystemName)
 
     // Variable * Basic Types (Strings and Chars do not support this)
-    operator fun Variable.times(inc : Number) : VariableBasicRuleExpression = VariableBasicRuleExpression(this.name, inc, "*")
-    operator fun Variable.times(inc : UByte) : VariableBasicRuleExpression = VariableBasicRuleExpression(this.name, inc, "*")
-    operator fun Variable.times(inc : UShort) : VariableBasicRuleExpression = VariableBasicRuleExpression(this.name, inc, "*")
-    operator fun Variable.times(inc : UInt) : VariableBasicRuleExpression = VariableBasicRuleExpression(this.name, inc, "*")
-    operator fun Variable.times(inc : ULong) : VariableBasicRuleExpression = VariableBasicRuleExpression(this.name, inc, "*")
-    operator fun Number.times(v : Variable) : VariableBasicRuleExpression = VariableBasicRuleExpression(v.name, this, "*")
-    operator fun UByte.times(v : Variable) : VariableBasicRuleExpression = VariableBasicRuleExpression(v.name, this, "*")
-    operator fun UShort.times(v : Variable) : VariableBasicRuleExpression = VariableBasicRuleExpression(v.name, this, "*")
-    operator fun UInt.times(v : Variable) : VariableBasicRuleExpression = VariableBasicRuleExpression(v.name, this, "*")
-    operator fun ULong.times(v : Variable) : VariableBasicRuleExpression = VariableBasicRuleExpression(v.name, this, "*")
+    operator fun Variable.times(inc : Number) : VariableBasicRuleExpression = VariableBasicRuleExpression(this.name, inc, "*", subsystemName)
+    operator fun Variable.times(inc : UByte) : VariableBasicRuleExpression = VariableBasicRuleExpression(this.name, inc, "*", subsystemName)
+    operator fun Variable.times(inc : UShort) : VariableBasicRuleExpression = VariableBasicRuleExpression(this.name, inc, "*", subsystemName)
+    operator fun Variable.times(inc : UInt) : VariableBasicRuleExpression = VariableBasicRuleExpression(this.name, inc, "*", subsystemName)
+    operator fun Variable.times(inc : ULong) : VariableBasicRuleExpression = VariableBasicRuleExpression(this.name, inc, "*", subsystemName)
+    operator fun Number.times(v : Variable) : VariableBasicRuleExpression = VariableBasicRuleExpression(v.name, this, "*", subsystemName)
+    operator fun UByte.times(v : Variable) : VariableBasicRuleExpression = VariableBasicRuleExpression(v.name, this, "*", subsystemName)
+    operator fun UShort.times(v : Variable) : VariableBasicRuleExpression = VariableBasicRuleExpression(v.name, this, "*", subsystemName)
+    operator fun UInt.times(v : Variable) : VariableBasicRuleExpression = VariableBasicRuleExpression(v.name, this, "*", subsystemName)
+    operator fun ULong.times(v : Variable) : VariableBasicRuleExpression = VariableBasicRuleExpression(v.name, this, "*", subsystemName)
 
     // Variable / Basic Types (Strings and Chars do not support this)
-    operator fun Variable.div(inc : Number) : VariableBasicRuleExpression = VariableBasicRuleExpression(this.name, inc, "/")
-    operator fun Variable.div(inc : UByte) : VariableBasicRuleExpression = VariableBasicRuleExpression(this.name, inc, "/")
-    operator fun Variable.div(inc : UShort) : VariableBasicRuleExpression = VariableBasicRuleExpression(this.name, inc, "/")
-    operator fun Variable.div(inc : UInt) : VariableBasicRuleExpression = VariableBasicRuleExpression(this.name, inc, "/")
-    operator fun Variable.div(inc : ULong) : VariableBasicRuleExpression = VariableBasicRuleExpression(this.name, inc, "/")
-    operator fun Number.div(v : Variable) : VariableBasicRuleExpression = VariableBasicRuleExpression(v.name, this, "/")
-    operator fun UByte.div(v : Variable) : VariableBasicRuleExpression = VariableBasicRuleExpression(v.name, this, "/")
-    operator fun UShort.div(v : Variable) : VariableBasicRuleExpression = VariableBasicRuleExpression(v.name, this, "/")
-    operator fun UInt.div(v : Variable) : VariableBasicRuleExpression = VariableBasicRuleExpression(v.name, this, "/")
-    operator fun ULong.div(v : Variable) : VariableBasicRuleExpression = VariableBasicRuleExpression(v.name, this, "/")
+    operator fun Variable.div(inc : Number) : VariableBasicRuleExpression = VariableBasicRuleExpression(this.name, inc, "/", subsystemName)
+    operator fun Variable.div(inc : UByte) : VariableBasicRuleExpression = VariableBasicRuleExpression(this.name, inc, "/", subsystemName)
+    operator fun Variable.div(inc : UShort) : VariableBasicRuleExpression = VariableBasicRuleExpression(this.name, inc, "/", subsystemName)
+    operator fun Variable.div(inc : UInt) : VariableBasicRuleExpression = VariableBasicRuleExpression(this.name, inc, "/", subsystemName)
+    operator fun Variable.div(inc : ULong) : VariableBasicRuleExpression = VariableBasicRuleExpression(this.name, inc, "/", subsystemName)
+    operator fun Number.div(v : Variable) : VariableBasicRuleExpression = VariableBasicRuleExpression(v.name, this, "/", subsystemName)
+    operator fun UByte.div(v : Variable) : VariableBasicRuleExpression = VariableBasicRuleExpression(v.name, this, "/", subsystemName)
+    operator fun UShort.div(v : Variable) : VariableBasicRuleExpression = VariableBasicRuleExpression(v.name, this, "/", subsystemName)
+    operator fun UInt.div(v : Variable) : VariableBasicRuleExpression = VariableBasicRuleExpression(v.name, this, "/", subsystemName)
+    operator fun ULong.div(v : Variable) : VariableBasicRuleExpression = VariableBasicRuleExpression(v.name, this, "/", subsystemName)
 
     // RuleExpression + Basic Types
     operator fun RuleExpression.plus(inc : Number) : RuleExpressionBasicRuleExpression = RuleExpressionBasicRuleExpression(this, inc, "+")
@@ -889,32 +927,32 @@ class ActionsBuilder() {
 
 
     // Variables + Variables
-    operator fun Variable.plus(v : Variable) : VariableVariableRuleExpression = VariableVariableRuleExpression(this.name, v.name, "+")
+    operator fun Variable.plus(v : Variable) : VariableVariableRuleExpression = VariableVariableRuleExpression(this.name, v.name, "+", subsystemName)
 
     // Variables - Variables
-    operator fun Variable.minus(v : Variable) : VariableVariableRuleExpression = VariableVariableRuleExpression(this.name, v.name, "-")
+    operator fun Variable.minus(v : Variable) : VariableVariableRuleExpression = VariableVariableRuleExpression(this.name, v.name, "-", subsystemName)
 
     // Variables * Variables
-    operator fun Variable.times(v : Variable) : VariableVariableRuleExpression = VariableVariableRuleExpression(this.name, v.name, "*")
+    operator fun Variable.times(v : Variable) : VariableVariableRuleExpression = VariableVariableRuleExpression(this.name, v.name, "*", subsystemName)
 
     // Variables / Variables
-    operator fun Variable.div(v : Variable) : VariableVariableRuleExpression = VariableVariableRuleExpression(this.name, v.name, "/")
+    operator fun Variable.div(v : Variable) : VariableVariableRuleExpression = VariableVariableRuleExpression(this.name, v.name, "/", subsystemName)
 
     // Variables + RuleExpression
-    operator fun Variable.plus(expr : RuleExpression) : VariableRuleExpressionRuleExpression = VariableRuleExpressionRuleExpression(this.name, expr, "+")
-    operator fun RuleExpression.plus(v : Variable) : VariableRuleExpressionRuleExpression = VariableRuleExpressionRuleExpression(v.name, this, "+")
+    operator fun Variable.plus(expr : RuleExpression) : VariableRuleExpressionRuleExpression = VariableRuleExpressionRuleExpression(this.name, expr, "+", subsystemName)
+    operator fun RuleExpression.plus(v : Variable) : VariableRuleExpressionRuleExpression = VariableRuleExpressionRuleExpression(v.name, this, "+", subsystemName)
 
     // Variables - RuleExpression
-    operator fun Variable.minus(expr : RuleExpression) : VariableRuleExpressionRuleExpression = VariableRuleExpressionRuleExpression(this.name, expr, "-")
-    operator fun RuleExpression.minus(v : Variable) : VariableRuleExpressionRuleExpression = VariableRuleExpressionRuleExpression(v.name, this, "-")
+    operator fun Variable.minus(expr : RuleExpression) : VariableRuleExpressionRuleExpression = VariableRuleExpressionRuleExpression(this.name, expr, "-", subsystemName)
+    operator fun RuleExpression.minus(v : Variable) : VariableRuleExpressionRuleExpression = VariableRuleExpressionRuleExpression(v.name, this, "-", subsystemName)
 
     // Variables * RuleExpression
-    operator fun Variable.times(expr : RuleExpression) : VariableRuleExpressionRuleExpression = VariableRuleExpressionRuleExpression(this.name, expr, "*")
-    operator fun RuleExpression.times(v : Variable) : VariableRuleExpressionRuleExpression = VariableRuleExpressionRuleExpression(v.name, this, "*")
+    operator fun Variable.times(expr : RuleExpression) : VariableRuleExpressionRuleExpression = VariableRuleExpressionRuleExpression(this.name, expr, "*", subsystemName)
+    operator fun RuleExpression.times(v : Variable) : VariableRuleExpressionRuleExpression = VariableRuleExpressionRuleExpression(v.name, this, "*", subsystemName)
 
     // Variables / RuleExpression
-    operator fun Variable.div(expr : RuleExpression) : VariableRuleExpressionRuleExpression = VariableRuleExpressionRuleExpression(this.name, expr, "/")
-    operator fun RuleExpression.div(v : Variable) : VariableRuleExpressionRuleExpression = VariableRuleExpressionRuleExpression(v.name, this, "/")
+    operator fun Variable.div(expr : RuleExpression) : VariableRuleExpressionRuleExpression = VariableRuleExpressionRuleExpression(this.name, expr, "/", subsystemName)
+    operator fun RuleExpression.div(v : Variable) : VariableRuleExpressionRuleExpression = VariableRuleExpressionRuleExpression(v.name, this, "/", subsystemName)
 
     // RuleExpression + RuleExpression
     operator fun RuleExpression.plus(expr : RuleExpression) : RuleExpressionRuleExpression = RuleExpressionRuleExpression(this, expr, "+")
@@ -933,7 +971,7 @@ class ActionsBuilder() {
     }
 
     fun update(varName : String, value : Variable, preserveType : Boolean = true) {
-        update(varName, VariableRuleExpression(value), preserveType)
+        update(varName, VariableRuleExpression(value, subsystemName), preserveType)
     }
 
     fun update(varName : String, value : Number, preserveType : Boolean = true) {
@@ -974,12 +1012,88 @@ class ActionsBuilder() {
 }
 
 class State(val properties : EmulatorProperties, val system : EmulatorSystem) {
+    private val environment = mutableMapOf<String, DTProperty>()
+    private val subsystemNames = mutableListOf<String>()
 
-    fun getValue(varName : String) : Any {
-        // TODO value lookup
-        return true
+    init {
+        for (property in properties.observables.observablesList) {
+            if (!isInEnvironment(property.getName())) {
+                environment[property.getName()] = property
+            } else {
+                throw Exception("[Properties] - Error - Could not add Observable Property into environment. A duplicate property name was detected (${property.getName()}). " +
+                        "There are no duplicate names allowed across any scope.")
+            }
+        }
+
+        for (property in properties.actuators.actuatorList) {
+            if (!isInEnvironment(property.getName())) {
+                environment[property.getName()] = property
+            } else {
+                throw Exception("[Properties] - Error - Could not add Actuator Property into environment. A duplicate property name was detected (${property.getName()}). " +
+                        "There are no duplicate names allowed across any scope.")
+            }
+        }
+
+        for (property in system.sharedInternalVars) {
+            if (!isInEnvironment(property.getName())) {
+                environment[property.getName()] = property
+            } else {
+                throw Exception("[System] - Error - Could not add Shared System Variable into environment. A duplicate variable name was detected (${property.getName()}). " +
+                        "There are no duplicate names allowed across any scope.")
+            }
+        }
+
+        for (subsystem in system.subSystems) {
+            for (property in subsystem.internalVars) {
+                if (!isInEnvironment(property.getName())) {
+                    environment[property.getName()] = property
+                } else {
+                    throw Exception("[System] - Error - Could not add Internal Subsystem Variable into environment. A duplicate variable name was detected (${property.getName()}). " +
+                            "There are no duplicate names allowed across any scope.")
+                }
+            }
+
+            // We may assume there are no duplicate names. A check is performed during the creation of the EmulatorSystem.
+            subsystemNames.add(subsystem.name)
+
+        }
     }
 
+    fun isInEnvironment(name : String) : Boolean {
+        return environment.containsKey(name)
+    }
+
+    fun isInScopedEnvironment(name : String, scope : String) : Boolean {
+        if (isInEnvironment(name)) {
+            return when (val property = environment[name]!!) {
+                is GeneralProperty -> true
+                is SystemProperty -> true
+                is SubsystemProperty -> {
+                    scope == property.getSystemName()
+                }
+                else -> throw Exception("[State] - Error - Could not verify the scope of variable $name. An incorrect PropertyType was stored in the environment. " +
+                        "This is a backend issue.")
+            }
+        } else {
+            throw Exception("[State] - Error - Could not retrieve value of variable $name. There was no definition for this variable.")
+        }
+    }
+
+    // This function also checks if there should be access to the property, if not, it should return an error.
+    fun getValue(varName : String, scope : String) : Any {
+        if (scope in subsystemNames) {
+            if (isInScopedEnvironment(varName, scope)) {
+                return environment.getValue(varName).getValue()
+            } else {
+                throw Exception("[State] - Error - Could not retrieve value of variable $varName. This value is unknown in its scope. " +
+                        "The referenced variables is likely in another subsystem.")
+            }
+        } else {
+            throw Exception("[State] - Error - Could not retrieve value of variable $varName. An invalid scope was passed on. This is likely a backend issue.")
+        }
+    }
+
+    // This function also checks if the types match and should be maintained.
     fun setValue(varName : String, value : Any) {
         // TODO value change
     }
@@ -992,14 +1106,14 @@ data class Variable(val name : String)
 //TODO Make sure that variables can not be defined multiple times
 //TODO overload observeVar to limit the input
 class Observables() {
-    internal val observablesList = mutableListOf<DTProperty>()
+    internal val observablesList = mutableListOf<GeneralProperty>()
 
     /**
      * Defines a system variable that can only be observed by external connections.
      * The type is inferred: use type-specific functions if this may cause issues.
      */
     fun observeVar(name : String, value : Any) {
-        observablesList.add(DTProperty(name, value, true))
+        observablesList.add(GeneralProperty(name, value, true))
     }
 
     fun byteVar(name : String, value : Byte) {
@@ -1058,14 +1172,14 @@ class Observables() {
 //TODO Make sure that variables can not be defined multiple times
 //TODO overload actuateVar to limit the input
 class Actuators() {
-    internal val actuatorList = mutableListOf<DTProperty>()
+    internal val actuatorList = mutableListOf<GeneralProperty>()
 
     /**
      * Defines a system variable that can be observed and mutated by external connections.
      * The type is inferred: use type-specific functions if this may cause issues.
      */
     fun actuateVar(name : String, value : Any) {
-        actuatorList.add(DTProperty(name, value, false))
+        actuatorList.add(GeneralProperty(name, value, false))
     }
 
     fun byteVar(name : String, value : Byte) {
@@ -1121,7 +1235,77 @@ class Actuators() {
     }
 }
 
-data class DTProperty(val name : String, var value : Any, val observable : Boolean)
+interface DTProperty {
+    fun getName() : String
+    fun getValue() : Any
+    fun setValue(value : Any)
+}
+
+class GeneralProperty(name : String, value : Any, val observable : Boolean) : DTProperty {
+    private val propertyName = name
+    private var propertyValue = value
+
+    override fun getName(): String {
+        return propertyName
+    }
+
+    override fun getValue(): Any {
+        return propertyValue
+    }
+
+    // This allows the value to be set to anything, which must be allowed. The state will ensure nothing will be applied
+    // that does not fit the property.
+    override fun setValue(value: Any) {
+        this.propertyValue = value
+    }
+
+    fun isObservable() : Boolean {
+        return observable
+    }
+}
+
+class SystemProperty(name : String, value : Any) : DTProperty {
+    private val propertyName = name
+    private var propertyValue = value
+
+    override fun getName(): String {
+        return propertyName
+    }
+
+    override fun getValue(): Any {
+        return propertyValue
+    }
+
+    // This allows the value to be set to anything, which must be allowed. The state will ensure nothing will be applied
+    // that does not fit the property.
+    override fun setValue(value: Any) {
+        this.propertyValue = value
+    }
+}
+
+class SubsystemProperty(name : String, value : Any, systemName : String) : DTProperty {
+    private val propertyName = name
+    private var propertyValue = value
+    private val propertySystemName = systemName
+
+    override fun getName(): String {
+        return propertyName;
+    }
+
+    override fun getValue(): Any {
+        return propertyValue
+    }
+
+    // This allows the value to be set to anything, which must be allowed. The state will ensure nothing will be applied
+    // that does not fit the property.
+    override fun setValue(value: Any) {
+        this.propertyValue = value
+    }
+
+    fun getSystemName() : String {
+        return propertySystemName;
+    }
+}
 
 class MQTTBuilder() {
     private val brokerBuilder = BrokerBuilder()
