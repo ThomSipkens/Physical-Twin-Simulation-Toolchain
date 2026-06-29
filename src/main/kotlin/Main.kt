@@ -1,11 +1,14 @@
 package com.github.thomSipkens
 
+import java.util.Date
+import kotlin.time.Instant
+
 fun main() {
     emulator {
         properties {
             observe {
                 // When inference is good enough
-                observeVar("sensor1", 0.5)  // Double
+                observeVar("sensor1", 1.5)  // Double
                 observeVar("sensor2", true) // Boolean
 
                 // observeVar("sensor3", 0.8f) // Float
@@ -90,7 +93,7 @@ fun main() {
                         // We do a sanity check to eliminate those that can only be checked compile-time.
                         // If it somehow passes this Kotlin will throw an error when running into this at run-time.
                         action {
-                            update("i", v("j") + v("i"))
+                            update("i", "i: " + 3.5)
                         }
 
                     }

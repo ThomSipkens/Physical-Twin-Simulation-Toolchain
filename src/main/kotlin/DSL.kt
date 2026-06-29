@@ -34,6 +34,9 @@ import kotlin.collections.mutableListOf
 import kotlin.reflect.KClass
 import kotlin.reflect.full.isSubclassOf
 
+val ORANGE = "\u001b[38;2;255;165;0m"
+val ENDCOLOR = "\u001b[0m"
+
 class DTEmulator(val properties : EmulatorProperties, val protocol : EmulatorProtocol, val system : EmulatorSystem) {
 
     fun start() = runBlocking {
@@ -1094,17 +1097,194 @@ class State(val properties : EmulatorProperties, val system : EmulatorSystem) {
     }
 
     // This function also checks if the types match and should be maintained.
-    fun setValue(varName : String, value : Any) {
-        // TODO value change
+    fun setValue(varName : String, value : Any, scope : String, preserveType: Boolean) {
+        // This will take care of checking if we can access it in our scope. You cannot access internal variables from
+        // other subsystems.
+        val currentValue = getValue(varName, scope)
+
+        // We know this exist due to the request above, so we assume not null.
+        val property = environment[varName]!!
+
+        if (currentValue::class == value::class) {
+            // This uses a reference and changes the original property.
+            property.setValue(value)
+        } else {
+            // The type of the variable you want to set is different from the type of value you have.
+            // We still wish to preserve the type here, so we must adjust it.
+            if (preserveType) {
+                property.setValue(getTypeCompatibleValue(currentValue, value))
+            } else {
+                // We do not mind it if the type gets overwritten
+                println("[State] - Info - The type of variable $varName has changed from '${currentValue::class}' to '${value::class}'.")
+            }
+        }
     }
+}
+
+// Check if type of var2 is compatible with var1 and returns a compatible value to match the type.
+fun getTypeCompatibleValue(var1 : Any, var2 : Any) : Any {
+    if (isAcceptableType(var2::class)) {
+        if (var1::class == var2::class) {
+            println("$ORANGE[State] - Warning - A type compatibility check was performed when it was not required. This is likely a backend error.$ENDCOLOR")
+            return var2
+        }
+
+        if ((var1 is Number || isUnsigned(var1)) && (var2 is Number || isUnsigned(var2))) {
+            val sizeVar1 = getNumberTypeSize(var1)
+            val sizeVar2 = getNumberTypeSize(var2)
+
+            // The type can be converted because the target type is wider than the update type
+            if (sizeVar1 > sizeVar2) {
+                return convertNumberTypes(var1, var2, true)
+            } else {
+                // The type of the update is smaller than the target, BUT it may still currently have a value that fits
+                // This includes UInt to Int. The Max value of UInt is larger than the Max value of Int.
+                return convertNumberTypes(var1, var2, false)
+            }
+        }
+
+        if (var1 is String) { return var2.toString() }
+
+        throw Exception("[State] - Error could not update variable. The $var1 cannot be updated with the $var2 due to a type mismatch.")
+
+    } else {
+        throw Exception("[State] - Error - Could not update variable. An invalid type was passed (${var2::class})")
+    }
+}
+
+fun convertNumberTypes(var1 : Any, var2 : Any, checkedFit : Boolean) : Any {
+
+    if (var2 is Number) {
+
+        if (!checkedFit) {
+            val var2Double = var2.toDouble()
+            val doesFit = when (var1) {
+                is Int -> var2Double <= Int.MAX_VALUE.toDouble() && var2Double >= Int.MIN_VALUE.toDouble()
+                is Long -> var2Double <= Long.MAX_VALUE.toDouble() && var2Double >= Long.MIN_VALUE.toDouble()
+                is Byte -> var2Double <= Byte.MAX_VALUE.toDouble() && var2Double >= Byte.MIN_VALUE.toDouble()
+                is Short -> var2Double <= Short.MAX_VALUE.toDouble() && var2Double >= Short.MIN_VALUE.toDouble()
+                is Float -> var2Double <= Float.MAX_VALUE.toDouble() && var2Double >= -Float.MAX_VALUE.toDouble()
+                is UInt -> var2Double <= UInt.MAX_VALUE.toDouble() && var2Double >= UInt.MIN_VALUE.toDouble()
+                is ULong -> var2Double <= ULong.MAX_VALUE.toDouble() && var2Double >= ULong.MIN_VALUE.toDouble()
+                is UByte -> var2Double <= UByte.MAX_VALUE.toDouble() && var2Double >= UByte.MIN_VALUE.toDouble()
+                is UShort -> var2Double <= UShort.MAX_VALUE.toDouble() && var2Double >= UShort.MIN_VALUE.toDouble()
+                is Double -> true
+                else -> throw Exception("[State] - Error - Could not convert type of variable to preserve types (signed fit check). This is likely a backend issue.")
+            }
+
+            if (!doesFit) {
+                throw Exception("[State] - Error - Could not perform action update ($var1 = $var2). The update value did not fit. " +
+                        "This can be avoided by disabling preserveType or ensuring the update value fits.")
+            }
+        }
+
+        when (var1) {
+            is Int -> return var2.toInt()
+            is Long -> return var2.toLong()
+            is Double -> return var2.toDouble()
+            is Float -> return var2.toFloat()
+            is Byte -> return var2.toByte()
+            is Short -> return var2.toShort()
+            is UInt -> {
+                return when (var2) {
+                    is Double -> var2.toUInt()
+                    is Float -> var2.toUInt()
+                    else -> var2.toLong().toUInt()
+                }
+            }
+            is ULong -> {
+                return when (var2) {
+                    is Double -> var2.toULong()
+                    is Float -> var2.toULong()
+                    else -> var2.toLong().toULong()
+                }
+            }
+            is UByte -> {
+                return when (var2) {
+                    is Double -> var2.toUInt().toUByte()
+                    is Float -> var2.toUInt().toUByte()
+                    else -> var2.toLong().toUByte()
+                }
+            }
+            is UShort -> {
+                return when (var2) {
+                    is Double -> var2.toUInt().toUShort()
+                    is Float -> var2.toUInt().toUShort()
+                    else -> var2.toLong().toUShort()
+                }
+            }
+            else -> throw Exception("[State] - Error - Could not convert type of variable to preserve types (signed translation). This is likely a backend issue.")
+        }
+    }
+    if (isUnsigned(var2)) {
+        val var2ULong = when (var2) {
+            is UInt -> var2.toULong()
+            is ULong -> var2
+            is UByte -> var2.toULong()
+            is UShort -> var2.toULong()
+            else -> throw Exception("[State] - Error - Could not convert type of variable to preserve types (unsigned long conversion). This is likely a backend issue.")
+        }
+
+        if (!checkedFit) {
+            // It is not needed to check Float and Double, as they will not trigger a fit check.
+            val doesFit = when (var1) {
+                is UInt -> var2ULong <= UInt.MAX_VALUE
+                is UByte -> var2ULong <= UByte.MAX_VALUE
+                is UShort -> var2ULong <= UShort.MAX_VALUE
+                is Int -> var2ULong <= Int.MAX_VALUE.toULong()
+                is Long -> var2ULong <= Long.MAX_VALUE.toULong()
+                is Byte -> var2ULong <= Byte.MAX_VALUE.toULong()
+                is Short -> var2ULong <= Short.MAX_VALUE.toULong()
+                is ULong -> true
+                else -> throw Exception("[State] - Error - Could not convert type of variable to preserve types (unsigned fit check). This is likely a backend issue.")
+            }
+            if (!doesFit) {
+                throw Exception("[State] - Error - Could not perform action update ($var1 = $var2). The update value did not fit. " +
+                        "This can be avoided by disabling preserveType or ensuring the update value fits.")
+            }
+        }
+
+        when (var1) {
+            is UInt -> return var2ULong.toUInt()
+            is ULong -> return var2ULong
+            is UByte -> return var2ULong.toUByte()
+            is UShort -> return var2ULong.toUShort()
+            is Int -> return var2ULong.toInt()
+            is Double -> return var2ULong.toDouble()
+            is Float -> return var2ULong.toFloat()
+            is Long -> return var2ULong.toLong()
+            is Byte -> return var2ULong.toByte()
+            is Short -> return var2ULong.toShort()
+        }
+    }
+
+    throw Exception("[State] - Error - Could not convert type of variable to preserve types. An invalid types was used. This is likely a backend issue.")
+}
+
+// Going from smallest to largest. The order is mixed up intentionally to put (expected) most common ones on top
+fun getNumberTypeSize(var1 : Any) : Int {
+    return when (var1) {
+        is Int, UInt -> 3
+        is Double -> 6
+        is Float -> 5
+        is Long, ULong -> 4
+        is Byte, UByte -> 1
+        is Short, UShort -> 2
+        else -> throw Exception("[State] - Error - Could not check the size of a number type for type preservation. " +
+                "The given type was not a number. This is likely a backend error.")
+    }
+}
+
+//TODO keep up to date with accepted types
+fun isAcceptableType(type : KClass<*>) : Boolean {
+    return (type == Number::class || type == Boolean::class || type == UByte::class || type == UShort::class || type == UInt::class || type == ULong::class || type == String::class || type == Char::class)
 }
 
 // TODO check if this can be used for all variables to make it more efficient.
 // We do not store the value because this is only to have a class for our infix and operator functions
 data class Variable(val name : String)
 
-//TODO Make sure that variables can not be defined multiple times
-//TODO overload observeVar to limit the input
+//TODO ensure that you cannot define types that are not accepted
 class Observables() {
     internal val observablesList = mutableListOf<GeneralProperty>()
 
@@ -1169,8 +1349,7 @@ class Observables() {
     }
 }
 
-//TODO Make sure that variables can not be defined multiple times
-//TODO overload actuateVar to limit the input
+//TODO ensure that you cannot define types that are not accepted
 class Actuators() {
     internal val actuatorList = mutableListOf<GeneralProperty>()
 
