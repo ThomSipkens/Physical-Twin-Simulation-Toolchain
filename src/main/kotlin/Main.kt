@@ -68,8 +68,9 @@ fun main() {
 
             // Shared between the subsystems, not exposed to the outside world
             sharedVar("i", 0)
-            sharedDoubleVar("j", 3.1)
+            sharedDoubleVar("j", 0.0)
             sharedStringVar("k", "HELLO WORLD")
+            cooldown(1000)
 
             subsystem("A") {
                 // Available only to the subsystem, not exposed to the outside world
@@ -79,13 +80,15 @@ fun main() {
                 // It is important to consider when state updates may take place. What if they happen during evaluation?
                 // The state may have to be locked/stored when evaluation starts (perhaps receives changes happen right after
                 rules {
+
+
                     rule {
 
                         // Had to put it in parenthesis to force a format that works. Line by line has many ways of failing
                         // Also, the functions are defined in a way that it may throw errors if you don't use parentesis
                         // correctly within the condition.
                         condition {
-                            evaluate((v("i") eq 0) and (v("k") eq 0))
+                            evaluate((v("i") eq 0))
                         }
                         // Here we can assume AND between the lines, unlike the condition
                         // Expressions are always evaluated from left to right, unless parenthesis are introduced.
@@ -93,9 +96,19 @@ fun main() {
                         // We do a sanity check to eliminate those that can only be checked compile-time.
                         // If it somehow passes this Kotlin will throw an error when running into this at run-time.
                         action {
-                            update("i", "i: " + 3.5)
+                            update("j", v("j") + 0.5)
                         }
 
+                    }
+
+                    rule {
+                        condition {
+                            evaluate((v("j") eq 2.0))
+                        }
+
+                        action {
+                            update("j", 0.0)
+                        }
                     }
                 }
             }

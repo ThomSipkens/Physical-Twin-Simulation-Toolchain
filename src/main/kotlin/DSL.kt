@@ -48,14 +48,28 @@ class DTEmulator(val properties : EmulatorProperties, val protocol : EmulatorPro
         println("Observables: $observables")
         println("Actuators: $actuators")
 
-        for (syst in system.subSystems) {
-            for (rule in syst.rules) {
-                for (action in rule.ruleUpdate.actions) {
-                    val computation = action.value.compute(state)
-                    println("Computation complete: $computation")
+
+
+        val scheduler = Executors.newSingleThreadScheduledExecutor()
+
+        scheduler.scheduleAtFixedRate({
+            val updateStash = mutableListOf<StashedUpdate>()
+            for (syst in system.subSystems) {
+                for (rule in syst.rules) {
+                    if (rule.ruleCondition.evaluate(state)) {
+                        for (action in rule.ruleUpdate.actions) {
+                            val computation = action.ruleExpression.compute(state)
+                            updateStash.add(StashedUpdate(action.varname, computation, syst.name, action.preserveType))
+                        }
+                    }
                 }
             }
-        }
+            //TODO: What happens if an update is inbound
+            for (update in updateStash) {
+                state.setValue(update.varname, update.computation, update.scope, update.preserveType)
+            }
+        }, system.cooldown, system.cooldown, TimeUnit.MILLISECONDS)
+
         /*
         if (protocol.protocol is MQTTProtocol) {
             with(protocol.protocol) {
@@ -212,7 +226,7 @@ class EmulatorProtocol(val protocol : Protocol) {
 
 }
 
-class EmulatorSystem(val sharedInternalVars : MutableList<SystemProperty>, val subSystems : List<SubSystem>) {
+class EmulatorSystem(val sharedInternalVars : MutableList<SystemProperty>, val subSystems : List<SubSystem>, val cooldown : Long) {
 
 }
 
@@ -288,12 +302,17 @@ class ProtocolBuilder() {
 class SystemBuilder() {
     private val subSystemBuilders = mutableListOf<SubSystemBuilder>()
     private val internalSharedVars = mutableListOf<SystemProperty>()
+    private var cooldown : Long = 5000L
 
     fun isDefined(varName : String) : Boolean {
         for (property in internalSharedVars) {
             if (property.getName() == varName) return true
         }
         return false
+    }
+
+    fun cooldown(cooldown : Long) {
+        this.cooldown = cooldown
     }
 
     fun sharedVar(name : String, value : Any) {
@@ -371,7 +390,7 @@ class SystemBuilder() {
         }
 
         val subSystems : List<SubSystem> = subSystemBuilders.map { it.build() }
-        return EmulatorSystem(internalSharedVars, subSystems)
+        return EmulatorSystem(internalSharedVars, subSystems, cooldown)
     }
 }
 
@@ -803,7 +822,7 @@ class RuleExpressionRuleExpression(val expr1 : RuleExpression, val expr2 : RuleE
     }
 }
 
-class RuleUpdate(val actions : MutableMap<String, RuleExpression>) {
+class RuleUpdate(val actions : MutableList<UpdateAction>) {
 }
 
 class SystemRule(val ruleCondition: RuleCondition, val ruleUpdate: RuleUpdate) {
@@ -814,7 +833,7 @@ class SubSystem(val name : String, val internalVars : MutableList<SubsystemPrope
 }
 
 class ActionsBuilder(val subsystemName: String) {
-    private val actions = mutableMapOf<String, RuleExpression>()
+    private val actions = mutableListOf<UpdateAction>()
 
     // Variables + Basic Types
     operator fun Variable.plus(inc : Number) : VariableBasicRuleExpression = VariableBasicRuleExpression(this.name, inc, "+", subsystemName)
@@ -970,7 +989,7 @@ class ActionsBuilder(val subsystemName: String) {
     operator fun RuleExpression.div(expr : RuleExpression) : RuleExpressionRuleExpression = RuleExpressionRuleExpression(this, expr, "/")
 
     fun update(varName : String, value : RuleExpression, preserveType : Boolean = true) {
-        actions[varName] = value
+        actions.add(UpdateAction(varName, value, preserveType))
     }
 
     fun update(varName : String, value : Variable, preserveType : Boolean = true) {
@@ -1009,10 +1028,16 @@ class ActionsBuilder(val subsystemName: String) {
         update(varName, BasicRuleExpression(value), preserveType)
     }
 
-    fun build(): MutableMap<String, RuleExpression> {
+    fun build(): MutableList<UpdateAction> {
         return actions
     }
 }
+
+class UpdateAction(val varname : String, val ruleExpression: RuleExpression, val preserveType : Boolean) {
+
+}
+
+class StashedUpdate(val varname : String, val computation : Any, val scope : String, val preserveType: Boolean)
 
 class State(val properties : EmulatorProperties, val system : EmulatorSystem) {
     private val environment = mutableMapOf<String, DTProperty>()
@@ -1108,13 +1133,18 @@ class State(val properties : EmulatorProperties, val system : EmulatorSystem) {
         if (currentValue::class == value::class) {
             // This uses a reference and changes the original property.
             property.setValue(value)
+            println("[State] - Info - Variable $varName was set to value $value.")
         } else {
             // The type of the variable you want to set is different from the type of value you have.
             // We still wish to preserve the type here, so we must adjust it.
             if (preserveType) {
-                property.setValue(getTypeCompatibleValue(currentValue, value))
+                val adjustedValue = getTypeCompatibleValue(currentValue, value)
+                property.setValue(adjustedValue)
+                println("[State] - Info - Variable $varName was set to value $adjustedValue.")
             } else {
                 // We do not mind it if the type gets overwritten
+                property.setValue(value)
+                println("[State] - Info - Variable $varName was set to value $value.")
                 println("[State] - Info - The type of variable $varName has changed from '${currentValue::class}' to '${value::class}'.")
             }
         }
@@ -1123,7 +1153,7 @@ class State(val properties : EmulatorProperties, val system : EmulatorSystem) {
 
 // Check if type of var2 is compatible with var1 and returns a compatible value to match the type.
 fun getTypeCompatibleValue(var1 : Any, var2 : Any) : Any {
-    if (isAcceptableType(var2::class)) {
+    if (isAcceptableType(var2)) {
         if (var1::class == var2::class) {
             println("$ORANGE[State] - Warning - A type compatibility check was performed when it was not required. This is likely a backend error.$ENDCOLOR")
             return var2
@@ -1276,8 +1306,8 @@ fun getNumberTypeSize(var1 : Any) : Int {
 }
 
 //TODO keep up to date with accepted types
-fun isAcceptableType(type : KClass<*>) : Boolean {
-    return (type == Number::class || type == Boolean::class || type == UByte::class || type == UShort::class || type == UInt::class || type == ULong::class || type == String::class || type == Char::class)
+fun isAcceptableType(var2 : Any) : Boolean {
+    return (var2 is Number || var2 is Boolean || var2 is UInt || var2 is ULong || var2 is UByte || var2 is UShort || var2 is String || var2 is Char)
 }
 
 // TODO check if this can be used for all variables to make it more efficient.
