@@ -68,9 +68,10 @@ fun main() {
 
             // Shared between the subsystems, not exposed to the outside world
             sharedVar("i", 0)
-            sharedDoubleVar("j", 0.0)
+
+            sharedVar("j", 1)
             sharedStringVar("k", "HELLO WORLD")
-            cooldown(1000)
+            cooldown(3000)
 
             subsystem("A") {
                 // Available only to the subsystem, not exposed to the outside world
@@ -96,7 +97,7 @@ fun main() {
                         // We do a sanity check to eliminate those that can only be checked compile-time.
                         // If it somehow passes this Kotlin will throw an error when running into this at run-time.
                         action {
-                            update("j", v("j") + 0.5)
+                            update("j", v("j") + Int.MAX_VALUE)
                         }
 
                     }
@@ -107,7 +108,7 @@ fun main() {
                         }
 
                         action {
-                            update("j", 0.0)
+                            update("j", 0)
                         }
                     }
                 }
@@ -119,6 +120,10 @@ fun main() {
             }
 
             // Should we suppress errors/warning anywhere?
+        }
+
+        settings {
+            overflowFeedback()
         }
     }.start()
 }

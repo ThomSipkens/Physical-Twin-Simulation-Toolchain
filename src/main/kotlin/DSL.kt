@@ -29,46 +29,87 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 
 import io.ktor.server.websocket.DefaultWebSocketServerSession
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.isActive
+import kotlinx.coroutines.joinAll
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import java.util.Collections
 import kotlin.collections.mutableListOf
 import kotlin.reflect.KClass
 import kotlin.reflect.full.isSubclassOf
+import kotlin.system.exitProcess
+import kotlin.time.Duration.Companion.milliseconds
 
-val ORANGE = "\u001b[38;2;255;165;0m"
-val ENDCOLOR = "\u001b[0m"
+const val ORANGE = "\u001b[38;2;255;165;0m"
+const val RED = "\u001B[31m"
+const val ENDCOLOR = "\u001b[0m"
 
 class DTEmulator(val properties : EmulatorProperties, val protocol : EmulatorProtocol, val system : EmulatorSystem) {
 
-    fun start() = runBlocking {
+    fun start() {
         val TOPIC = "sipkens/dsl/test"
         val observables = properties.observables.observablesList
         val actuators = properties.actuators.actuatorList
         val state = State(properties, system)
+        val mutex = Mutex()
 
-        println("Observables: $observables")
-        println("Actuators: $actuators")
+        //TODO: What happens if an update is inbound or outbound. This can destroy the functionality of the system,
+        // while at the same time, response time can be vital in DT, so you don't always want to wait for updates.
+        // This is fixed with Mutex. Writing tasks share a "key" that they need to update. If the other has it, it has to wait.
 
+        //TODO: What if outbound updates happen at the same time as scheduled updates? They might be sent mid-update.
+        // We use the snapshot pattern.
+        // Atomic Swap / Immutable State patterns?
+        val scheduler = CoroutineScope(Dispatchers.Default).launch {
+            // Don't start right away
+            delay(system.cooldown.milliseconds)
 
-
-        val scheduler = Executors.newSingleThreadScheduledExecutor()
-
-        scheduler.scheduleAtFixedRate({
-            val updateStash = mutableListOf<StashedUpdate>()
-            for (syst in system.subSystems) {
-                for (rule in syst.rules) {
-                    if (rule.ruleCondition.evaluate(state)) {
-                        for (action in rule.ruleUpdate.actions) {
-                            val computation = action.ruleExpression.compute(state)
-                            updateStash.add(StashedUpdate(action.varname, computation, syst.name, action.preserveType))
+            while(isActive) {
+                mutex.withLock {
+                    try {
+                        val updateStash = mutableListOf<StashedUpdate>()
+                        for (syst in system.subSystems) {
+                            for (rule in syst.rules) {
+                                if (rule.ruleCondition.evaluate(state)) {
+                                    for (action in rule.ruleUpdate.actions) {
+                                        val computation = action.ruleExpression.compute(state)
+                                        updateStash.add(StashedUpdate(action.varname, computation, syst.name, action.preserveType))
+                                    }
+                                }
+                            }
                         }
+
+                        // Updates are purely based on the previous state. If two actions both update the same value, they will NOT
+                        // depend on each other. They may overwrite each other. The last action will then determine the value.
+                        // It is up to the user to take this into account, but a warning can be given. Sometimes, such changes are
+                        // actually preferred in a if-else setup.
+                        // "We do this first as a backup and if this other thing can also be done, we do that after because its preferred."
+
+                        val updatedVariables = mutableListOf<String>()
+
+                        for (update in updateStash) {
+                            state.setValue(update.varname, update.computation, update.scope, update.preserveType)
+
+                            if (updatedVariables.contains(update.varname)) {
+                                println("$ORANGE[State] - Warning - Variable ${update.varname} was updated more than once in one step.$ENDCOLOR")
+                            } else {
+                                updatedVariables.add(update.varname)
+                            }
+                        }
+                    } catch (e: Exception) {
+                        println("$RED[Scheduler] - Error - An error occurred while performing a step update of the variables.")
+                        e.printStackTrace()
+                        exitProcess(1)
                     }
                 }
+                delay(system.cooldown.milliseconds)
             }
-            //TODO: What happens if an update is inbound
-            for (update in updateStash) {
-                state.setValue(update.varname, update.computation, update.scope, update.preserveType)
-            }
-        }, system.cooldown, system.cooldown, TimeUnit.MILLISECONDS)
+        }
+
+        runBlocking {
+            joinAll(scheduler)
+        }
 
         /*
         if (protocol.protocol is MQTTProtocol) {
