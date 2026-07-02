@@ -45,13 +45,13 @@ const val ORANGE = "\u001b[38;2;255;165;0m"
 const val RED = "\u001B[31m"
 const val ENDCOLOR = "\u001b[0m"
 
-class DTEmulator(val properties : EmulatorProperties, val protocol : EmulatorProtocol, val system : EmulatorSystem) {
+class DTEmulator(val properties : EmulatorProperties, val protocol : EmulatorProtocol, val system : EmulatorSystem, val settings : EmulatorSettings) {
 
     fun start() {
         val TOPIC = "sipkens/dsl/test"
         val observables = properties.observables.observablesList
         val actuators = properties.actuators.actuatorList
-        val state = State(properties, system)
+        val state = State(properties, system, settings.settings)
         val mutex = Mutex()
 
         //TODO: What happens if an update is inbound or outbound. This can destroy the functionality of the system,
@@ -271,6 +271,8 @@ class EmulatorSystem(val sharedInternalVars : MutableList<SystemProperty>, val s
 
 }
 
+class EmulatorSettings(val settings: Settings)
+
 fun emulator(init : EmulatorBuilder.() -> Unit) : DTEmulator {
     val emulatorBuilder = EmulatorBuilder()
     emulatorBuilder.init()
@@ -281,6 +283,7 @@ class EmulatorBuilder() {
     private val propertiesBuilder = PropertiesBuilder()
     private val protocolBuilder = ProtocolBuilder()
     private val systemBuilder = SystemBuilder()
+    private val settingsBuilder = SettingsBuilder()
 
     fun properties(init : PropertiesBuilder.() -> Unit)  {
         propertiesBuilder.init()
@@ -294,8 +297,12 @@ class EmulatorBuilder() {
         systemBuilder.init()
     }
 
+    fun settings(init : SettingsBuilder.() -> Unit) {
+        settingsBuilder.init()
+    }
+
     fun build() : DTEmulator {
-        return DTEmulator(propertiesBuilder.build(), protocolBuilder.build(), systemBuilder.build())
+        return DTEmulator(propertiesBuilder.build(), protocolBuilder.build(), systemBuilder.build(), settingsBuilder.build())
     }
 }
 
@@ -605,16 +612,21 @@ fun isUnsigned(var1 : Any) : Boolean {
     return (var1 is UInt || var1 is ULong || var1 is UByte || var1 is UShort)
 }
 
-fun toLong(var1 : Any) : Long {
+fun toLong(var1 : Any, overflowSetting: Feedback) : Long {
     return when (var1) {
         is UInt -> var1.toLong()
         is ULong -> {
-            if (var1 > Long.MAX_VALUE.toULong()) {
-                throw Exception("[System] - Error - Could not convert type ULong to Long. The value would overflow. " +
-                        "This is required to compute an operation with a ULong. Check your variables.")
-            } else {
-                var1.toLong()
+            if (var1 > Long.MAX_VALUE.toULong() && overflowSetting != Feedback.NONE) {
+                if (overflowSetting == Feedback.ERRORS) {
+                    throw Exception("[System] - Error - Could not convert type ULong to Long. The value would overflow. " +
+                            "This can be avoided by disabling preserveType, disabling overflow errors, or making the value fit.")
+                } else {
+                    println("$ORANGE[State] - Warning - The computation with $var1 caused an overflow when converting the type " +
+                            "of $var1 (${var1::class}) to the type of ${Long::class}. " +
+                            "The value likely lost accuracy or wrapped around.$ENDCOLOR")
+                }
             }
+            var1.toLong()
         }
         is UByte -> var1.toLong()
         is UShort -> var1.toLong()
@@ -623,15 +635,21 @@ fun toLong(var1 : Any) : Long {
     }
 }
 
-fun toInt(var1 : Any) : Int {
+fun toInt(var1 : Any, overflowSetting: Feedback) : Int {
     return when (var1) {
         is UInt -> {
-            if (var1 > Int.MAX_VALUE.toUInt()) {
-                throw Exception("[System] - Error - Could not convert type UInt to Int. The value would overflow. " +
-                        "This is required to compute an operation with a UInt. Check your variables.")
-            } else {
-                var1.toInt()
+            if (var1 > Int.MAX_VALUE.toUInt() && overflowSetting != Feedback.NONE) {
+                if (overflowSetting == Feedback.ERRORS) {
+                    throw Exception("[System] - Error - Could not convert type UInt to Int. The value would overflow. " +
+                            "This can be avoided by disabling preserveType, disabling overflow errors, or making the value fit.")
+                } else {
+                    println("$ORANGE[State] - Warning - The computation with $var1 caused an overflow when converting the type " +
+                            "of $var1 (${var1::class}) to the type of ${Int::class}. " +
+                            "The value likely lost accuracy or wrapped around.$ENDCOLOR")
+                }
             }
+            var1.toInt()
+
         }
         is UByte -> var1.toInt()
         is UShort -> var1.toInt()
@@ -641,74 +659,170 @@ fun toInt(var1 : Any) : Int {
 }
 
 // Checks for overflows in Signed and Unsigned Long operations and performs them.
-fun safeComputeLong(var1 : Long, var2 : Long, operator : String, isUnsigned : Boolean) : Long {
-    when (operator) {
-        "+" -> try {
-            return Math.addExact(var1, var2)
-        } catch (e : ArithmeticException) {
-            throw Exception("[System] - Error - Could not compute action update expression. Operation 'Long $operator Long' resulted in an overflow", e)
-        }
-        // Minus is the only operator that could mess with the transfer back to ULong
-        "-" -> try {
-            val result = Math.subtractExact(var1, var2)
-            if (isUnsigned && result < 0L) {
-                throw Exception("[System] - Error - Could not compute action update expression. Operation 'ULong $operator ULong' resulted in an overflow")
+fun safeComputeLong(var1 : Long, var2 : Long, operator : String, isUnsigned : Boolean, overflowSetting: Feedback) : Long {
+    if (overflowSetting != Feedback.NONE) {
+        when (operator) {
+            "+" -> try {
+                return Math.addExact(var1, var2)
+            } catch (e : ArithmeticException) {
+                if (overflowSetting == Feedback.ERRORS) {
+                    throw Exception("[System] - Error - Could not compute action update expression. Operation '$var1 (${var1::class}) $operator $var2 (${var2::class})' resulted in an overflow. " +
+                            "This can be avoided by disabling overflow errors, or making the value fit.", e)
+                } else {
+                    println("$ORANGE[System] - Warning - Operation '$var1 (${var1::class}) $operator $var2 (${var2::class})' resulted in an overflow. " +
+                            "The value likely lost accuracy or wrapped around.$ENDCOLOR")
+                    return var1 + var2
+                }
             }
-            return result
-        } catch (e : ArithmeticException) {
-            throw Exception("[System] - Error - Could not compute action update expression. Operation 'Long $operator Long' resulted in an overflow", e)
-        }
-        "*" -> try {
+            // Minus is the only operator that could mess with the transfer back to ULong
+            "-" -> try {
+                val result = Math.subtractExact(var1, var2)
+                if (isUnsigned && result < 0L) {
+                    if (overflowSetting == Feedback.ERRORS) {
+                        throw Exception("[System] - Error - Could not compute action update expression. Operation '$var1 (${var1::class}) $operator $var2 (${var2::class})' resulted in an overflow " +
+                                "because the result has to be converted to an Unsigned Number. " +
+                                "This can be avoided by disabling overflow errors, or making the value fit.")
+                    } else {
+                        println("$ORANGE[System] - Warning - Operation '$var1 (${var1::class}) $operator $var2 (${var2::class})' resulted in an overflow " +
+                                "because the result has to be converted to an Unsigned Number. " +
+                                "The value likely lost accuracy or wrapped around.$ENDCOLOR")
+                        return result
+                    }
+                }
+                return result
+            } catch (e : ArithmeticException) {
+                if (overflowSetting == Feedback.ERRORS) {
+                    throw Exception("[System] - Error - Could not compute action update expression. Operation '$var1 (${var1::class}) $operator $var2 (${var2::class})' resulted in an overflow. " +
+                            "This can be avoided by disabling overflow errors, or making the value fit.", e)
+                } else {
+                    println("$ORANGE[System] - Warning - Operation '$var1 (${var1::class}) $operator $var2 (${var2::class})' resulted in an overflow. " +
+                            "The value likely lost accuracy or wrapped around.$ENDCOLOR")
+                    return var1 - var2
+                }
+            }
+            "*" -> try {
                 return Math.multiplyExact(var1, var2)
             } catch (e : ArithmeticException) {
-                throw Exception("[System] - Error - Could not compute action update expression. Operation 'Long $operator Long' resulted in an overflow", e)
+                if (overflowSetting == Feedback.ERRORS) {
+                    throw Exception("[System] - Error - Could not compute action update expression. Operation '$var1 (${var1::class}) $operator $var2 (${var2::class})' resulted in an overflow. " +
+                            "This can be avoided by disabling overflow errors, or making the value fit.", e)
+                } else {
+                    println("$ORANGE[System] - Warning - Operation '$var1 (${var1::class}) $operator $var2 (${var2::class})' resulted in an overflow. " +
+                            "The value likely lost accuracy or wrapped around.$ENDCOLOR")
+                    return var1 * var2
+                }
             }
-        "/" -> {
-            if (var1 == Long.MIN_VALUE && var2 == -1L) {
-                throw Exception("[System] - Error - Could not compute action update expression. Operation 'Long $operator Long' resulted in an overflow")
-            } else if (var2 == 0L){
-                throw Exception("[System] - Error - Could not compute action update expression. Operation 'Long $operator Long' contains a division by 0.")
-            } else {
-                return var1 / var2
+            "/" -> {
+                if (var1 == Long.MIN_VALUE && var2 == -1L) {
+                    if (overflowSetting == Feedback.ERRORS) {
+                        throw Exception("[System] - Error - Could not compute action update expression. Operation '$var1 (${var1::class}) $operator $var2 (${var2::class})' resulted in an overflow. " +
+                                "This can be avoided by disabling overflow errors, or making the value fit.")
+                    } else {
+                        println("$ORANGE[System] - Warning - Operation '$var1 (${var1::class}) $operator $var2 (${var2::class})' resulted in an overflow. " +
+                                "The value likely lost accuracy or wrapped around.$ENDCOLOR")
+                        return var1 / var2
+                    }
+                } else if (var2 == 0L){
+                    throw Exception("[System] - Error - Could not compute action update expression. Operation '$var1 (${var1::class}) $operator (${var2::class})' contains a division by 0.")
+                } else {
+                    return var1 / var2
+                }
             }
+            else -> throw Exception("[System] - Error - Could not compute action update expression. Operation '$var1 (${var1::class}) $operator (${var2::class})' is not supported.")
         }
-        else -> throw Exception("[System] - Error - Could not compute action update expression. Operation 'Long $operator Long' is not supported.")
+    } else {
+        // We do not want warnings for overflows.
+        return when (operator) {
+            "+" -> var1 + var2
+            "-" -> var1 - var2
+            "*" -> var1 * var2
+            "/" -> var1 / var2
+            else -> throw Exception("[System] - Error - Could not compute action update expression. Operation '$var1 (${var1::class}) $operator $var2 (${var2::class})' is not supported.")
+        }
     }
+
 }
 
 // Checks for overflows in Signed and Unsigned Integer operations and performs them.
-fun safeComputeInt(var1 : Int, var2 : Int, operator : String, isUnsigned : Boolean) : Int {
-    when (operator) {
-        "+" -> try {
-            return Math.addExact(var1, var2)
-        } catch (e : ArithmeticException) {
-            throw Exception("[System] - Error - Could not compute action update expression. Operation 'Int $operator Int' resulted in an overflow", e)
-        }
-        // Minus is the only operator that could mess with the transfer back to UInt
-        "-" -> try {
-            val result = Math.subtractExact(var1, var2)
-            if (isUnsigned && result < 0) {
-                throw Exception("[System] - Error - Could not compute action update expression. Operation 'UInt $operator UInt' resulted in an overflow")
+fun safeComputeInt(var1 : Int, var2 : Int, operator : String, isUnsigned : Boolean, overflowSetting: Feedback) : Int {
+    if (overflowSetting != Feedback.NONE) {
+        when (operator) {
+            "+" -> try {
+                return Math.addExact(var1, var2)
+            } catch (e : ArithmeticException) {
+                if (overflowSetting == Feedback.ERRORS) {
+                    throw Exception("[System] - Error - Could not compute action update expression. Operation '$var1 (${var1::class}) $operator $var2 (${var2::class})' resulted in an overflow. " +
+                            "This can be avoided by disabling overflow errors, or making the value fit.", e)
+                } else {
+                    println("$ORANGE[System] - Warning - Operation '$var1 (${var1::class}) $operator $var2 (${var2::class})' resulted in an overflow. " +
+                            "The value likely lost accuracy or wrapped around.$ENDCOLOR")
+                    return var1 + var2
+                }
             }
-            return result
-        } catch (e : ArithmeticException) {
-            throw Exception("[System] - Error - Could not compute action update expression. Operation 'Int $operator Int' resulted in an overflow", e)
-        }
-        "*" -> try {
-            return Math.multiplyExact(var1, var2)
-        } catch (e : ArithmeticException) {
-            throw Exception("[System] - Error - Could not compute action update expression. Operation 'Int $operator Int' resulted in an overflow", e)
-        }
-        "/" -> {
-            if (var1 == Int.MIN_VALUE && var2 == -1) {
-                throw Exception("[System] - Error - Could not compute action update expression. Operation 'Int $operator Int' resulted in an overflow")
-            } else if (var2 == 0){
-                throw Exception("[System] - Error - Could not compute action update expression. Operation 'Int $operator Int' contains a division by 0.")
-            } else {
-                return var1 / var2
+            // Minus is the only operator that could mess with the transfer back to UInt
+            "-" -> try {
+                val result = Math.subtractExact(var1, var2)
+                if (isUnsigned && result < 0) {
+                    if (overflowSetting == Feedback.ERRORS) {
+                        throw Exception("[System] - Error - Could not compute action update expression. Operation '$var1 (${var1::class}) $operator $var2 (${var2::class})' resulted in an overflow " +
+                                "because the result has to be converted to an Unsigned Number. " +
+                                "This can be avoided by disabling overflow errors, or making the value fit.")
+                    } else {
+                        println("$ORANGE[System] - Warning - Operation '$var1 (${var1::class}) $operator $var2 (${var2::class})' resulted in an overflow " +
+                                "because the result has to be converted to an Unsigned Number. " +
+                                "The value likely lost accuracy or wrapped around.$ENDCOLOR")
+                        return result
+                    }
+                }
+                return result
+            } catch (e : ArithmeticException) {
+                if (overflowSetting == Feedback.ERRORS) {
+                    throw Exception("[System] - Error - Could not compute action update expression. Operation '$var1 (${var1::class}) $operator $var2 (${var2::class})' resulted in an overflow. " +
+                            "This can be avoided by disabling overflow errors, or making the value fit.", e)
+                } else {
+                    println("$ORANGE[System] - Warning - Operation '$var1 (${var1::class}) $operator $var2 (${var2::class})' resulted in an overflow. " +
+                            "The value likely lost accuracy or wrapped around.$ENDCOLOR")
+                    return var1 - var2
+                }
             }
+            "*" -> try {
+                return Math.multiplyExact(var1, var2)
+            } catch (e : ArithmeticException) {
+                if (overflowSetting == Feedback.ERRORS) {
+                    throw Exception("[System] - Error - Could not compute action update expression. Operation '$var1 (${var1::class}) $operator $var2 (${var2::class})' resulted in an overflow. " +
+                            "This can be avoided by disabling overflow errors, or making the value fit.", e)
+                } else {
+                    println("$ORANGE[System] - Warning - Operation '$var1 (${var1::class}) $operator $var2 (${var2::class})' resulted in an overflow. " +
+                            "The value likely lost accuracy or wrapped around.$ENDCOLOR")
+                    return var1 * var2
+                }
+            }
+            "/" -> {
+                if (var1 == Int.MIN_VALUE && var2 == -1) {
+                    if (overflowSetting == Feedback.ERRORS) {
+                        throw Exception("[System] - Error - Could not compute action update expression. Operation '$var1 (${var1::class}) $operator $var2 (${var2::class})' resulted in an overflow. " +
+                                "This can be avoided by disabling overflow errors, or making the value fit.")
+                    } else {
+                        println("$ORANGE[System] - Warning - Operation '$var1 (${var1::class}) $operator $var2 (${var2::class})' resulted in an overflow. " +
+                                "The value likely lost accuracy or wrapped around.$ENDCOLOR")
+                        return var1 / var2
+                    }
+                } else if (var2 == 0){
+                    throw Exception("[System] - Error - Could not compute action update expression. Operation '$var1 (${var1::class}) $operator (${var2::class})' contains a division by 0.")
+                } else {
+                    return var1 / var2
+                }
+            }
+            else -> throw Exception("[System] - Error - Could not compute action update expression. Operation '$var1 (${var1::class}) $operator (${var2::class})' is not supported.")
         }
-        else -> throw Exception("[System] - Error - Could not compute action update expression. Operation 'Int $operator Int' is not supported.")
+    } else {
+        return when (operator) {
+            "+" -> var1 + var2
+            "-" -> var1 - var2
+            "*" -> var1 * var2
+            "/" -> var1 / var2
+            else -> throw Exception("[System] - Error - Could not compute action update expression. Operation '$var1 (${var1::class}) $operator $var2 (${var2::class})' is not supported.")
+        }
     }
 }
 
@@ -716,12 +830,14 @@ fun safeComputeInt(var1 : Int, var2 : Int, operator : String, isUnsigned : Boole
 // won't work. But, once it works, you never have to check again for type because its implied everywhere below it.
 // We attempt to check in an order of most commonly used expressions to reduce the average number of checks as much
 // as possible.
-fun computeExpression(var1 : Any, var2 : Any, operator : String) : Any {
+fun computeExpression(var1 : Any, var2 : Any, operator : String, overflowSetting: Feedback) : Any {
 
     // We have to make use of smart casting, otherwise the operations won't work as the compiler isn't sure which method to pick
     // We use the same widening of types as Kotlin uses to significantly reduce the number of checks.
     if (var1 is Number && var2 is Number) {
         when {
+            // The overflow setting will be ignored here for Doubles. They can turn into infinite or NaN,
+            // which does not allow us to continue computing.
             var1 is Double || var2 is Double -> {
                 val result = when (operator) {
                     "+" -> var1.toDouble() + var2.toDouble()
@@ -733,7 +849,8 @@ fun computeExpression(var1 : Any, var2 : Any, operator : String) : Any {
                     }
                 }
                 if (result.isInfinite() || result.isNaN()) {
-                    throw Exception("[System] - Error - Could not compute action update expression. The operation 'Double $operator Double' resulted in an overflow or invalid result.")
+                    throw Exception("[System] - Error - Could not compute action update expression. The operation 'Double $operator Double' resulted in an overflow or invalid result. " +
+                            "This can not be disabled as the result cannot be used anymore.")
                 }
                 return result
             }
@@ -748,15 +865,16 @@ fun computeExpression(var1 : Any, var2 : Any, operator : String) : Any {
                     }
                 }
                 if (result.isInfinite() || result.isNaN()) {
-                    throw Exception("[System] - Error - Could not compute action update expression. The operation 'Float $operator Float' resulted in an overflow or invalid result.")
+                    throw Exception("[System] - Error - Could not compute action update expression. The operation 'Float $operator Float' resulted in an overflow or invalid result. " +
+                            "This can not be disabled as the result cannot be used anymore.")
                 }
                 return result
             }
             var1 is Long || var2 is Long -> {
-                return safeComputeLong(var1.toLong(), var2.toLong(), operator, false)
+                return safeComputeLong(var1.toLong(), var2.toLong(), operator, false, overflowSetting)
             }
             else -> {
-                return safeComputeInt(var1.toInt(), var2.toInt(), operator, false)
+                return safeComputeInt(var1.toInt(), var2.toInt(), operator, false, overflowSetting)
             }
         }
     }
@@ -765,16 +883,16 @@ fun computeExpression(var1 : Any, var2 : Any, operator : String) : Any {
     // and turn it back. This follows the types that normal artihmatic in Kotlin would do. (UByte + UByte = UInt)
     if (isUnsigned(var1) && isUnsigned(var2)) {
         if (var1 is ULong || var2 is ULong) {
-            val v1 = toLong(var1)
-            val v2 = toLong(var2)
+            val v1 = toLong(var1, overflowSetting)
+            val v2 = toLong(var2, overflowSetting)
             // The safe function allows us to assume that the transfer back to ULong is possible.
-            val result = safeComputeLong(v1, v2, operator, true)
+            val result = safeComputeLong(v1, v2, operator, true, overflowSetting)
             return result.toULong()
         } else {
-            val v1 = toInt(var1)
-            val v2 = toInt(var2)
+            val v1 = toInt(var1, overflowSetting)
+            val v2 = toInt(var2, overflowSetting)
             // The safe function allows us to assume that the transfer back to UInt is possible.
-            val result = safeComputeInt(v1, v2, operator, true)
+            val result = safeComputeInt(v1, v2, operator, true, overflowSetting)
             return result.toUInt()
         }
     }
@@ -835,31 +953,31 @@ class VariableRuleExpression(val v : Variable, val subsystemName: String) : Rule
 
 class VariableBasicRuleExpression(val varName : String, val value : Any, val operator : String, val subsystemName: String) : RuleExpression {
     override fun compute(state : State) : Any {
-        return computeExpression(state.getValue(varName, subsystemName), value, operator)
+        return computeExpression(state.getValue(varName, subsystemName), value, operator, state.getOverflowSetting())
     }
 }
 
 class RuleExpressionBasicRuleExpression(val expression : RuleExpression, val value : Any, val operator : String) : RuleExpression {
     override fun compute(state : State) : Any {
-        return computeExpression(expression.compute(state), value, operator)
+        return computeExpression(expression.compute(state), value, operator, state.getOverflowSetting())
     }
 }
 
 class VariableVariableRuleExpression(val v1 : String, val v2 : String, val operator : String, val subsystemName: String) : RuleExpression {
     override fun compute(state : State) : Any {
-        return computeExpression(state.getValue(v1, subsystemName), state.getValue(v2, subsystemName), operator)
+        return computeExpression(state.getValue(v1, subsystemName), state.getValue(v2, subsystemName), operator, state.getOverflowSetting())
     }
 }
 
 class VariableRuleExpressionRuleExpression(val varName : String, val expression : RuleExpression, val operator : String, val subsystemName: String) : RuleExpression {
     override fun compute(state : State) : Any {
-        return computeExpression(state.getValue(varName, subsystemName), expression.compute(state), operator)
+        return computeExpression(state.getValue(varName, subsystemName), expression.compute(state), operator, state.getOverflowSetting())
     }
 }
 
 class RuleExpressionRuleExpression(val expr1 : RuleExpression, val expr2 : RuleExpression, val operator : String) : RuleExpression {
     override fun compute(state : State) : Any {
-        return computeExpression(expr1.compute(state), expr2.compute(state), operator)
+        return computeExpression(expr1.compute(state), expr2.compute(state), operator, state.getOverflowSetting())
     }
 }
 
@@ -1080,7 +1198,24 @@ class UpdateAction(val varname : String, val ruleExpression: RuleExpression, val
 
 class StashedUpdate(val varname : String, val computation : Any, val scope : String, val preserveType: Boolean)
 
-class State(val properties : EmulatorProperties, val system : EmulatorSystem) {
+class SettingsBuilder() {
+    var overflowsettings : Feedback = Feedback.WARNINGS
+
+    fun overflowFeedback(feedback : Feedback) {
+        this.overflowsettings = feedback
+    }
+
+    fun build() : EmulatorSettings {
+        return EmulatorSettings(Settings(overflowsettings))
+    }
+}
+
+class Settings(val overflowSettings : Feedback)
+
+enum class Feedback {
+    NONE, WARNINGS, ERRORS
+}
+class State(val properties : EmulatorProperties, val system : EmulatorSystem, val settings : Settings) {
     private val environment = mutableMapOf<String, DTProperty>()
     private val subsystemNames = mutableListOf<String>()
 
@@ -1148,6 +1283,10 @@ class State(val properties : EmulatorProperties, val system : EmulatorSystem) {
         }
     }
 
+    fun getOverflowSetting() : Feedback {
+        return settings.overflowSettings
+    }
+
     // This function also checks if there should be access to the property, if not, it should return an error.
     fun getValue(varName : String, scope : String) : Any {
         if (scope in subsystemNames) {
@@ -1179,21 +1318,21 @@ class State(val properties : EmulatorProperties, val system : EmulatorSystem) {
             // The type of the variable you want to set is different from the type of value you have.
             // We still wish to preserve the type here, so we must adjust it.
             if (preserveType) {
-                val adjustedValue = getTypeCompatibleValue(currentValue, value)
+                val adjustedValue = getTypeCompatibleValue(currentValue, value, getOverflowSetting())
                 property.setValue(adjustedValue)
                 println("[State] - Info - Variable $varName was set to value $adjustedValue.")
             } else {
                 // We do not mind it if the type gets overwritten
                 property.setValue(value)
                 println("[State] - Info - Variable $varName was set to value $value.")
-                println("[State] - Info - The type of variable $varName has changed from '${currentValue::class}' to '${value::class}'.")
+                println("$ORANGE[State] - Warning - The type of variable $varName has changed from '${currentValue::class}' to '${value::class}'.$ENDCOLOR")
             }
         }
     }
 }
 
 // Check if type of var2 is compatible with var1 and returns a compatible value to match the type.
-fun getTypeCompatibleValue(var1 : Any, var2 : Any) : Any {
+fun getTypeCompatibleValue(var1 : Any, var2 : Any, overflowSetting : Feedback) : Any {
     if (isAcceptableType(var2)) {
         if (var1::class == var2::class) {
             println("$ORANGE[State] - Warning - A type compatibility check was performed when it was not required. This is likely a backend error.$ENDCOLOR")
@@ -1201,29 +1340,35 @@ fun getTypeCompatibleValue(var1 : Any, var2 : Any) : Any {
         }
 
         if ((var1 is Number || isUnsigned(var1)) && (var2 is Number || isUnsigned(var2))) {
-            val sizeVar1 = getNumberTypeSize(var1)
-            val sizeVar2 = getNumberTypeSize(var2)
+            if (overflowSetting != Feedback.NONE) {
+                val sizeVar1 = getNumberTypeSize(var1)
+                val sizeVar2 = getNumberTypeSize(var2)
 
-            // The type can be converted because the target type is wider than the update type
-            if (sizeVar1 > sizeVar2) {
-                return convertNumberTypes(var1, var2, true)
+                // The type can be converted because the target type is wider than the update type
+                if (sizeVar1 > sizeVar2) {
+                    return convertNumberTypes(var1, var2, true, overflowSetting)
+                } else {
+                    // The type of the update is smaller than the target, BUT it may still currently have a value that fits
+                    // This includes UInt to Int. The Max value of UInt is larger than the Max value of Int.
+                    return convertNumberTypes(var1, var2, false, overflowSetting)
+                }
             } else {
-                // The type of the update is smaller than the target, BUT it may still currently have a value that fits
-                // This includes UInt to Int. The Max value of UInt is larger than the Max value of Int.
-                return convertNumberTypes(var1, var2, false)
+                // No need to warn for overflows. We just translate the types and whatever happens is accepted.
+                // Therefore, we say we checked when in fact, we didn't.
+                convertNumberTypes(var1, var2, true, overflowSetting)
             }
         }
 
         if (var1 is String) { return var2.toString() }
 
-        throw Exception("[State] - Error could not update variable. The $var1 cannot be updated with the $var2 due to a type mismatch.")
+        throw Exception("[State] - Error - Could not update variable. The $var1 cannot be updated with the $var2 due to a type mismatch.")
 
     } else {
         throw Exception("[State] - Error - Could not update variable. An invalid type was passed (${var2::class})")
     }
 }
 
-fun convertNumberTypes(var1 : Any, var2 : Any, checkedFit : Boolean) : Any {
+fun convertNumberTypes(var1 : Any, var2 : Any, checkedFit : Boolean, overflowSettings: Feedback) : Any {
 
     if (var2 is Number) {
 
@@ -1244,8 +1389,14 @@ fun convertNumberTypes(var1 : Any, var2 : Any, checkedFit : Boolean) : Any {
             }
 
             if (!doesFit) {
-                throw Exception("[State] - Error - Could not perform action update ($var1 = $var2). The update value did not fit. " +
-                        "This can be avoided by disabling preserveType or ensuring the update value fits.")
+                if (overflowSettings == Feedback.ERRORS) {
+                    throw Exception("[State] - Error - Could not perform action update ($var1 = $var2). The update value did not fit. " +
+                            "This can be avoided by disabling preserveType, disabling overflow errors, or making the value fit.")
+                } else {
+                    println("$ORANGE[State] - Warning - The update ($var1 = $var2) caused an overflow when converting the type " +
+                            "of $var1 (${var1::class}) to the type of $var2 (${var2::class}). " +
+                            "The value likely lost accuracy or wrapped around.$ENDCOLOR")
+                }
             }
         }
 
@@ -1310,8 +1461,14 @@ fun convertNumberTypes(var1 : Any, var2 : Any, checkedFit : Boolean) : Any {
                 else -> throw Exception("[State] - Error - Could not convert type of variable to preserve types (unsigned fit check). This is likely a backend issue.")
             }
             if (!doesFit) {
-                throw Exception("[State] - Error - Could not perform action update ($var1 = $var2). The update value did not fit. " +
-                        "This can be avoided by disabling preserveType or ensuring the update value fits.")
+                if (overflowSettings == Feedback.ERRORS) {
+                    throw Exception("[State] - Error - Could not perform action update ($var1 = $var2). The update value did not fit. " +
+                            "This can be avoided by disabling preserveType, disabling overflow errors, or making the value fit.")
+                } else {
+                    println("$ORANGE[State] - Warning - The update ($var1 = $var2) caused an overflow when converting the type " +
+                            "of $var1 (${var1::class}) to the type of $var2 (${var2::class}). " +
+                            "The value likely lost accuracy or wrapped around.$ENDCOLOR")
+                }
             }
         }
 
@@ -1661,166 +1818,4 @@ data class Payload(val type : PayloadType, val cooldown : Long)
 
 enum class PayloadType {
     PLAINTEXT, SINGLEJSON, SHAREDJSON
-}
-
-//TODO Deal with %. It can't really overflow except if INT is at its max and you use -1
-//TODO: what if you want to use / to change the type?
-fun checkOverflow(var1 : Comparable<*>, var2 : Comparable<*>, operator : String) : Boolean  {
-    require(var1::class == var2::class)
-
-    when (val v1 = var1) {
-        is Byte -> {
-            val v2 = var2 as Byte
-            when (operator) {
-                "+" -> return (v1.toInt() + v2.toInt() > Byte.MAX_VALUE) || (v1.toInt() + v2.toInt() < Byte.MIN_VALUE)
-                "-" -> return (v1.toInt() - v2.toInt() > Byte.MAX_VALUE) || (v1.toInt() - v2.toInt() < Byte.MIN_VALUE)
-                "*" -> return (v1.toInt() * v2.toInt() > Byte.MAX_VALUE) || (v1.toInt() * v2.toInt() < Byte.MIN_VALUE)
-                "/" -> return when {
-                    v2.toInt() == 0 -> throw ArithmeticException("A division by zero was detected when performing an update of an action (Byte / 0")
-                    else -> (v1.toInt() / v2.toInt() > Byte.MAX_VALUE) || (v1.toInt() / v2.toInt() < Byte.MIN_VALUE)
-                }
-            }
-        }
-        is Short -> {
-            val v2 = var2 as Short
-            when (operator) {
-                "+" -> return (v1.toInt() + v2.toInt() > Short.MAX_VALUE) || (v1.toInt() + v2.toInt() < Short.MIN_VALUE)
-                "-" -> return (v1.toInt() - v2.toInt() > Short.MAX_VALUE) || (v1.toInt() - v2.toInt() < Short.MIN_VALUE)
-                "*" -> return (v1.toInt() * v2.toInt() > Short.MAX_VALUE) || (v1.toInt() * v2.toInt() < Short.MIN_VALUE)
-                "/" -> return when {
-                    v2.toInt() == 0 -> throw ArithmeticException("A division by zero was detected when performing an update of an action (Short / 0")
-                    else -> (v1.toInt() / v2.toInt() > Short.MAX_VALUE) || (v1.toInt() / v2.toInt() < Short.MIN_VALUE)
-                }
-            }
-        }
-        is Int -> {
-            val v2 = var2 as Int
-            when (operator) {
-                "+" -> return (v1.toLong() + v2.toLong() > Int.MAX_VALUE) || (v1.toLong() + v2.toLong() < Int.MIN_VALUE)
-                "-" -> return (v1.toLong() - v2.toLong() > Int.MAX_VALUE) || (v1.toLong() - v2.toLong() < Int.MIN_VALUE)
-                "*" -> return (v1.toLong() * v2.toLong() > Int.MAX_VALUE) || (v1.toLong() * v2.toLong() < Int.MIN_VALUE)
-                "/" -> return when {
-                    v2 == 0 -> throw ArithmeticException("A division by zero was detected when performing an update of an action (Int / 0")
-                    else -> (v1.toLong() / v2.toLong() > Int.MAX_VALUE) || (v1.toLong() / v2.toLong() < Int.MIN_VALUE)
-                }
-            }
-        }
-        // Cannot grow the space, so we calculate
-        is Long -> {
-            val v2 = var2 as Long
-            when (operator) {
-                "+" -> return when {
-                    v2 > 0L -> (v1 > Long.MAX_VALUE - v2)
-                    else -> (v1 < Long.MIN_VALUE - v2)
-                }
-                "-" -> return when {
-                    v2 > 0L -> (v1 < Long.MIN_VALUE + v2)
-                    else -> (v1 > Long.MAX_VALUE + v2)
-                }
-                "*" -> return when {
-                    // since the negative value is 1 greater than the positive one, multiplying by -1 would overflow.
-                    v1 == Long.MIN_VALUE -> v2 == -1L
-                    v2 == Long.MIN_VALUE -> v1 == -1L
-                    (v1 == 0L || v2 == 0L) -> false
-                    v2 > 0L -> (v1 > Long.MAX_VALUE / v2) || (v1 < Long.MIN_VALUE / v2)
-                    else -> (v1 < Long.MAX_VALUE / v2) || (v1 > Long.MIN_VALUE / v2)
-                }
-                "/" -> return when {
-                    // since the negative value is 1 greater than the positive one, dividing by -1 would overflow.
-                    (v1 == Long.MIN_VALUE) -> v2 == -1L
-                    (v2 == Long.MIN_VALUE) -> v1 == -1L
-                    v2 == 0L -> throw ArithmeticException("A division by zero was detected when performing an update of an action (Long / 0)")
-                    else -> false
-                }
-            }
-        }
-        // Doubles and floats don't wrap around, but turn to Infinite or NaN. Unlike natural numbers, they can actually compute.
-        is Double -> {
-            val v2 = var2 as Double
-            when (operator) {
-                "+" -> return (v1 + v2).isInfinite() || (v1 + v2).isNaN()
-                "-" -> return (v1 - v2).isInfinite() || (v1 - v2).isNaN()
-                "*" -> return (v1 * v2).isInfinite() || (v1 * v2).isNaN()
-                "/" -> return when {
-                    v2 == 0.0 -> throw ArithmeticException("A division by zero was detected when performing an update of an action (Double / 0.0) " +
-                            "For Doubles this would result in Infinity or NaN.")
-                    else -> (v1 / v2).isInfinite() || (v1 / v2).isNaN()
-                }
-            }
-        }
-
-        is Float -> {
-            val v2 = var2 as Float
-            when (operator) {
-                "+" -> return (v1 + v2).isInfinite() || (v1 + v2).isNaN()
-                "-" -> return (v1 - v2).isInfinite() || (v1 - v2).isNaN()
-                "*" -> return (v1 * v2).isInfinite() || (v1 * v2).isNaN()
-                "/" -> return when {
-                    v2 == 0.0f -> throw ArithmeticException("A division by zero was detected when performing an update of an action (Float / 0.0) " +
-                            "For Floats this would result in Infinity or NaN.")
-                    else -> (v1 / v2).isInfinite() || (v1 / v2).isNaN()
-                }
-            }
-        }
-
-        is UByte -> {
-            val v2 = var2 as UByte
-            when (operator) {
-                "+" -> return (v1.toUInt() + v2.toUInt() > UByte.MAX_VALUE) || (v1.toUInt() + v2.toUInt() < UByte.MIN_VALUE)
-                "-" -> return (v1.toUInt() - v2.toUInt() > UByte.MAX_VALUE) || (v1.toUInt() - v2.toUInt() < UByte.MIN_VALUE)
-                "*" -> return (v1.toUInt() * v2.toUInt() > UByte.MAX_VALUE) || (v1.toUInt() * v2.toUInt() < UByte.MIN_VALUE)
-                "/" -> return when {
-                    v2.toUInt() == 0U -> throw ArithmeticException("A division by zero was detected when performing an update of an action (UByte / 0)")
-                    else -> false
-                }
-            }
-        }
-
-        is UShort -> {
-            val v2 = var2 as UShort
-            when (operator) {
-                "+" -> return (v1.toUInt() + v2.toUInt() > UShort.MAX_VALUE) || (v1.toUInt() + v2.toUInt() < UShort.MIN_VALUE)
-                "-" -> return (v1.toUInt() - v2.toUInt() > UShort.MAX_VALUE) || (v1.toUInt() - v2.toUInt() < UShort.MIN_VALUE)
-                "*" -> return (v1.toUInt() * v2.toUInt() > UShort.MAX_VALUE) || (v1.toUInt() * v2.toUInt() < UShort.MIN_VALUE)
-                "/" -> return when {
-                    v2.toUInt() == 0U -> throw ArithmeticException("A division by zero was detected when performing an update of an action (UShort / 0)")
-                    else -> false
-                }
-
-            }
-        }
-
-        is UInt -> {
-            val v2 = var2 as UInt
-            when (operator) {
-                "+" -> return (v1.toULong() + v2.toULong() > UInt.MAX_VALUE) || (v1.toULong() + v2.toULong() < UInt.MIN_VALUE)
-                "-" -> return (v1.toULong() - v2.toULong() > UInt.MAX_VALUE) || (v1.toULong() - v2.toULong() < UInt.MIN_VALUE)
-                "*" -> return (v1.toULong() * v2.toULong() > UInt.MAX_VALUE) || (v1.toULong() * v2.toULong() < UInt.MIN_VALUE)
-                "/" -> return when {
-                    v2 == 0U -> throw ArithmeticException("A division by zero was detected when performing an update of an action (UInt / 0)")
-                    else -> false
-                }
-            }
-        }
-
-        is ULong -> {
-            val v2 = var2 as ULong
-            when (operator) {
-                "+" -> return (v1 > ULong.MAX_VALUE - v2)
-                "-" -> return (v1 < ULong.MIN_VALUE + v2)
-                "*" -> return when {
-                    (v1 == 0UL || v2 == 0UL) -> false
-                    else -> (v1 > ULong.MAX_VALUE / v2)
-                }
-                "/" -> return when {
-                    v2 == 0UL -> throw ArithmeticException("A division by zero was detected when performing an update of an action (ULong / 0)")
-                    else -> false
-                }
-            }
-
-        }
-    }
-    throw IllegalArgumentException("An overflow check is performed on an unsupported type. " +
-            "This means that the backend calls the checkOverflow(..) function for a type that is not a Number " +
-            "or an Unsigned Number. This is a mistake in the backend and should be checked.")
 }

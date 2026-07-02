@@ -69,7 +69,7 @@ fun main() {
             // Shared between the subsystems, not exposed to the outside world
             sharedVar("i", 0)
 
-            sharedVar("j", 1)
+            sharedVar("j", 0)
             sharedStringVar("k", "HELLO WORLD")
             cooldown(3000)
 
@@ -123,7 +123,7 @@ fun main() {
         }
 
         settings {
-            overflowFeedback()
+            overflowFeedback(Feedback.NONE)
         }
     }.start()
 }
