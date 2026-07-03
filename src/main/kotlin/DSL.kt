@@ -36,6 +36,7 @@ import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import java.util.Collections
 import kotlin.collections.mutableListOf
+import kotlin.math.abs
 import kotlin.reflect.KClass
 import kotlin.reflect.full.isSubclassOf
 import kotlin.system.exitProcess
@@ -44,6 +45,9 @@ import kotlin.time.Duration.Companion.milliseconds
 const val ORANGE = "\u001b[38;2;255;165;0m"
 const val RED = "\u001B[31m"
 const val ENDCOLOR = "\u001b[0m"
+
+const val MAX_DOUBLE_PRECISION = 2e53
+const val MAX_FLOAT_PRECISION = 2e24
 
 class DTEmulator(val properties : EmulatorProperties, val protocol : EmulatorProtocol, val system : EmulatorSystem, val settings : EmulatorSettings) {
 
@@ -852,6 +856,16 @@ fun computeExpression(var1 : Any, var2 : Any, operator : String, overflowSetting
                     throw Exception("[System] - Error - Could not compute action update expression. The operation 'Double $operator Double' resulted in an overflow or invalid result. " +
                             "This can not be disabled as the result cannot be used anymore.")
                 }
+                if (abs(result) > MAX_DOUBLE_PRECISION && overflowSetting != Feedback.NONE) {
+                    if (overflowSetting == Feedback.ERRORS) {
+                        throw Exception("[System] - Error - Could not compute action update expression. Operation '$var1 (${var1::class}) $operator $var2 (${var2::class})' resulted in a loss of precision. " +
+                                "The maximum precision of 2e53 was reached (DOUBLE). " +
+                                "This can be avoided by disabling overflow errors, or making the value fit.")
+                    } else {
+                        println("$ORANGE[System] - Warning - Operation '$var1 (${var1::class}) $operator $var2 (${var2::class})' resulted in a loss of precision. " +
+                                "The maximum precision of 2e53 was reached (DOUBLE). New operations on these values may not be represented correctly.$ENDCOLOR")
+                    }
+                }
                 return result
             }
             var1 is Float || var2 is Float -> {
@@ -867,6 +881,16 @@ fun computeExpression(var1 : Any, var2 : Any, operator : String, overflowSetting
                 if (result.isInfinite() || result.isNaN()) {
                     throw Exception("[System] - Error - Could not compute action update expression. The operation 'Float $operator Float' resulted in an overflow or invalid result. " +
                             "This can not be disabled as the result cannot be used anymore.")
+                }
+                if (abs(result) > MAX_FLOAT_PRECISION && overflowSetting != Feedback.NONE) {
+                    if (overflowSetting == Feedback.ERRORS) {
+                        throw Exception("[System] - Error - Could not compute action update expression. Operation '$var1 (${var1::class}) $operator $var2 (${var2::class})' resulted in a loss of precision. " +
+                                "The maximum precision of 2e24 was reached (FLOAT). " +
+                                "This can be avoided by disabling overflow errors, or making the value fit.")
+                    } else {
+                        println("$ORANGE[System] - Warning - Operation '$var1 (${var1::class}) $operator $var2 (${var2::class})' resulted in a loss of precision. " +
+                                "The maximum precision of 2e24 was reached (FLOAT). New operations on these values may not be represented correctly.$ENDCOLOR")
+                    }
                 }
                 return result
             }
@@ -1403,8 +1427,32 @@ fun convertNumberTypes(var1 : Any, var2 : Any, checkedFit : Boolean, overflowSet
         when (var1) {
             is Int -> return var2.toInt()
             is Long -> return var2.toLong()
-            is Double -> return var2.toDouble()
-            is Float -> return var2.toFloat()
+            is Double -> {
+                if (overflowSettings != Feedback.NONE && abs(var2.toDouble()) > MAX_DOUBLE_PRECISION) {
+                    if (overflowSettings == Feedback.ERRORS) {
+                        throw Exception("[System] - Error - Could not update variable '$var1 (${var1::class}) with $var2 (${var2::class})'. The type conversion resulted in a loss of precision. " +
+                                "The maximum precision of 2e53 was reached (DOUBLE). " +
+                                "This can be avoided by disabling preserveType, disabling overflow errors, or making the value fit.")
+                    } else {
+                        println("$ORANGE[System] - Warning - The update '$var1 (${var1::class}) with $var2 (${var2::class})' resulted in a loss of precision. " +
+                                "The maximum precision of 2e53 was reached (DOUBLE). New operations on these values may not be represented correctly. This can be avoided by disabling preserveType.$ENDCOLOR")
+                    }
+                }
+                return var2.toDouble()
+            }
+            is Float -> {
+                if (overflowSettings != Feedback.NONE && abs(var2.toFloat()) > MAX_FLOAT_PRECISION) {
+                    if (overflowSettings == Feedback.ERRORS) {
+                        throw Exception("[System] - Error - Could not update variable '$var1 (${var1::class}) with $var2 (${var2::class})'. The type conversion resulted in a loss of precision. " +
+                                "The maximum precision of 2e24 was reached (FLOAT). " +
+                                "This can be avoided by disabling preserveType, disabling overflow errors, or making the value fit.")
+                    } else {
+                        println("$ORANGE[System] - Warning - The update '$var1 (${var1::class}) with $var2 (${var2::class})' resulted in a loss of precision. " +
+                                "The maximum precision of 2e24 was reached (FLOAT). New operations on these values may not be represented correctly. This can be avoided by disabling preserveType.$ENDCOLOR")
+                    }
+                }
+                return var2.toFloat()
+            }
             is Byte -> return var2.toByte()
             is Short -> return var2.toShort()
             is UInt -> {
@@ -1478,8 +1526,32 @@ fun convertNumberTypes(var1 : Any, var2 : Any, checkedFit : Boolean, overflowSet
             is UByte -> return var2ULong.toUByte()
             is UShort -> return var2ULong.toUShort()
             is Int -> return var2ULong.toInt()
-            is Double -> return var2ULong.toDouble()
-            is Float -> return var2ULong.toFloat()
+            is Double -> {
+                if (overflowSettings != Feedback.NONE && abs(var2ULong.toDouble()) > MAX_DOUBLE_PRECISION) {
+                    if (overflowSettings == Feedback.ERRORS) {
+                        throw Exception("[System] - Error - Could not update variable '$var1 (${var1::class}) with $var2 (${var2::class})'. The type conversion resulted in a loss of precision. " +
+                                "The maximum precision of 2e53 was reached (DOUBLE). " +
+                                "This can be avoided by disabling preserveType, disabling overflow errors, or making the value fit.")
+                    } else {
+                        println("$ORANGE[System] - Warning - The update '$var1 (${var1::class}) with $var2 (${var2::class})' resulted in a loss of precision. " +
+                                "The maximum precision of 2e53 was reached (DOUBLE). New operations on these values may not be represented correctly. This can be avoided by disabling preserveType.$ENDCOLOR")
+                    }
+                }
+                return var2ULong.toDouble()
+            }
+            is Float -> {
+                if (overflowSettings != Feedback.NONE && abs(var2ULong.toFloat()) > MAX_FLOAT_PRECISION) {
+                    if (overflowSettings == Feedback.ERRORS) {
+                        throw Exception("[System] - Error - Could not update variable '$var1 (${var1::class}) with $var2 (${var2::class})'. The type conversion resulted in a loss of precision. " +
+                                "The maximum precision of 2e24 was reached (FLOAT). " +
+                                "This can be avoided by disabling preserveType, disabling overflow errors, or making the value fit.")
+                    } else {
+                        println("$ORANGE[System] - Warning - The update '$var1 (${var1::class}) with $var2 (${var2::class})' resulted in a loss of precision. " +
+                                "The maximum precision of 2e24 was reached (FLOAT). New operations on these values may not be represented correctly. This can be avoided by disabling preserveType.$ENDCOLOR")
+                    }
+                }
+                return var2ULong.toFloat()
+            }
             is Long -> return var2ULong.toLong()
             is Byte -> return var2ULong.toByte()
             is Short -> return var2ULong.toShort()
