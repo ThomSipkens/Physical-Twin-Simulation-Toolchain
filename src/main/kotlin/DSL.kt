@@ -561,19 +561,51 @@ class RuleBuilder(val subsystemName : String) {
 }
 
 class ConditionBuilder(val subsystemName : String) {
-    private var ruleCondition : RuleCondition = DefaultRuleCondition()
+    private var ruleCondition : RuleCondition = DefaultRuleCondition(true)
 
-    fun evaluate(condition: RuleCondition) {
+    fun evaluate() {
+        this.ruleCondition = DefaultRuleCondition(true)
+    }
+
+    fun evaluate(condition : Boolean) {
+        this.ruleCondition = DefaultRuleCondition(condition)
+    }
+
+    fun evaluate(condition: RuleCondition, typeSensitive : Boolean = false) {
+        condition.typeSensitive = typeSensitive
         this.ruleCondition = condition
     }
 
-    //TODO consider bitmasks as options in the condition
-    infix fun Variable.eq(target : Any) : RuleCondition {
-        return EqualsRuleCondition(this.name, target, subsystemName)
-    }
+    // Variable eq Basic or Basic eq Variable
+    infix fun Variable.eq(target : Number) : RuleCondition = EqualsVarRuleCondition(this.name, target, subsystemName)
+    infix fun Variable.eq(target : UByte) : RuleCondition = EqualsVarRuleCondition(this.name, target, subsystemName)
+    infix fun Variable.eq(target : UShort) : RuleCondition = EqualsVarRuleCondition(this.name, target, subsystemName)
+    infix fun Variable.eq(target : UInt) : RuleCondition = EqualsVarRuleCondition(this.name, target, subsystemName)
+    infix fun Variable.eq(target : ULong) : RuleCondition = EqualsVarRuleCondition(this.name, target, subsystemName)
+    infix fun Variable.eq(target : String) : RuleCondition = EqualsVarRuleCondition(this.name, target, subsystemName)
+    infix fun Variable.eq(target : Char) : RuleCondition = EqualsVarRuleCondition(this.name, target, subsystemName)
+    infix fun Variable.eq(target : Boolean) : RuleCondition = EqualsVarRuleCondition(this.name, target, subsystemName)
+    infix fun Number.eq(target : Variable) : RuleCondition = EqualsVarRuleCondition(target.name, this, subsystemName)
+    infix fun UByte.eq(target : Variable) : RuleCondition = EqualsVarRuleCondition(target.name, this, subsystemName)
+    infix fun UShort.eq(target : Variable) : RuleCondition = EqualsVarRuleCondition(target.name, this, subsystemName)
+    infix fun UInt.eq(target : Variable) : RuleCondition = EqualsVarRuleCondition(target.name, this, subsystemName)
+    infix fun ULong.eq(target : Variable) : RuleCondition = EqualsVarRuleCondition(target.name, this, subsystemName)
+    infix fun String.eq(target : Variable) : RuleCondition = EqualsVarRuleCondition(target.name, this, subsystemName)
+    infix fun Char.eq(target : Variable) : RuleCondition = EqualsVarRuleCondition(target.name, this, subsystemName)
+    infix fun Boolean.eq(target : Variable) : RuleCondition = EqualsVarRuleCondition(target.name, this, subsystemName)
+
+    infix fun Variable.eq(target : Variable) : RuleCondition = EqualsVarVarRuleCondition(this.name, target.name, subsystemName)
 
     infix fun RuleCondition.and(target: RuleCondition) : RuleCondition {
         return AndRuleCondition(this, target)
+    }
+
+    infix fun RuleCondition.or(target : RuleCondition) : RuleCondition {
+        return OrRuleCondition(this, target)
+    }
+
+    infix fun RuleCondition.xor(target: RuleCondition) : RuleCondition {
+        return XOrRuleCondition(this, target)
     }
 
     fun build() : RuleCondition {
@@ -582,38 +614,132 @@ class ConditionBuilder(val subsystemName : String) {
 }
 
 interface RuleCondition {
+    var typeSensitive : Boolean
     // Default condition should be true
     fun evaluate(state : State) : Boolean
 }
 
-class DefaultRuleCondition : RuleCondition {
+class DefaultRuleCondition(val result : Boolean, override var typeSensitive: Boolean = false) : RuleCondition {
     override fun evaluate(state : State) : Boolean {
-        return true
+        return result
     }
 }
 
-class EqualsRuleCondition(val varName : String, val targetValue : Any, val subsystemName: String) : RuleCondition {
+class EqualsVarRuleCondition(val varName : String, val targetValue : Any, val subsystemName: String, override var typeSensitive: Boolean = false) : RuleCondition {
     override fun evaluate(state : State) : Boolean {
         val value = state.getValue(varName, subsystemName)
 
         if (value::class == targetValue::class) {
-            return value == targetValue
-        } else {
-            //TODO Error, something went wrong
-            return false
+            return targetValue == value
+        } else if (!typeSensitive) {
+            if ((value is Number || isUnsigned(value)) && (targetValue is Number || isUnsigned(targetValue))) {
+                val valueDouble = toDouble(value)
+                val targetDouble = toDouble(targetValue)
+                return if (valueDouble > MAX_DOUBLE_PRECISION || targetDouble > MAX_DOUBLE_PRECISION) {
+                    value.toString() == targetValue.toString()
+                } else {
+                    valueDouble == targetDouble
+                }
+            }
+
+            if (value is String || targetValue is String || value is Char || targetValue is Char) {
+                return value.toString() == targetValue.toString()
+            }
         }
+        println("$ORANGE[System] - Warning - Could not evaluate condition '$value (${value::class}) == $targetValue (${targetValue::class})'. " +
+                "There was no way to evaluate these types. This may be due to type-sensitivity. The result was set to FALSE$ENDCOLOR")
+        return false
     }
 }
 
-class AndRuleCondition(val inputCondition : RuleCondition, val targetCondition : RuleCondition) : RuleCondition {
+class EqualsVarVarRuleCondition(val varName1 : String, val varName2 : String, val subsystemName : String, override var typeSensitive: Boolean = false) : RuleCondition {
+    override fun evaluate(state : State) : Boolean {
+        val value = state.getValue(varName1, subsystemName)
+        val targetValue = state.getValue(varName2,subsystemName)
+
+        if (value::class == targetValue::class) {
+            return targetValue == value
+        } else if (!typeSensitive) {
+            if ((value is Number || isUnsigned(value)) && (targetValue is Number || isUnsigned(targetValue))) {
+                val valueDouble = toDouble(value)
+                val targetDouble = toDouble(targetValue)
+                return if (valueDouble > MAX_DOUBLE_PRECISION || targetDouble > MAX_DOUBLE_PRECISION) {
+                    value.toString() == targetValue.toString()
+                } else {
+                    valueDouble == targetDouble
+                }
+            }
+
+            if (value is String || targetValue is String || value is Char || targetValue is Char) {
+                return value.toString() == targetValue.toString()
+            }
+        }
+        println("$ORANGE[System] - Warning - Could not evaluate condition '$value (${value::class}) == $targetValue (${targetValue::class})'. " +
+                "There was no way to evaluate these types. This may be due to type-sensitivity. The result was set to FALSE$ENDCOLOR")
+        return false
+    }
+}
+//TODO: Check if this one is needed.
+/*
+class EqualsRuleCondition(val value : Any, val targetValue : Any, override var typeSensitive: Boolean = false) : RuleCondition {
+    override fun evaluate(state : State) : Boolean {
+
+        if (value::class == targetValue::class) {
+            return targetValue == value
+        } else if (!typeSensitive) {
+            if ((value is Number || isUnsigned(value)) && (targetValue is Number || isUnsigned(targetValue))) {
+                val valueDouble = toDouble(value)
+                val targetDouble = toDouble(targetValue)
+                return if (valueDouble > MAX_DOUBLE_PRECISION || targetDouble > MAX_DOUBLE_PRECISION) {
+                    value.toString() == targetValue.toString()
+                } else {
+                    valueDouble == targetDouble
+                }
+            }
+
+            if (value is String || targetValue is String) {
+                return value.toString() == targetValue.toString()
+            }
+        }
+        println("$ORANGE[System] - Warning - Could not evaluate condition '$value (${value::class}) == $targetValue (${targetValue::class})'. " +
+                "There was no way to evaluate these types. This may be due to type-sensitivity. The result was set to FALSE$ENDCOLOR")
+        return false
+    }
+}
+*/
+
+class AndRuleCondition(val inputCondition : RuleCondition, val targetCondition : RuleCondition, override var typeSensitive: Boolean = false) : RuleCondition {
     override fun evaluate(state : State) : Boolean {
         return inputCondition.evaluate(state) && targetCondition.evaluate(state)
+    }
+}
+
+class OrRuleCondition(val inputCondition : RuleCondition, val targetCondition : RuleCondition, override var typeSensitive: Boolean = false) : RuleCondition {
+    override fun evaluate(state : State) : Boolean {
+        return inputCondition.evaluate(state) || targetCondition.evaluate(state)
+    }
+}
+
+class XOrRuleCondition(val inputCondition : RuleCondition, val targetCondition : RuleCondition, override var typeSensitive: Boolean = false) : RuleCondition {
+    override fun evaluate(state : State) : Boolean {
+        return inputCondition.evaluate(state) xor targetCondition.evaluate(state)
     }
 }
 
 // The order can help with efficiency. UInt is put at the front because it's expected to appear most often.
 fun isUnsigned(var1 : Any) : Boolean {
     return (var1 is UInt || var1 is ULong || var1 is UByte || var1 is UShort)
+}
+
+fun toDouble(var1 : Any) : Double {
+    return when (var1) {
+        is Number -> var1.toDouble()
+        is UInt -> var1.toDouble()
+        is ULong -> var1.toDouble()
+        is UByte -> var1.toDouble()
+        is UShort -> var1.toDouble()
+        else -> throw Exception("[System] - Error - Could not transform type ${var1::class} to double. This is likely a backend issue.")
+    }
 }
 
 fun toLong(var1 : Any, overflowSetting: Feedback) : Long {

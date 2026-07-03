@@ -89,7 +89,8 @@ fun main() {
                         // Also, the functions are defined in a way that it may throw errors if you don't use parentesis
                         // correctly within the condition.
                         condition {
-                            evaluate((v("i") eq 0))
+                            evaluate(v("i") eq (v("j") + 1))
+                            evaluate(true)
                         }
                         // Here we can assume AND between the lines, unlike the condition
                         // Expressions are always evaluated from left to right, unless parenthesis are introduced.
