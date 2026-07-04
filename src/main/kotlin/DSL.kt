@@ -77,8 +77,16 @@ class DTEmulator(val properties : EmulatorProperties, val protocol : EmulatorPro
                             for (rule in syst.rules) {
                                 if (rule.ruleCondition.evaluate(state)) {
                                     for (action in rule.ruleUpdate.actions) {
-                                        val computation = action.ruleExpression.compute(state)
-                                        updateStash.add(StashedUpdate(action.varname, computation, syst.name, action.preserveType))
+                                        when (action) {
+                                            is UpdateExpressionAction -> {
+                                                val computation = action.update.compute(state)
+                                                updateStash.add(StashedUpdate(action.varName, computation, syst.name, action.preserveType))
+                                            }
+                                            is UpdateConditionAction -> {
+                                                val computation = action.update.evaluate(state)
+                                                updateStash.add(StashedUpdate(action.varName, computation, syst.name, action.preserveType))
+                                            }
+                                        }
                                     }
                                 }
                             }
@@ -708,27 +716,6 @@ class RuleBuilder(val subsystemName : String) {
     // RuleExpression / RuleExpression
     operator fun RuleExpression.div(expr : RuleExpression) : RuleExpressionRuleExpression = RuleExpressionRuleExpression(this, expr, "/")
 
-    fun build() : SystemRule{
-        return SystemRule(conditionBuilder.build(), RuleUpdate(actionsBuilder.build()))
-    }
-}
-
-class ConditionBuilder(val subsystemName : String) {
-    private var ruleCondition : RuleCondition = DefaultRuleCondition(true)
-
-    fun evaluate() {
-        this.ruleCondition = DefaultRuleCondition(true)
-    }
-
-    fun evaluate(condition : Boolean) {
-        this.ruleCondition = DefaultRuleCondition(condition)
-    }
-
-    fun evaluate(condition: RuleCondition, typeSensitive : Boolean = false) {
-        condition.typeSensitive = typeSensitive
-        this.ruleCondition = condition
-    }
-
     // Variable eq Basic. We need an infix because overriding == would require Any? as argument.
     // By doing it with infix, we can check for the right types compile time.
     infix fun Variable.eq(target : Number) : RuleCondition = VarRuleCondition(this.name, target, subsystemName, "eq")
@@ -946,6 +933,10 @@ class ConditionBuilder(val subsystemName : String) {
     infix fun Char.lt(target : RuleExpression) : RuleCondition = ExpressionRuleCondition(target, this, "lt")
     infix fun Boolean.lt(target : RuleExpression) : RuleCondition = ExpressionRuleCondition(target, this, "lt")
 
+    // Above this line: Expressions
+    //++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+    // Below this line: Conditions
+
     // Variable eq Variable
     infix fun Variable.eq(target : Variable) : RuleCondition = VarVarRuleCondition(this.name, target.name, subsystemName, "eq")
 
@@ -1101,6 +1092,26 @@ class ConditionBuilder(val subsystemName : String) {
     fun not(target : RuleExpression) = NotExpressionRuleCondition(target)
 
     fun not(target : RuleCondition) = NotConditionRuleCondition(target)
+    fun build() : SystemRule{
+        return SystemRule(conditionBuilder.build(), RuleUpdate(actionsBuilder.build()))
+    }
+}
+
+class ConditionBuilder(val subsystemName : String) {
+    private var ruleCondition : RuleCondition = DefaultRuleCondition(true)
+
+    fun evaluate() {
+        this.ruleCondition = DefaultRuleCondition(true)
+    }
+
+    fun evaluate(condition : Boolean) {
+        this.ruleCondition = DefaultRuleCondition(condition)
+    }
+
+    fun evaluate(condition: RuleCondition, typeSensitive : Boolean = false) {
+        condition.typeSensitive = typeSensitive
+        this.ruleCondition = condition
+    }
 
     fun build() : RuleCondition {
         return ruleCondition
@@ -1536,25 +1547,6 @@ class RuleConditionRuleCondition(val condition1 : RuleCondition, val condition2 
 
 }
 
-/*
-class AndRuleCondition(val inputCondition : RuleCondition, val targetCondition : RuleCondition, override var typeSensitive: Boolean = false) : RuleCondition {
-    override fun evaluate(state : State) : Boolean {
-        return inputCondition.evaluate(state) && targetCondition.evaluate(state)
-    }
-}
-
-class OrRuleCondition(val inputCondition : RuleCondition, val targetCondition : RuleCondition, override var typeSensitive: Boolean = false) : RuleCondition {
-    override fun evaluate(state : State) : Boolean {
-        return inputCondition.evaluate(state) || targetCondition.evaluate(state)
-    }
-}
-
-class XOrRuleCondition(val inputCondition : RuleCondition, val targetCondition : RuleCondition, override var typeSensitive: Boolean = false) : RuleCondition {
-    override fun evaluate(state : State) : Boolean {
-        return inputCondition.evaluate(state) xor targetCondition.evaluate(state)
-    }
-}*/
-
 // The order can help with efficiency. UInt is put at the front because it's expected to appear most often.
 fun isUnsigned(var1 : Any) : Boolean {
     return (var1 is UInt || var1 is ULong || var1 is UByte || var1 is UShort)
@@ -1974,7 +1966,11 @@ class ActionsBuilder(val subsystemName: String) {
     private val actions = mutableListOf<UpdateAction>()
 
     fun update(varName : String, value : RuleExpression, preserveType : Boolean = true) {
-        actions.add(UpdateAction(varName, value, preserveType))
+        actions.add(UpdateExpressionAction(varName, value, preserveType))
+    }
+
+    fun update(varName : String, value : RuleCondition, preserveType : Boolean = true) {
+        actions.add(UpdateConditionAction(varName, value, preserveType))
     }
 
     fun update(varName : String, value : Variable, preserveType : Boolean = true) {
@@ -2018,9 +2014,15 @@ class ActionsBuilder(val subsystemName: String) {
     }
 }
 
-class UpdateAction(val varname : String, val ruleExpression: RuleExpression, val preserveType : Boolean) {
-
+interface UpdateAction {
+    val varName : String
+    val update : Any
+    val preserveType : Boolean
 }
+
+class UpdateExpressionAction(override val varName : String, override val update : RuleExpression, override val preserveType : Boolean) : UpdateAction
+
+class UpdateConditionAction(override val varName : String, override val update : RuleCondition, override val preserveType: Boolean) : UpdateAction
 
 class StashedUpdate(val varname : String, val computation : Any, val scope : String, val preserveType: Boolean)
 

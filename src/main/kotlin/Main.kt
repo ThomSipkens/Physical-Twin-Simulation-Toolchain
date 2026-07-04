@@ -85,7 +85,7 @@ fun main() {
 
                     rule {
 
-                        // Had to put it in parenthesis to force a format that works. Line by line has many ways of failing
+                        // Had to put it in parentheses to force a format that works. Line by line has many ways of failing
                         // Also, the functions are defined in a way that it may throw errors if you don't use parentesis
                         // correctly within the condition.
                         condition {
@@ -98,7 +98,7 @@ fun main() {
                         // We do a sanity check to eliminate those that can only be checked compile-time.
                         // If it somehow passes this Kotlin will throw an error when running into this at run-time.
                         action {
-                            update("j", v("j") + Int.MAX_VALUE)
+                            update("j", v("j") eq v("l") + 4)
                         }
 
                     }
