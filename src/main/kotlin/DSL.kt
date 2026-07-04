@@ -1094,9 +1094,13 @@ class ConditionBuilder(val subsystemName : String) {
     // RuleCondition or RuleCondition
     infix fun RuleCondition.or(target : RuleCondition) : RuleCondition = RuleConditionRuleCondition(this, target, "or")
 
-    fun not(target : Boolean) = !target
+    fun not(target : Boolean) = DefaultRuleCondition(!target)
 
-    fun not(target : Variable) = false
+    fun not(target : Variable) = NotVarRuleCondition(target.name, subsystemName)
+
+    fun not(target : RuleExpression) = NotExpressionRuleCondition(target)
+
+    fun not(target : RuleCondition) = NotConditionRuleCondition(target)
 
     fun build() : RuleCondition {
         return ruleCondition
@@ -1123,9 +1127,8 @@ fun evaluateCondition(value : Any, targetValue : Any, typeSensitive : Boolean, o
                     return value.toString() == targetValue.toString()
                 }
             }
-            println("$ORANGE[System] - Warning - Could not evaluate condition '$value (${value::class}) == $targetValue (${targetValue::class})'. " +
-                    "There was no way to evaluate these types. This may be due to type-sensitivity. The result was set to FALSE$ENDCOLOR")
-            return false
+            throw Exception("[System] - Error - Could not evaluate condition '$value (${value::class}) == $targetValue (${targetValue::class})'. " +
+                    "There was no way to evaluate these types. This may be due to type-sensitivity.")
         }
         "neq" -> {
             if (value::class == targetValue::class) {
@@ -1145,9 +1148,8 @@ fun evaluateCondition(value : Any, targetValue : Any, typeSensitive : Boolean, o
                     return value.toString() != targetValue.toString()
                 }
             }
-            println("$ORANGE[System] - Warning - Could not evaluate condition '$value (${value::class}) != $targetValue (${targetValue::class})'. " +
-                    "There was no way to evaluate these types. This may be due to type-sensitivity. The result was set to FALSE$ENDCOLOR")
-            return false
+            throw Exception("[System] - Error - Could not evaluate condition '$value (${value::class}) != $targetValue (${targetValue::class})'. " +
+                    "There was no way to evaluate these types. This may be due to type-sensitivity.")
         }
         "geq" -> {
             if (value::class == targetValue::class) {
@@ -1167,9 +1169,8 @@ fun evaluateCondition(value : Any, targetValue : Any, typeSensitive : Boolean, o
                         return value >= targetValue.toString().toCharArray()[0]
                     }
                     else ->  {
-                        println("$ORANGE[System] - Warning - Could not evaluate condition '$value (${value::class}) >= $targetValue (${targetValue::class})'. " +
-                                "There was no way to evaluate these types. This may be due to type-sensitivity. The result was set to FALSE$ENDCOLOR")
-                        return false
+                        throw Exception("[System] - Error - Could not evaluate condition '$value (${value::class}) >= $targetValue (${targetValue::class})'. " +
+                                "There was no way to evaluate these types. This may be due to type-sensitivity.")
                     }
                 }
             } else if(!typeSensitive) {
@@ -1195,9 +1196,8 @@ fun evaluateCondition(value : Any, targetValue : Any, typeSensitive : Boolean, o
                                 }
                             }
                             else -> {
-                                println("$ORANGE[System] - Warning - Could not evaluate condition '$value (${value::class}) >= $targetValue (${targetValue::class})'. " +
-                                        "There was no way to evaluate these types. This may be due to type-sensitivity. The result was set to FALSE$ENDCOLOR")
-                                return false
+                                throw Exception("[System] - Error - Could not evaluate condition '$value (${value::class}) >= $targetValue (${targetValue::class})'. " +
+                                        "There was no way to evaluate these types. This may be due to type-sensitivity.")
                             }
                         }
                     } else {
@@ -1213,9 +1213,8 @@ fun evaluateCondition(value : Any, targetValue : Any, typeSensitive : Boolean, o
                     return value.toString() >= targetValue
                 }
             }
-            println("$ORANGE[System] - Warning - Could not evaluate condition '$value (${value::class}) >= $targetValue (${targetValue::class})'. " +
-                    "There was no way to evaluate these types. This may be due to type-sensitivity. The result was set to FALSE$ENDCOLOR")
-            return false
+            throw Exception("[System] - Error - Could not evaluate condition '$value (${value::class}) >= $targetValue (${targetValue::class})'. " +
+                    "There was no way to evaluate these types. This may be due to type-sensitivity.")
         }
         "leq" -> {
             if (value::class == targetValue::class) {
@@ -1235,9 +1234,8 @@ fun evaluateCondition(value : Any, targetValue : Any, typeSensitive : Boolean, o
                         return value <= targetValue.toString().toCharArray()[0]
                     }
                     else ->  {
-                        println("$ORANGE[System] - Warning - Could not evaluate condition '$value (${value::class}) <= $targetValue (${targetValue::class})'. " +
-                                "There was no way to evaluate these types. This may be due to type-sensitivity. The result was set to FALSE$ENDCOLOR")
-                        return false
+                        throw Exception("[System] - Error - Could not evaluate condition '$value (${value::class}) <= $targetValue (${targetValue::class})'. " +
+                                "There was no way to evaluate these types. This may be due to type-sensitivity.")
                     }
                 }
             } else if(!typeSensitive) {
@@ -1263,9 +1261,8 @@ fun evaluateCondition(value : Any, targetValue : Any, typeSensitive : Boolean, o
                                 }
                             }
                             else -> {
-                                println("$ORANGE[System] - Warning - Could not evaluate condition '$value (${value::class}) <= $targetValue (${targetValue::class})'. " +
-                                        "There was no way to evaluate these types. This may be due to type-sensitivity. The result was set to FALSE$ENDCOLOR")
-                                return false
+                                throw Exception("[System] - Error - Could not evaluate condition '$value (${value::class}) <= $targetValue (${targetValue::class})'. " +
+                                        "There was no way to evaluate these types. This may be due to type-sensitivity.")
                             }
                         }
                     } else {
@@ -1281,9 +1278,8 @@ fun evaluateCondition(value : Any, targetValue : Any, typeSensitive : Boolean, o
                     return value.toString() <= targetValue
                 }
             }
-            println("$ORANGE[System] - Warning - Could not evaluate condition '$value (${value::class}) <= $targetValue (${targetValue::class})'. " +
-                    "There was no way to evaluate these types. This may be due to type-sensitivity. The result was set to FALSE$ENDCOLOR")
-            return false
+            throw Exception("[System] - Error - Could not evaluate condition '$value (${value::class}) <= $targetValue (${targetValue::class})'. " +
+                    "There was no way to evaluate these types. This may be due to type-sensitivity.")
         }
         "gt" -> {
             if (value::class == targetValue::class) {
@@ -1303,9 +1299,8 @@ fun evaluateCondition(value : Any, targetValue : Any, typeSensitive : Boolean, o
                         return value > targetValue.toString().toCharArray()[0]
                     }
                     else ->  {
-                        println("$ORANGE[System] - Warning - Could not evaluate condition '$value (${value::class}) > $targetValue (${targetValue::class})'. " +
-                                "There was no way to evaluate these types. This may be due to type-sensitivity. The result was set to FALSE$ENDCOLOR")
-                        return false
+                        throw Exception("[System] - Error - Could not evaluate condition '$value (${value::class}) > $targetValue (${targetValue::class})'. " +
+                                "There was no way to evaluate these types. This may be due to type-sensitivity.")
                     }
                 }
             } else if(!typeSensitive) {
@@ -1331,9 +1326,8 @@ fun evaluateCondition(value : Any, targetValue : Any, typeSensitive : Boolean, o
                                 }
                             }
                             else -> {
-                                println("$ORANGE[System] - Warning - Could not evaluate condition '$value (${value::class}) > $targetValue (${targetValue::class})'. " +
-                                        "There was no way to evaluate these types. This may be due to type-sensitivity. The result was set to FALSE$ENDCOLOR")
-                                return false
+                                throw Exception("[System] - Error - Could not evaluate condition '$value (${value::class}) > $targetValue (${targetValue::class})'. " +
+                                        "There was no way to evaluate these types. This may be due to type-sensitivity.")
                             }
                         }
                     } else {
@@ -1349,9 +1343,8 @@ fun evaluateCondition(value : Any, targetValue : Any, typeSensitive : Boolean, o
                     return value.toString() > targetValue
                 }
             }
-            println("$ORANGE[System] - Warning - Could not evaluate condition '$value (${value::class}) > $targetValue (${targetValue::class})'. " +
-                    "There was no way to evaluate these types. This may be due to type-sensitivity. The result was set to FALSE$ENDCOLOR")
-            return false
+            throw Exception("[System] - Error - Could not evaluate condition '$value (${value::class}) > $targetValue (${targetValue::class})'. " +
+                    "There was no way to evaluate these types. This may be due to type-sensitivity.")
         }
         "lt" -> {
             if (value::class == targetValue::class) {
@@ -1371,9 +1364,8 @@ fun evaluateCondition(value : Any, targetValue : Any, typeSensitive : Boolean, o
                         return value < targetValue.toString().toCharArray()[0]
                     }
                     else ->  {
-                        println("$ORANGE[System] - Warning - Could not evaluate condition '$value (${value::class}) < $targetValue (${targetValue::class})'. " +
-                                "There was no way to evaluate these types. This may be due to type-sensitivity. The result was set to FALSE$ENDCOLOR")
-                        return false
+                        throw Exception("[System] - Error - Could not evaluate condition '$value (${value::class}) < $targetValue (${targetValue::class})'. " +
+                                "There was no way to evaluate these types. This may be due to type-sensitivity.")
                     }
                 }
             } else if(!typeSensitive) {
@@ -1399,9 +1391,8 @@ fun evaluateCondition(value : Any, targetValue : Any, typeSensitive : Boolean, o
                                 }
                             }
                             else -> {
-                                println("$ORANGE[System] - Warning - Could not evaluate condition '$value (${value::class}) < $targetValue (${targetValue::class})'. " +
-                                        "There was no way to evaluate these types. This may be due to type-sensitivity. The result was set to FALSE$ENDCOLOR")
-                                return false
+                                throw Exception("[System] - Error - Could not evaluate condition '$value (${value::class}) < $targetValue (${targetValue::class})'. " +
+                                        "There was no way to evaluate these types. This may be due to type-sensitivity.")
                             }
                         }
                     } else {
@@ -1417,9 +1408,8 @@ fun evaluateCondition(value : Any, targetValue : Any, typeSensitive : Boolean, o
                     return value.toString() < targetValue
                 }
             }
-            println("$ORANGE[System] - Warning - Could not evaluate condition '$value (${value::class}) < $targetValue (${targetValue::class})'. " +
-                    "There was no way to evaluate these types. This may be due to type-sensitivity. The result was set to FALSE$ENDCOLOR")
-            return false
+            throw Exception("[System] - Error - Could not evaluate condition '$value (${value::class}) < $targetValue (${targetValue::class})'. " +
+                    "There was no way to evaluate these types. This may be due to type-sensitivity.")
         }
         else -> throw Exception("[System] - Error - Could not evaluate RuleCondition. The given operator $operator is not supported. This is likely a backend issue.")
     }
@@ -1435,6 +1425,35 @@ class DefaultRuleCondition(val result : Boolean, override var typeSensitive: Boo
     override fun evaluate(state : State) : Boolean {
         return result
     }
+}
+
+class NotVarRuleCondition(val varName : String, val subsystemName: String, override var typeSensitive: Boolean = false) : RuleCondition {
+    override fun evaluate(state: State): Boolean {
+        val value = state.getValue(varName, subsystemName)
+
+        if (value is Boolean) {
+            return !value
+        }
+        throw Exception("[System] - Error - Could not evaluate 'NOT(Variable)'. The input variable of the function was not a Boolean.")
+    }
+}
+
+class NotExpressionRuleCondition(val expression : RuleExpression, override var typeSensitive: Boolean = false) : RuleCondition {
+    override fun evaluate(state: State): Boolean {
+        val value = expression.compute(state)
+
+        if (value is Boolean) {
+            return !value
+        }
+        throw Exception("[System] - Error - Could not evaluate 'NOT(Expression)'. The input expression did not result in a Boolean.")
+    }
+}
+
+class NotConditionRuleCondition(val condition : RuleCondition, override var typeSensitive: Boolean = false) : RuleCondition {
+    override fun evaluate(state: State): Boolean {
+        return !condition.evaluate(state)
+    }
+
 }
 
 class VarRuleCondition(val varName : String, val targetValue : Any, val subsystemName: String, val operator : String, override var typeSensitive: Boolean = false) : RuleCondition {

@@ -89,7 +89,7 @@ fun main() {
                         // Also, the functions are defined in a way that it may throw errors if you don't use parentesis
                         // correctly within the condition.
                         condition {
-                            evaluate((v("i") eq 0.0 eq true))
+                            evaluate((v("i") eq 0.0 eq not(v("i"))))
                             evaluate()
                         }
                         // Here we can assume AND between the lines, unlike the condition
