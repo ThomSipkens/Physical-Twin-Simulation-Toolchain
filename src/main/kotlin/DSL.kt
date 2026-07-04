@@ -1006,19 +1006,97 @@ class ConditionBuilder(val subsystemName : String) {
     // RuleExpression lt RuleExpression
     infix fun RuleExpression.lt(target : RuleExpression) : RuleCondition = ExpressionExpressionRuleCondition(this, target, "lt")
 
+    // RuleCondition eq bool
+    infix fun RuleCondition.eq(target : Boolean) : RuleCondition = RuleConditionBoolRuleCondition(this, target, "eq")
+    infix fun Boolean.eq(target : RuleCondition) : RuleCondition = RuleConditionBoolRuleCondition(target, this, "eq")
 
+    // RuleCondition neq bool
+    infix fun RuleCondition.neq(target : Boolean) : RuleCondition = RuleConditionBoolRuleCondition(this, target, "neq")
+    infix fun Boolean.neq(target : RuleCondition) : RuleCondition = RuleConditionBoolRuleCondition(target, this, "neq")
 
-    infix fun RuleCondition.and(target: RuleCondition) : RuleCondition {
-        return AndRuleCondition(this, target)
-    }
+    // RuleCondition eq Variable
+    infix fun RuleCondition.eq(target : Variable) : RuleCondition = RuleConditionVarRuleCondition(this, target.name, subsystemName, "eq")
+    infix fun Variable.eq(target : RuleCondition) : RuleCondition = RuleConditionVarRuleCondition(target, this.name, subsystemName, "eq")
 
-    infix fun RuleCondition.or(target : RuleCondition) : RuleCondition {
-        return OrRuleCondition(this, target)
-    }
+    // RuleCondition neq Variable
+    infix fun RuleCondition.neq(target : Variable) : RuleCondition = RuleConditionVarRuleCondition(this, target.name, subsystemName, "neq")
+    infix fun Variable.neq(target : RuleCondition) : RuleCondition = RuleConditionVarRuleCondition(target, this.name, subsystemName, "neq")
 
-    infix fun RuleCondition.xor(target: RuleCondition) : RuleCondition {
-        return XOrRuleCondition(this, target)
-    }
+    // RuleCondition eq RuleExpression
+    infix fun RuleCondition.eq(target : RuleExpression) : RuleCondition = RuleConditionRuleExpressionRuleCondition(this, target, "eq")
+    infix fun RuleExpression.eq(target : RuleCondition) : RuleCondition = RuleConditionRuleExpressionRuleCondition(target, this, "eq")
+
+    // RuleCondition neq RuleExpression
+    infix fun RuleCondition.neq(target : RuleExpression) : RuleCondition = RuleConditionRuleExpressionRuleCondition(this, target, "neq")
+    infix fun RuleExpression.neq(target : RuleCondition) : RuleCondition = RuleConditionRuleExpressionRuleCondition(target, this, "neq")
+
+    // RuleCondition eq RuleCondition
+    infix fun RuleCondition.eq(target : RuleCondition) : RuleCondition = RuleConditionRuleCondition(this, target, "eq")
+
+    // RuleCondition neq RuleCondition
+    infix fun RuleCondition.neq(target : RuleCondition) : RuleCondition = RuleConditionRuleCondition(this, target, "neq")
+
+    // Variable and bool
+    infix fun Variable.and(target : Boolean) : RuleCondition = VarRuleCondition(this.name, target, subsystemName, "and")
+    infix fun Boolean.and(target : Variable) : RuleCondition = VarRuleCondition(target.name, this, subsystemName, "and")
+
+    // Variable or bool
+    infix fun Variable.or(target : Boolean) : RuleCondition = VarRuleCondition(this.name, target, subsystemName, "or")
+    infix fun Boolean.or(target : Variable) : RuleCondition = VarRuleCondition(target.name, this, subsystemName, "or")
+
+    // Variable and RuleExpression
+    infix fun Variable.and(target : RuleExpression) : RuleCondition = VarExpressionRuleCondition(this.name, target, subsystemName, "and")
+    infix fun RuleExpression.and(target : Variable) : RuleCondition = VarExpressionRuleCondition(target.name, this, subsystemName, "and")
+
+    // Variable or RuleExpression
+    infix fun Variable.or(target : RuleExpression) : RuleCondition = VarExpressionRuleCondition(this.name, target, subsystemName, "or")
+    infix fun RuleExpression.or(target : Variable) : RuleCondition = VarExpressionRuleCondition(target.name, this, subsystemName, "or")
+
+    // Variable and RuleCondition
+    infix fun Variable.and(target : RuleCondition) : RuleCondition = RuleConditionVarRuleCondition(target, this.name, subsystemName, "and")
+    infix fun RuleCondition.and(target : Variable) : RuleCondition = RuleConditionVarRuleCondition(this, target.name, subsystemName, "and")
+
+    // Variable or RuleCondition
+    infix fun Variable.or(target : RuleCondition) : RuleCondition = RuleConditionVarRuleCondition(target, this.name, subsystemName, "or")
+    infix fun RuleCondition.or(target : Variable) : RuleCondition = RuleConditionVarRuleCondition(this, target.name, subsystemName, "or")
+
+    // Variable and Variable
+    infix fun Variable.and(target : Variable) : RuleCondition = VarVarRuleCondition(this.name, target.name, subsystemName, "and")
+
+    // Variable or Variable
+    infix fun Variable.or(target : Variable) : RuleCondition = VarVarRuleCondition(this.name, target.name, subsystemName, "or")
+
+    // RuleExpression and Bool
+    infix fun RuleExpression.and(target : Boolean) : RuleCondition = ExpressionRuleCondition(this, target, "and")
+    infix fun Boolean.and(target : RuleExpression) : RuleCondition = ExpressionRuleCondition(target, this, "and")
+
+    // RuleExpression or bool
+    infix fun RuleExpression.or(target : Boolean) : RuleCondition = ExpressionRuleCondition(this, target, "or")
+    infix fun Boolean.or(target : RuleExpression) : RuleCondition = ExpressionRuleCondition(target, this, "or")
+
+    // RuleExpression and RuleCondition
+    infix fun RuleExpression.and(target : RuleCondition) : RuleCondition = RuleConditionRuleExpressionRuleCondition(target, this, "and")
+    infix fun RuleCondition.and(target : RuleExpression) : RuleCondition = RuleConditionRuleExpressionRuleCondition(this, target, "and")
+
+    // RuleExpression or RuleCondition
+    infix fun RuleExpression.or(target : RuleCondition) : RuleCondition = RuleConditionRuleExpressionRuleCondition(target, this, "or")
+    infix fun RuleCondition.or(target : RuleExpression) : RuleCondition = RuleConditionRuleExpressionRuleCondition(this, target, "or")
+
+    // RuleExpression and RuleExpression
+    infix fun RuleExpression.and(target : RuleExpression) : RuleCondition = ExpressionExpressionRuleCondition(this, target, "and")
+
+    // RuleExpression or RuleExpression
+    infix fun RuleExpression.or(target : RuleExpression) : RuleCondition = ExpressionExpressionRuleCondition(this, target, "or")
+
+    // RuleCondition and RuleCondition
+    infix fun RuleCondition.and(target : RuleCondition) : RuleCondition = RuleConditionRuleCondition(this, target, "and")
+
+    // RuleCondition or RuleCondition
+    infix fun RuleCondition.or(target : RuleCondition) : RuleCondition = RuleConditionRuleCondition(this, target, "or")
+
+    fun not(target : Boolean) = !target
+
+    fun not(target : Variable) = false
 
     fun build() : RuleCondition {
         return ruleCondition
@@ -1403,35 +1481,43 @@ class ExpressionRuleCondition(val expression : RuleExpression, val targetValue :
 
 }
 
-//TODO: Check if this one is needed.
-/*
-class EqualsRuleCondition(val value : Any, val targetValue : Any, override var typeSensitive: Boolean = false) : RuleCondition {
-    override fun evaluate(state : State) : Boolean {
+class RuleConditionBoolRuleCondition(val condition : RuleCondition, val targetValue : Boolean, val operator : String, override var typeSensitive: Boolean = false) : RuleCondition {
+    override fun evaluate(state: State): Boolean {
+        val value = condition.evaluate(state)
 
-        if (value::class == targetValue::class) {
-            return targetValue == value
-        } else if (!typeSensitive) {
-            if ((value is Number || isUnsigned(value)) && (targetValue is Number || isUnsigned(targetValue))) {
-                val valueDouble = toDouble(value)
-                val targetDouble = toDouble(targetValue)
-                return if (valueDouble > MAX_DOUBLE_PRECISION || targetDouble > MAX_DOUBLE_PRECISION) {
-                    value.toString() == targetValue.toString()
-                } else {
-                    valueDouble == targetDouble
-                }
-            }
-
-            if (value is String || targetValue is String) {
-                return value.toString() == targetValue.toString()
-            }
-        }
-        println("$ORANGE[System] - Warning - Could not evaluate condition '$value (${value::class}) == $targetValue (${targetValue::class})'. " +
-                "There was no way to evaluate these types. This may be due to type-sensitivity. The result was set to FALSE$ENDCOLOR")
-        return false
+        return evaluateCondition(value, targetValue, typeSensitive, operator)
     }
 }
-*/
 
+class RuleConditionVarRuleCondition(val condition : RuleCondition, val varName : String, val operator : String, val subsystemName : String, override var typeSensitive: Boolean = false) : RuleCondition {
+    override fun evaluate(state: State): Boolean {
+        val value = condition.evaluate(state)
+        val targetValue = state.getValue(varName, subsystemName)
+
+        return evaluateCondition(value, targetValue, typeSensitive, operator)
+    }
+}
+
+class RuleConditionRuleExpressionRuleCondition(val condition : RuleCondition, val expression : RuleExpression, val operator: String, override var typeSensitive: Boolean = false) : RuleCondition {
+    override fun evaluate(state: State): Boolean {
+        val value = condition.evaluate(state)
+        val targetValue = expression.compute(state)
+
+        return evaluateCondition(value, targetValue, typeSensitive, operator)
+    }
+}
+
+class RuleConditionRuleCondition(val condition1 : RuleCondition, val condition2 : RuleCondition, val operator: String, override var typeSensitive: Boolean = false) : RuleCondition {
+    override fun evaluate(state: State): Boolean {
+        val value = condition1.evaluate(state)
+        val targetValue = condition2.evaluate(state)
+
+        return evaluateCondition(value, targetValue, typeSensitive, operator)
+    }
+
+}
+
+/*
 class AndRuleCondition(val inputCondition : RuleCondition, val targetCondition : RuleCondition, override var typeSensitive: Boolean = false) : RuleCondition {
     override fun evaluate(state : State) : Boolean {
         return inputCondition.evaluate(state) && targetCondition.evaluate(state)
@@ -1448,7 +1534,7 @@ class XOrRuleCondition(val inputCondition : RuleCondition, val targetCondition :
     override fun evaluate(state : State) : Boolean {
         return inputCondition.evaluate(state) xor targetCondition.evaluate(state)
     }
-}
+}*/
 
 // The order can help with efficiency. UInt is put at the front because it's expected to appear most often.
 fun isUnsigned(var1 : Any) : Boolean {
