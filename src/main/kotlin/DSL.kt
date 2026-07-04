@@ -555,6 +555,159 @@ class RuleBuilder(val subsystemName : String) {
         return Variable(v)
     }
 
+    // Variables + Basic Types
+    operator fun Variable.plus(inc : Number) : VariableBasicRuleExpression = VariableBasicRuleExpression(this.name, inc, "+", subsystemName)
+    operator fun Variable.plus(inc : UByte) : VariableBasicRuleExpression = VariableBasicRuleExpression(this.name, inc, "+", subsystemName)
+    operator fun Variable.plus(inc : UShort) : VariableBasicRuleExpression = VariableBasicRuleExpression(this.name, inc, "+", subsystemName)
+    operator fun Variable.plus(inc : UInt) : VariableBasicRuleExpression = VariableBasicRuleExpression(this.name, inc, "+", subsystemName)
+    operator fun Variable.plus(inc : ULong) : VariableBasicRuleExpression = VariableBasicRuleExpression(this.name, inc, "+", subsystemName)
+    operator fun Variable.plus(inc : String) : VariableBasicRuleExpression = VariableBasicRuleExpression(this.name, inc, "+", subsystemName)
+    operator fun Variable.plus(inc : Char) : VariableBasicRuleExpression = VariableBasicRuleExpression(this.name, inc, "+", subsystemName)
+    operator fun Number.plus(v : Variable) : VariableBasicRuleExpression = VariableBasicRuleExpression(v.name, this, "+", subsystemName)
+    operator fun UByte.plus(v : Variable) : VariableBasicRuleExpression = VariableBasicRuleExpression(v.name, this, "+", subsystemName)
+    operator fun UShort.plus(v : Variable) : VariableBasicRuleExpression = VariableBasicRuleExpression(v.name, this, "+", subsystemName)
+    operator fun UInt.plus(v : Variable) : VariableBasicRuleExpression = VariableBasicRuleExpression(v.name, this, "+", subsystemName)
+    operator fun ULong.plus(v : Variable) : VariableBasicRuleExpression = VariableBasicRuleExpression(v.name, this, "+", subsystemName)
+    operator fun String.plus(v : Variable) : VariableBasicRuleExpression = VariableBasicRuleExpression(v.name, this, "+", subsystemName)
+    operator fun Char.plus(v : Variable) : VariableBasicRuleExpression = VariableBasicRuleExpression(v.name, this, "+", subsystemName)
+
+    // Variables - Basic Types
+    operator fun Variable.minus(inc : Number) : VariableBasicRuleExpression = VariableBasicRuleExpression(this.name, inc, "-", subsystemName)
+    operator fun Variable.minus(inc : UByte) : VariableBasicRuleExpression = VariableBasicRuleExpression(this.name, inc, "-", subsystemName)
+    operator fun Variable.minus(inc : UShort) : VariableBasicRuleExpression = VariableBasicRuleExpression(this.name, inc, "-", subsystemName)
+    operator fun Variable.minus(inc : UInt) : VariableBasicRuleExpression = VariableBasicRuleExpression(this.name, inc, "-", subsystemName)
+    operator fun Variable.minus(inc : ULong) : VariableBasicRuleExpression = VariableBasicRuleExpression(this.name, inc, "-", subsystemName)
+    operator fun Variable.minus(inc : String) : VariableBasicRuleExpression = VariableBasicRuleExpression(this.name, inc, "-", subsystemName)
+    operator fun Variable.minus(inc : Char) : VariableBasicRuleExpression = VariableBasicRuleExpression(this.name, inc, "-", subsystemName)
+    operator fun Number.minus(v : Variable) : VariableBasicRuleExpression = VariableBasicRuleExpression(v.name, this, "-", subsystemName)
+    operator fun UByte.minus(v : Variable) : VariableBasicRuleExpression = VariableBasicRuleExpression(v.name, this, "-", subsystemName)
+    operator fun UShort.minus(v : Variable) : VariableBasicRuleExpression = VariableBasicRuleExpression(v.name, this, "-", subsystemName)
+    operator fun UInt.minus(v : Variable) : VariableBasicRuleExpression = VariableBasicRuleExpression(v.name, this, "-", subsystemName)
+    operator fun ULong.minus(v : Variable) : VariableBasicRuleExpression = VariableBasicRuleExpression(v.name, this, "-", subsystemName)
+    operator fun String.minus(v : Variable) : VariableBasicRuleExpression = VariableBasicRuleExpression(v.name, this, "-", subsystemName)
+    operator fun Char.minus(v : Variable) : VariableBasicRuleExpression = VariableBasicRuleExpression(v.name, this, "-", subsystemName)
+
+    // Variable * Basic Types (Strings and Chars do not support this)
+    operator fun Variable.times(inc : Number) : VariableBasicRuleExpression = VariableBasicRuleExpression(this.name, inc, "*", subsystemName)
+    operator fun Variable.times(inc : UByte) : VariableBasicRuleExpression = VariableBasicRuleExpression(this.name, inc, "*", subsystemName)
+    operator fun Variable.times(inc : UShort) : VariableBasicRuleExpression = VariableBasicRuleExpression(this.name, inc, "*", subsystemName)
+    operator fun Variable.times(inc : UInt) : VariableBasicRuleExpression = VariableBasicRuleExpression(this.name, inc, "*", subsystemName)
+    operator fun Variable.times(inc : ULong) : VariableBasicRuleExpression = VariableBasicRuleExpression(this.name, inc, "*", subsystemName)
+    operator fun Number.times(v : Variable) : VariableBasicRuleExpression = VariableBasicRuleExpression(v.name, this, "*", subsystemName)
+    operator fun UByte.times(v : Variable) : VariableBasicRuleExpression = VariableBasicRuleExpression(v.name, this, "*", subsystemName)
+    operator fun UShort.times(v : Variable) : VariableBasicRuleExpression = VariableBasicRuleExpression(v.name, this, "*", subsystemName)
+    operator fun UInt.times(v : Variable) : VariableBasicRuleExpression = VariableBasicRuleExpression(v.name, this, "*", subsystemName)
+    operator fun ULong.times(v : Variable) : VariableBasicRuleExpression = VariableBasicRuleExpression(v.name, this, "*", subsystemName)
+
+    // Variable / Basic Types (Strings and Chars do not support this)
+    operator fun Variable.div(inc : Number) : VariableBasicRuleExpression = VariableBasicRuleExpression(this.name, inc, "/", subsystemName)
+    operator fun Variable.div(inc : UByte) : VariableBasicRuleExpression = VariableBasicRuleExpression(this.name, inc, "/", subsystemName)
+    operator fun Variable.div(inc : UShort) : VariableBasicRuleExpression = VariableBasicRuleExpression(this.name, inc, "/", subsystemName)
+    operator fun Variable.div(inc : UInt) : VariableBasicRuleExpression = VariableBasicRuleExpression(this.name, inc, "/", subsystemName)
+    operator fun Variable.div(inc : ULong) : VariableBasicRuleExpression = VariableBasicRuleExpression(this.name, inc, "/", subsystemName)
+    operator fun Number.div(v : Variable) : VariableBasicRuleExpression = VariableBasicRuleExpression(v.name, this, "/", subsystemName)
+    operator fun UByte.div(v : Variable) : VariableBasicRuleExpression = VariableBasicRuleExpression(v.name, this, "/", subsystemName)
+    operator fun UShort.div(v : Variable) : VariableBasicRuleExpression = VariableBasicRuleExpression(v.name, this, "/", subsystemName)
+    operator fun UInt.div(v : Variable) : VariableBasicRuleExpression = VariableBasicRuleExpression(v.name, this, "/", subsystemName)
+    operator fun ULong.div(v : Variable) : VariableBasicRuleExpression = VariableBasicRuleExpression(v.name, this, "/", subsystemName)
+
+    // RuleExpression + Basic Types
+    operator fun RuleExpression.plus(inc : Number) : RuleExpressionBasicRuleExpression = RuleExpressionBasicRuleExpression(this, inc, "+")
+    operator fun RuleExpression.plus(inc : UByte) : RuleExpressionBasicRuleExpression = RuleExpressionBasicRuleExpression(this, inc, "+")
+    operator fun RuleExpression.plus(inc : UShort) : RuleExpressionBasicRuleExpression = RuleExpressionBasicRuleExpression(this, inc, "+")
+    operator fun RuleExpression.plus(inc : UInt) : RuleExpressionBasicRuleExpression = RuleExpressionBasicRuleExpression(this, inc, "+")
+    operator fun RuleExpression.plus(inc : ULong) : RuleExpressionBasicRuleExpression = RuleExpressionBasicRuleExpression(this, inc, "+")
+    operator fun RuleExpression.plus(inc : String) : RuleExpressionBasicRuleExpression = RuleExpressionBasicRuleExpression(this, inc, "+")
+    operator fun RuleExpression.plus(inc : Char) : RuleExpressionBasicRuleExpression = RuleExpressionBasicRuleExpression(this, inc, "+")
+    operator fun Number.plus(expr: RuleExpression) : RuleExpressionBasicRuleExpression = RuleExpressionBasicRuleExpression(expr, this, "+")
+    operator fun UByte.plus(expr : RuleExpression) : RuleExpressionBasicRuleExpression = RuleExpressionBasicRuleExpression(expr, this, "+")
+    operator fun UShort.plus(expr : RuleExpression) : RuleExpressionBasicRuleExpression = RuleExpressionBasicRuleExpression(expr, this, "+")
+    operator fun UInt.plus(expr : RuleExpression) : RuleExpressionBasicRuleExpression = RuleExpressionBasicRuleExpression(expr, this, "+")
+    operator fun ULong.plus(expr : RuleExpression) : RuleExpressionBasicRuleExpression = RuleExpressionBasicRuleExpression(expr, this, "+")
+    operator fun String.plus(expr : RuleExpression) : RuleExpressionBasicRuleExpression = RuleExpressionBasicRuleExpression(expr, this, "+")
+    operator fun Char.plus(expr : RuleExpression) : RuleExpressionBasicRuleExpression = RuleExpressionBasicRuleExpression(expr, this, "+")
+
+    // RuleExpression - Basic Types
+    operator fun RuleExpression.minus(inc : Number) : RuleExpressionBasicRuleExpression = RuleExpressionBasicRuleExpression(this, inc, "-")
+    operator fun RuleExpression.minus(inc : UByte) : RuleExpressionBasicRuleExpression = RuleExpressionBasicRuleExpression(this, inc, "-")
+    operator fun RuleExpression.minus(inc : UShort) : RuleExpressionBasicRuleExpression = RuleExpressionBasicRuleExpression(this, inc, "-")
+    operator fun RuleExpression.minus(inc : UInt) : RuleExpressionBasicRuleExpression = RuleExpressionBasicRuleExpression(this, inc, "-")
+    operator fun RuleExpression.minus(inc : ULong) : RuleExpressionBasicRuleExpression = RuleExpressionBasicRuleExpression(this, inc, "-")
+    operator fun RuleExpression.minus(inc : String) : RuleExpressionBasicRuleExpression = RuleExpressionBasicRuleExpression(this, inc, "-")
+    operator fun RuleExpression.minus(inc : Char) : RuleExpressionBasicRuleExpression = RuleExpressionBasicRuleExpression(this, inc, "-")
+    operator fun Number.minus(expr: RuleExpression) : RuleExpressionBasicRuleExpression = RuleExpressionBasicRuleExpression(expr, this, "-")
+    operator fun UByte.minus(expr : RuleExpression) : RuleExpressionBasicRuleExpression = RuleExpressionBasicRuleExpression(expr, this, "-")
+    operator fun UShort.minus(expr : RuleExpression) : RuleExpressionBasicRuleExpression = RuleExpressionBasicRuleExpression(expr, this, "-")
+    operator fun UInt.minus(expr : RuleExpression) : RuleExpressionBasicRuleExpression = RuleExpressionBasicRuleExpression(expr, this, "-")
+    operator fun ULong.minus(expr : RuleExpression) : RuleExpressionBasicRuleExpression = RuleExpressionBasicRuleExpression(expr, this, "-")
+    operator fun String.minus(expr : RuleExpression) : RuleExpressionBasicRuleExpression = RuleExpressionBasicRuleExpression(expr, this, "-")
+    operator fun Char.minus(expr : RuleExpression) : RuleExpressionBasicRuleExpression = RuleExpressionBasicRuleExpression(expr, this, "-")
+
+    // RuleExpression * Basic Types (Strings and Chars do not support this)
+    operator fun RuleExpression.times(inc : Number) : RuleExpressionBasicRuleExpression = RuleExpressionBasicRuleExpression(this, inc, "*")
+    operator fun RuleExpression.times(inc : UByte) : RuleExpressionBasicRuleExpression = RuleExpressionBasicRuleExpression(this, inc, "*")
+    operator fun RuleExpression.times(inc : UShort) : RuleExpressionBasicRuleExpression = RuleExpressionBasicRuleExpression(this, inc, "*")
+    operator fun RuleExpression.times(inc : UInt) : RuleExpressionBasicRuleExpression = RuleExpressionBasicRuleExpression(this, inc, "*")
+    operator fun RuleExpression.times(inc : ULong) : RuleExpressionBasicRuleExpression = RuleExpressionBasicRuleExpression(this, inc, "*")
+    operator fun Number.times(expr: RuleExpression) : RuleExpressionBasicRuleExpression = RuleExpressionBasicRuleExpression(expr, this, "*")
+    operator fun UByte.times(expr : RuleExpression) : RuleExpressionBasicRuleExpression = RuleExpressionBasicRuleExpression(expr, this, "*")
+    operator fun UShort.times(expr : RuleExpression) : RuleExpressionBasicRuleExpression = RuleExpressionBasicRuleExpression(expr, this, "*")
+    operator fun UInt.times(expr : RuleExpression) : RuleExpressionBasicRuleExpression = RuleExpressionBasicRuleExpression(expr, this, "*")
+    operator fun ULong.times(expr : RuleExpression) : RuleExpressionBasicRuleExpression = RuleExpressionBasicRuleExpression(expr, this, "*")
+
+    // RuleExpression / Basic Types (Strings and Chars do not support this)
+    operator fun RuleExpression.div(inc : Number) : RuleExpressionBasicRuleExpression = RuleExpressionBasicRuleExpression(this, inc, "/")
+    operator fun RuleExpression.div(inc : UByte) : RuleExpressionBasicRuleExpression = RuleExpressionBasicRuleExpression(this, inc, "/")
+    operator fun RuleExpression.div(inc : UShort) : RuleExpressionBasicRuleExpression = RuleExpressionBasicRuleExpression(this, inc, "/")
+    operator fun RuleExpression.div(inc : UInt) : RuleExpressionBasicRuleExpression = RuleExpressionBasicRuleExpression(this, inc, "/")
+    operator fun RuleExpression.div(inc : ULong) : RuleExpressionBasicRuleExpression = RuleExpressionBasicRuleExpression(this, inc, "/")
+    operator fun Number.div(expr: RuleExpression) : RuleExpressionBasicRuleExpression = RuleExpressionBasicRuleExpression(expr, this, "/")
+    operator fun UByte.div(expr : RuleExpression) : RuleExpressionBasicRuleExpression = RuleExpressionBasicRuleExpression(expr, this, "/")
+    operator fun UShort.div(expr : RuleExpression) : RuleExpressionBasicRuleExpression = RuleExpressionBasicRuleExpression(expr, this, "/")
+    operator fun UInt.div(expr : RuleExpression) : RuleExpressionBasicRuleExpression = RuleExpressionBasicRuleExpression(expr, this, "/")
+    operator fun ULong.div(expr : RuleExpression) : RuleExpressionBasicRuleExpression = RuleExpressionBasicRuleExpression(expr, this, "/")
+
+
+    // Variables + Variables
+    operator fun Variable.plus(v : Variable) : VariableVariableRuleExpression = VariableVariableRuleExpression(this.name, v.name, "+", subsystemName)
+
+    // Variables - Variables
+    operator fun Variable.minus(v : Variable) : VariableVariableRuleExpression = VariableVariableRuleExpression(this.name, v.name, "-", subsystemName)
+
+    // Variables * Variables
+    operator fun Variable.times(v : Variable) : VariableVariableRuleExpression = VariableVariableRuleExpression(this.name, v.name, "*", subsystemName)
+
+    // Variables / Variables
+    operator fun Variable.div(v : Variable) : VariableVariableRuleExpression = VariableVariableRuleExpression(this.name, v.name, "/", subsystemName)
+
+    // Variables + RuleExpression
+    operator fun Variable.plus(expr : RuleExpression) : VariableRuleExpressionRuleExpression = VariableRuleExpressionRuleExpression(this.name, expr, "+", subsystemName)
+    operator fun RuleExpression.plus(v : Variable) : VariableRuleExpressionRuleExpression = VariableRuleExpressionRuleExpression(v.name, this, "+", subsystemName)
+
+    // Variables - RuleExpression
+    operator fun Variable.minus(expr : RuleExpression) : VariableRuleExpressionRuleExpression = VariableRuleExpressionRuleExpression(this.name, expr, "-", subsystemName)
+    operator fun RuleExpression.minus(v : Variable) : VariableRuleExpressionRuleExpression = VariableRuleExpressionRuleExpression(v.name, this, "-", subsystemName)
+
+    // Variables * RuleExpression
+    operator fun Variable.times(expr : RuleExpression) : VariableRuleExpressionRuleExpression = VariableRuleExpressionRuleExpression(this.name, expr, "*", subsystemName)
+    operator fun RuleExpression.times(v : Variable) : VariableRuleExpressionRuleExpression = VariableRuleExpressionRuleExpression(v.name, this, "*", subsystemName)
+
+    // Variables / RuleExpression
+    operator fun Variable.div(expr : RuleExpression) : VariableRuleExpressionRuleExpression = VariableRuleExpressionRuleExpression(this.name, expr, "/", subsystemName)
+    operator fun RuleExpression.div(v : Variable) : VariableRuleExpressionRuleExpression = VariableRuleExpressionRuleExpression(v.name, this, "/", subsystemName)
+
+    // RuleExpression + RuleExpression
+    operator fun RuleExpression.plus(expr : RuleExpression) : RuleExpressionRuleExpression = RuleExpressionRuleExpression(this, expr, "+")
+
+    // RuleExpression - RuleExpression
+    operator fun RuleExpression.minus(expr : RuleExpression) : RuleExpressionRuleExpression = RuleExpressionRuleExpression(this, expr, "-")
+
+    // RuleExpression * RuleExpression
+    operator fun RuleExpression.times(expr : RuleExpression) : RuleExpressionRuleExpression = RuleExpressionRuleExpression(this, expr, "*")
+
+    // RuleExpression / RuleExpression
+    operator fun RuleExpression.div(expr : RuleExpression) : RuleExpressionRuleExpression = RuleExpressionRuleExpression(this, expr, "/")
+
     fun build() : SystemRule{
         return SystemRule(conditionBuilder.build(), RuleUpdate(actionsBuilder.build()))
     }
@@ -576,25 +729,284 @@ class ConditionBuilder(val subsystemName : String) {
         this.ruleCondition = condition
     }
 
-    // Variable eq Basic or Basic eq Variable
-    infix fun Variable.eq(target : Number) : RuleCondition = EqualsVarRuleCondition(this.name, target, subsystemName)
-    infix fun Variable.eq(target : UByte) : RuleCondition = EqualsVarRuleCondition(this.name, target, subsystemName)
-    infix fun Variable.eq(target : UShort) : RuleCondition = EqualsVarRuleCondition(this.name, target, subsystemName)
-    infix fun Variable.eq(target : UInt) : RuleCondition = EqualsVarRuleCondition(this.name, target, subsystemName)
-    infix fun Variable.eq(target : ULong) : RuleCondition = EqualsVarRuleCondition(this.name, target, subsystemName)
-    infix fun Variable.eq(target : String) : RuleCondition = EqualsVarRuleCondition(this.name, target, subsystemName)
-    infix fun Variable.eq(target : Char) : RuleCondition = EqualsVarRuleCondition(this.name, target, subsystemName)
-    infix fun Variable.eq(target : Boolean) : RuleCondition = EqualsVarRuleCondition(this.name, target, subsystemName)
-    infix fun Number.eq(target : Variable) : RuleCondition = EqualsVarRuleCondition(target.name, this, subsystemName)
-    infix fun UByte.eq(target : Variable) : RuleCondition = EqualsVarRuleCondition(target.name, this, subsystemName)
-    infix fun UShort.eq(target : Variable) : RuleCondition = EqualsVarRuleCondition(target.name, this, subsystemName)
-    infix fun UInt.eq(target : Variable) : RuleCondition = EqualsVarRuleCondition(target.name, this, subsystemName)
-    infix fun ULong.eq(target : Variable) : RuleCondition = EqualsVarRuleCondition(target.name, this, subsystemName)
-    infix fun String.eq(target : Variable) : RuleCondition = EqualsVarRuleCondition(target.name, this, subsystemName)
-    infix fun Char.eq(target : Variable) : RuleCondition = EqualsVarRuleCondition(target.name, this, subsystemName)
-    infix fun Boolean.eq(target : Variable) : RuleCondition = EqualsVarRuleCondition(target.name, this, subsystemName)
+    // Variable eq Basic. We need an infix because overriding == would require Any? as argument.
+    // By doing it with infix, we can check for the right types compile time.
+    infix fun Variable.eq(target : Number) : RuleCondition = VarRuleCondition(this.name, target, subsystemName, "eq")
+    infix fun Variable.eq(target : UByte) : RuleCondition = VarRuleCondition(this.name, target, subsystemName, "eq")
+    infix fun Variable.eq(target : UShort) : RuleCondition = VarRuleCondition(this.name, target, subsystemName, "eq")
+    infix fun Variable.eq(target : UInt) : RuleCondition = VarRuleCondition(this.name, target, subsystemName, "eq")
+    infix fun Variable.eq(target : ULong) : RuleCondition = VarRuleCondition(this.name, target, subsystemName, "eq")
+    infix fun Variable.eq(target : String) : RuleCondition = VarRuleCondition(this.name, target, subsystemName, "eq")
+    infix fun Variable.eq(target : Char) : RuleCondition = VarRuleCondition(this.name, target, subsystemName, "eq")
+    infix fun Variable.eq(target : Boolean) : RuleCondition = VarRuleCondition(this.name, target, subsystemName, "eq")
+    infix fun Number.eq(target : Variable) : RuleCondition = VarRuleCondition(target.name, this, subsystemName, "eq")
+    infix fun UByte.eq(target : Variable) : RuleCondition = VarRuleCondition(target.name, this, subsystemName, "eq")
+    infix fun UShort.eq(target : Variable) : RuleCondition = VarRuleCondition(target.name, this, subsystemName, "eq")
+    infix fun UInt.eq(target : Variable) : RuleCondition = VarRuleCondition(target.name, this, subsystemName, "eq")
+    infix fun ULong.eq(target : Variable) : RuleCondition = VarRuleCondition(target.name, this, subsystemName, "eq")
+    infix fun String.eq(target : Variable) : RuleCondition = VarRuleCondition(target.name, this, subsystemName, "eq")
+    infix fun Char.eq(target : Variable) : RuleCondition = VarRuleCondition(target.name, this, subsystemName, "eq")
+    infix fun Boolean.eq(target : Variable) : RuleCondition = VarRuleCondition(target.name, this, subsystemName, "eq")
 
-    infix fun Variable.eq(target : Variable) : RuleCondition = EqualsVarVarRuleCondition(this.name, target.name, subsystemName)
+    // Variable neq Basic
+    infix fun Variable.neq(target : Number) : RuleCondition = VarRuleCondition(this.name, target, subsystemName, "neq")
+    infix fun Variable.neq(target : UByte) : RuleCondition = VarRuleCondition(this.name, target, subsystemName, "neq")
+    infix fun Variable.neq(target : UShort) : RuleCondition = VarRuleCondition(this.name, target, subsystemName, "neq")
+    infix fun Variable.neq(target : UInt) : RuleCondition = VarRuleCondition(this.name, target, subsystemName, "neq")
+    infix fun Variable.neq(target : ULong) : RuleCondition = VarRuleCondition(this.name, target, subsystemName, "neq")
+    infix fun Variable.neq(target : String) : RuleCondition = VarRuleCondition(this.name, target, subsystemName, "neq")
+    infix fun Variable.neq(target : Char) : RuleCondition = VarRuleCondition(this.name, target, subsystemName, "neq")
+    infix fun Variable.neq(target : Boolean) : RuleCondition = VarRuleCondition(this.name, target, subsystemName, "neq")
+    infix fun Number.neq(target : Variable) : RuleCondition = VarRuleCondition(target.name, this, subsystemName, "neq")
+    infix fun UByte.neq(target : Variable) : RuleCondition = VarRuleCondition(target.name, this, subsystemName, "neq")
+    infix fun UShort.neq(target : Variable) : RuleCondition = VarRuleCondition(target.name, this, subsystemName, "neq")
+    infix fun UInt.neq(target : Variable) : RuleCondition = VarRuleCondition(target.name, this, subsystemName, "neq")
+    infix fun ULong.neq(target : Variable) : RuleCondition = VarRuleCondition(target.name, this, subsystemName, "neq")
+    infix fun String.neq(target : Variable) : RuleCondition = VarRuleCondition(target.name, this, subsystemName, "neq")
+    infix fun Char.neq(target : Variable) : RuleCondition = VarRuleCondition(target.name, this, subsystemName, "neq")
+    infix fun Boolean.neq(target : Variable) : RuleCondition = VarRuleCondition(target.name, this, subsystemName, "neq")
+
+    // Variable geq Basic
+    infix fun Variable.geq(target : Number) : RuleCondition = VarRuleCondition(this.name, target, subsystemName, "geq")
+    infix fun Variable.geq(target : UByte) : RuleCondition = VarRuleCondition(this.name, target, subsystemName, "geq")
+    infix fun Variable.geq(target : UShort) : RuleCondition = VarRuleCondition(this.name, target, subsystemName, "geq")
+    infix fun Variable.geq(target : UInt) : RuleCondition = VarRuleCondition(this.name, target, subsystemName, "geq")
+    infix fun Variable.geq(target : ULong) : RuleCondition = VarRuleCondition(this.name, target, subsystemName, "geq")
+    infix fun Variable.geq(target : String) : RuleCondition = VarRuleCondition(this.name, target, subsystemName, "geq")
+    infix fun Variable.geq(target : Char) : RuleCondition = VarRuleCondition(this.name, target, subsystemName, "geq")
+    infix fun Variable.geq(target : Boolean) : RuleCondition = VarRuleCondition(this.name, target, subsystemName, "geq")
+    infix fun Number.geq(target : Variable) : RuleCondition = VarRuleCondition(target.name, this, subsystemName, "geq")
+    infix fun UByte.geq(target : Variable) : RuleCondition = VarRuleCondition(target.name, this, subsystemName, "geq")
+    infix fun UShort.geq(target : Variable) : RuleCondition = VarRuleCondition(target.name, this, subsystemName, "geq")
+    infix fun UInt.geq(target : Variable) : RuleCondition = VarRuleCondition(target.name, this, subsystemName, "geq")
+    infix fun ULong.geq(target : Variable) : RuleCondition = VarRuleCondition(target.name, this, subsystemName, "geq")
+    infix fun String.geq(target : Variable) : RuleCondition = VarRuleCondition(target.name, this, subsystemName, "geq")
+    infix fun Char.geq(target : Variable) : RuleCondition = VarRuleCondition(target.name, this, subsystemName, "geq")
+    infix fun Boolean.geq(target : Variable) : RuleCondition = VarRuleCondition(target.name, this, subsystemName, "geq")
+
+    // Variable leq Basic
+    infix fun Variable.leq(target : Number) : RuleCondition = VarRuleCondition(this.name, target, subsystemName, "leq")
+    infix fun Variable.leq(target : UByte) : RuleCondition = VarRuleCondition(this.name, target, subsystemName, "leq")
+    infix fun Variable.leq(target : UShort) : RuleCondition = VarRuleCondition(this.name, target, subsystemName, "leq")
+    infix fun Variable.leq(target : UInt) : RuleCondition = VarRuleCondition(this.name, target, subsystemName, "leq")
+    infix fun Variable.leq(target : ULong) : RuleCondition = VarRuleCondition(this.name, target, subsystemName, "leq")
+    infix fun Variable.leq(target : String) : RuleCondition = VarRuleCondition(this.name, target, subsystemName, "leq")
+    infix fun Variable.leq(target : Char) : RuleCondition = VarRuleCondition(this.name, target, subsystemName, "leq")
+    infix fun Variable.leq(target : Boolean) : RuleCondition = VarRuleCondition(this.name, target, subsystemName, "leq")
+    infix fun Number.leq(target : Variable) : RuleCondition = VarRuleCondition(target.name, this, subsystemName, "leq")
+    infix fun UByte.leq(target : Variable) : RuleCondition = VarRuleCondition(target.name, this, subsystemName, "leq")
+    infix fun UShort.leq(target : Variable) : RuleCondition = VarRuleCondition(target.name, this, subsystemName, "leq")
+    infix fun UInt.leq(target : Variable) : RuleCondition = VarRuleCondition(target.name, this, subsystemName, "leq")
+    infix fun ULong.leq(target : Variable) : RuleCondition = VarRuleCondition(target.name, this, subsystemName, "leq")
+    infix fun String.leq(target : Variable) : RuleCondition = VarRuleCondition(target.name, this, subsystemName, "leq")
+    infix fun Char.leq(target : Variable) : RuleCondition = VarRuleCondition(target.name, this, subsystemName, "leq")
+    infix fun Boolean.leq(target : Variable) : RuleCondition = VarRuleCondition(target.name, this, subsystemName, "leq")
+
+    // Variable gt Basic
+    infix fun Variable.gt(target : Number) : RuleCondition = VarRuleCondition(this.name, target, subsystemName, "gt")
+    infix fun Variable.gt(target : UByte) : RuleCondition = VarRuleCondition(this.name, target, subsystemName, "gt")
+    infix fun Variable.gt(target : UShort) : RuleCondition = VarRuleCondition(this.name, target, subsystemName, "gt")
+    infix fun Variable.gt(target : UInt) : RuleCondition = VarRuleCondition(this.name, target, subsystemName, "gt")
+    infix fun Variable.gt(target : ULong) : RuleCondition = VarRuleCondition(this.name, target, subsystemName, "gt")
+    infix fun Variable.gt(target : String) : RuleCondition = VarRuleCondition(this.name, target, subsystemName, "gt")
+    infix fun Variable.gt(target : Char) : RuleCondition = VarRuleCondition(this.name, target, subsystemName, "gt")
+    infix fun Variable.gt(target : Boolean) : RuleCondition = VarRuleCondition(this.name, target, subsystemName, "gt")
+    infix fun Number.gt(target : Variable) : RuleCondition = VarRuleCondition(target.name, this, subsystemName, "gt")
+    infix fun UByte.gt(target : Variable) : RuleCondition = VarRuleCondition(target.name, this, subsystemName, "gt")
+    infix fun UShort.gt(target : Variable) : RuleCondition = VarRuleCondition(target.name, this, subsystemName, "gt")
+    infix fun UInt.gt(target : Variable) : RuleCondition = VarRuleCondition(target.name, this, subsystemName, "gt")
+    infix fun ULong.gt(target : Variable) : RuleCondition = VarRuleCondition(target.name, this, subsystemName, "gt")
+    infix fun String.gt(target : Variable) : RuleCondition = VarRuleCondition(target.name, this, subsystemName, "gt")
+    infix fun Char.gt(target : Variable) : RuleCondition = VarRuleCondition(target.name, this, subsystemName, "gt")
+    infix fun Boolean.gt(target : Variable) : RuleCondition = VarRuleCondition(target.name, this, subsystemName, "gt")
+
+    // Variable lt Basic
+    infix fun Variable.lt(target : Number) : RuleCondition = VarRuleCondition(this.name, target, subsystemName, "lt")
+    infix fun Variable.lt(target : UByte) : RuleCondition = VarRuleCondition(this.name, target, subsystemName, "lt")
+    infix fun Variable.lt(target : UShort) : RuleCondition = VarRuleCondition(this.name, target, subsystemName, "lt")
+    infix fun Variable.lt(target : UInt) : RuleCondition = VarRuleCondition(this.name, target, subsystemName, "lt")
+    infix fun Variable.lt(target : ULong) : RuleCondition = VarRuleCondition(this.name, target, subsystemName, "lt")
+    infix fun Variable.lt(target : String) : RuleCondition = VarRuleCondition(this.name, target, subsystemName, "lt")
+    infix fun Variable.lt(target : Char) : RuleCondition = VarRuleCondition(this.name, target, subsystemName, "lt")
+    infix fun Variable.lt(target : Boolean) : RuleCondition = VarRuleCondition(this.name, target, subsystemName, "lt")
+    infix fun Number.lt(target : Variable) : RuleCondition = VarRuleCondition(target.name, this, subsystemName, "lt")
+    infix fun UByte.lt(target : Variable) : RuleCondition = VarRuleCondition(target.name, this, subsystemName, "lt")
+    infix fun UShort.lt(target : Variable) : RuleCondition = VarRuleCondition(target.name, this, subsystemName, "lt")
+    infix fun UInt.lt(target : Variable) : RuleCondition = VarRuleCondition(target.name, this, subsystemName, "lt")
+    infix fun ULong.lt(target : Variable) : RuleCondition = VarRuleCondition(target.name, this, subsystemName, "lt")
+    infix fun String.lt(target : Variable) : RuleCondition = VarRuleCondition(target.name, this, subsystemName, "lt")
+    infix fun Char.lt(target : Variable) : RuleCondition = VarRuleCondition(target.name, this, subsystemName, "lt")
+    infix fun Boolean.lt(target : Variable) : RuleCondition = VarRuleCondition(target.name, this, subsystemName, "lt")
+
+    // RuleExpression eq Basic
+    infix fun RuleExpression.eq(target : Number) : RuleCondition = ExpressionRuleCondition(this, target, "eq")
+    infix fun RuleExpression.eq(target : UByte) : RuleCondition = ExpressionRuleCondition(this, target, "eq")
+    infix fun RuleExpression.eq(target : UShort) : RuleCondition = ExpressionRuleCondition(this, target, "eq")
+    infix fun RuleExpression.eq(target : UInt) : RuleCondition = ExpressionRuleCondition(this, target, "eq")
+    infix fun RuleExpression.eq(target : ULong) : RuleCondition = ExpressionRuleCondition(this, target, "eq")
+    infix fun RuleExpression.eq(target : String) : RuleCondition = ExpressionRuleCondition(this, target, "eq")
+    infix fun RuleExpression.eq(target : Char) : RuleCondition = ExpressionRuleCondition(this, target, "eq")
+    infix fun RuleExpression.eq(target : Boolean) : RuleCondition = ExpressionRuleCondition(this, target, "eq")
+    infix fun Number.eq(target : RuleExpression) : RuleCondition = ExpressionRuleCondition(target, this, "eq")
+    infix fun UByte.eq(target : RuleExpression) : RuleCondition = ExpressionRuleCondition(target, this, "eq")
+    infix fun UShort.eq(target : RuleExpression) : RuleCondition = ExpressionRuleCondition(target, this, "eq")
+    infix fun UInt.eq(target : RuleExpression) : RuleCondition = ExpressionRuleCondition(target, this, "eq")
+    infix fun ULong.eq(target : RuleExpression) : RuleCondition = ExpressionRuleCondition(target, this, "eq")
+    infix fun String.eq(target : RuleExpression) : RuleCondition = ExpressionRuleCondition(target, this, "eq")
+    infix fun Char.eq(target : RuleExpression) : RuleCondition = ExpressionRuleCondition(target, this, "eq")
+    infix fun Boolean.eq(target : RuleExpression) : RuleCondition = ExpressionRuleCondition(target, this, "eq")
+
+    // RuleExpression neq Basic
+    infix fun RuleExpression.neq(target : Number) : RuleCondition = ExpressionRuleCondition(this, target, "neq")
+    infix fun RuleExpression.neq(target : UByte) : RuleCondition = ExpressionRuleCondition(this, target, "neq")
+    infix fun RuleExpression.neq(target : UShort) : RuleCondition = ExpressionRuleCondition(this, target, "neq")
+    infix fun RuleExpression.neq(target : UInt) : RuleCondition = ExpressionRuleCondition(this, target, "neq")
+    infix fun RuleExpression.neq(target : ULong) : RuleCondition = ExpressionRuleCondition(this, target, "neq")
+    infix fun RuleExpression.neq(target : String) : RuleCondition = ExpressionRuleCondition(this, target, "neq")
+    infix fun RuleExpression.neq(target : Char) : RuleCondition = ExpressionRuleCondition(this, target, "neq")
+    infix fun RuleExpression.neq(target : Boolean) : RuleCondition = ExpressionRuleCondition(this, target, "neq")
+    infix fun Number.neq(target : RuleExpression) : RuleCondition = ExpressionRuleCondition(target, this, "neq")
+    infix fun UByte.neq(target : RuleExpression) : RuleCondition = ExpressionRuleCondition(target, this, "neq")
+    infix fun UShort.neq(target : RuleExpression) : RuleCondition = ExpressionRuleCondition(target, this, "neq")
+    infix fun UInt.neq(target : RuleExpression) : RuleCondition = ExpressionRuleCondition(target, this, "neq")
+    infix fun ULong.neq(target : RuleExpression) : RuleCondition = ExpressionRuleCondition(target, this, "neq")
+    infix fun String.neq(target : RuleExpression) : RuleCondition = ExpressionRuleCondition(target, this, "neq")
+    infix fun Char.neq(target : RuleExpression) : RuleCondition = ExpressionRuleCondition(target, this, "neq")
+    infix fun Boolean.neq(target : RuleExpression) : RuleCondition = ExpressionRuleCondition(target, this, "neq")
+
+    // RuleExpression geq Basic
+    infix fun RuleExpression.geq(target : Number) : RuleCondition = ExpressionRuleCondition(this, target, "geq")
+    infix fun RuleExpression.geq(target : UByte) : RuleCondition = ExpressionRuleCondition(this, target, "geq")
+    infix fun RuleExpression.geq(target : UShort) : RuleCondition = ExpressionRuleCondition(this, target, "geq")
+    infix fun RuleExpression.geq(target : UInt) : RuleCondition = ExpressionRuleCondition(this, target, "geq")
+    infix fun RuleExpression.geq(target : ULong) : RuleCondition = ExpressionRuleCondition(this, target, "geq")
+    infix fun RuleExpression.geq(target : String) : RuleCondition = ExpressionRuleCondition(this, target, "geq")
+    infix fun RuleExpression.geq(target : Char) : RuleCondition = ExpressionRuleCondition(this, target, "geq")
+    infix fun RuleExpression.geq(target : Boolean) : RuleCondition = ExpressionRuleCondition(this, target, "geq")
+    infix fun Number.geq(target : RuleExpression) : RuleCondition = ExpressionRuleCondition(target, this, "geq")
+    infix fun UByte.geq(target : RuleExpression) : RuleCondition = ExpressionRuleCondition(target, this, "geq")
+    infix fun UShort.geq(target : RuleExpression) : RuleCondition = ExpressionRuleCondition(target, this, "geq")
+    infix fun UInt.geq(target : RuleExpression) : RuleCondition = ExpressionRuleCondition(target, this, "geq")
+    infix fun ULong.geq(target : RuleExpression) : RuleCondition = ExpressionRuleCondition(target, this, "geq")
+    infix fun String.geq(target : RuleExpression) : RuleCondition = ExpressionRuleCondition(target, this, "geq")
+    infix fun Char.geq(target : RuleExpression) : RuleCondition = ExpressionRuleCondition(target, this, "geq")
+    infix fun Boolean.geq(target : RuleExpression) : RuleCondition = ExpressionRuleCondition(target, this, "geq")
+
+    // RuleExpression leq Basic
+    infix fun RuleExpression.leq(target : Number) : RuleCondition = ExpressionRuleCondition(this, target, "leq")
+    infix fun RuleExpression.leq(target : UByte) : RuleCondition = ExpressionRuleCondition(this, target, "leq")
+    infix fun RuleExpression.leq(target : UShort) : RuleCondition = ExpressionRuleCondition(this, target, "leq")
+    infix fun RuleExpression.leq(target : UInt) : RuleCondition = ExpressionRuleCondition(this, target, "leq")
+    infix fun RuleExpression.leq(target : ULong) : RuleCondition = ExpressionRuleCondition(this, target, "leq")
+    infix fun RuleExpression.leq(target : String) : RuleCondition = ExpressionRuleCondition(this, target, "leq")
+    infix fun RuleExpression.leq(target : Char) : RuleCondition = ExpressionRuleCondition(this, target, "leq")
+    infix fun RuleExpression.leq(target : Boolean) : RuleCondition = ExpressionRuleCondition(this, target, "leq")
+    infix fun Number.leq(target : RuleExpression) : RuleCondition = ExpressionRuleCondition(target, this, "leq")
+    infix fun UByte.leq(target : RuleExpression) : RuleCondition = ExpressionRuleCondition(target, this, "leq")
+    infix fun UShort.leq(target : RuleExpression) : RuleCondition = ExpressionRuleCondition(target, this, "leq")
+    infix fun UInt.leq(target : RuleExpression) : RuleCondition = ExpressionRuleCondition(target, this, "leq")
+    infix fun ULong.leq(target : RuleExpression) : RuleCondition = ExpressionRuleCondition(target, this, "leq")
+    infix fun String.leq(target : RuleExpression) : RuleCondition = ExpressionRuleCondition(target, this, "leq")
+    infix fun Char.leq(target : RuleExpression) : RuleCondition = ExpressionRuleCondition(target, this, "leq")
+    infix fun Boolean.leq(target : RuleExpression) : RuleCondition = ExpressionRuleCondition(target, this, "leq")
+
+    // RuleExpression gt Basic
+    infix fun RuleExpression.gt(target : Number) : RuleCondition = ExpressionRuleCondition(this, target, "gt")
+    infix fun RuleExpression.gt(target : UByte) : RuleCondition = ExpressionRuleCondition(this, target, "gt")
+    infix fun RuleExpression.gt(target : UShort) : RuleCondition = ExpressionRuleCondition(this, target, "gt")
+    infix fun RuleExpression.gt(target : UInt) : RuleCondition = ExpressionRuleCondition(this, target, "gt")
+    infix fun RuleExpression.gt(target : ULong) : RuleCondition = ExpressionRuleCondition(this, target, "gt")
+    infix fun RuleExpression.gt(target : String) : RuleCondition = ExpressionRuleCondition(this, target, "gt")
+    infix fun RuleExpression.gt(target : Char) : RuleCondition = ExpressionRuleCondition(this, target, "gt")
+    infix fun RuleExpression.gt(target : Boolean) : RuleCondition = ExpressionRuleCondition(this, target, "gt")
+    infix fun Number.gt(target : RuleExpression) : RuleCondition = ExpressionRuleCondition(target, this, "gt")
+    infix fun UByte.gt(target : RuleExpression) : RuleCondition = ExpressionRuleCondition(target, this, "gt")
+    infix fun UShort.gt(target : RuleExpression) : RuleCondition = ExpressionRuleCondition(target, this, "gt")
+    infix fun UInt.gt(target : RuleExpression) : RuleCondition = ExpressionRuleCondition(target, this, "gt")
+    infix fun ULong.gt(target : RuleExpression) : RuleCondition = ExpressionRuleCondition(target, this, "gt")
+    infix fun String.gt(target : RuleExpression) : RuleCondition = ExpressionRuleCondition(target, this, "gt")
+    infix fun Char.gt(target : RuleExpression) : RuleCondition = ExpressionRuleCondition(target, this, "gt")
+    infix fun Boolean.gt(target : RuleExpression) : RuleCondition = ExpressionRuleCondition(target, this, "gt")
+
+    // RuleExpression lt Basic
+    infix fun RuleExpression.lt(target : Number) : RuleCondition = ExpressionRuleCondition(this, target, "lt")
+    infix fun RuleExpression.lt(target : UByte) : RuleCondition = ExpressionRuleCondition(this, target, "lt")
+    infix fun RuleExpression.lt(target : UShort) : RuleCondition = ExpressionRuleCondition(this, target, "lt")
+    infix fun RuleExpression.lt(target : UInt) : RuleCondition = ExpressionRuleCondition(this, target, "lt")
+    infix fun RuleExpression.lt(target : ULong) : RuleCondition = ExpressionRuleCondition(this, target, "lt")
+    infix fun RuleExpression.lt(target : String) : RuleCondition = ExpressionRuleCondition(this, target, "lt")
+    infix fun RuleExpression.lt(target : Char) : RuleCondition = ExpressionRuleCondition(this, target, "lt")
+    infix fun RuleExpression.lt(target : Boolean) : RuleCondition = ExpressionRuleCondition(this, target, "lt")
+    infix fun Number.lt(target : RuleExpression) : RuleCondition = ExpressionRuleCondition(target, this, "lt")
+    infix fun UByte.lt(target : RuleExpression) : RuleCondition = ExpressionRuleCondition(target, this, "lt")
+    infix fun UShort.lt(target : RuleExpression) : RuleCondition = ExpressionRuleCondition(target, this, "lt")
+    infix fun UInt.lt(target : RuleExpression) : RuleCondition = ExpressionRuleCondition(target, this, "lt")
+    infix fun ULong.lt(target : RuleExpression) : RuleCondition = ExpressionRuleCondition(target, this, "lt")
+    infix fun String.lt(target : RuleExpression) : RuleCondition = ExpressionRuleCondition(target, this, "lt")
+    infix fun Char.lt(target : RuleExpression) : RuleCondition = ExpressionRuleCondition(target, this, "lt")
+    infix fun Boolean.lt(target : RuleExpression) : RuleCondition = ExpressionRuleCondition(target, this, "lt")
+
+    // Variable eq Variable
+    infix fun Variable.eq(target : Variable) : RuleCondition = VarVarRuleCondition(this.name, target.name, subsystemName, "eq")
+
+    // Variable neq Variable
+    infix fun Variable.neq(target : Variable) : RuleCondition = VarVarRuleCondition(this.name, target.name, subsystemName, "neq")
+
+    // Variable geq Variable
+    infix fun Variable.geq(target : Variable) : RuleCondition = VarVarRuleCondition(this.name, target.name, subsystemName, "geq")
+
+    // Variable leq Variable
+    infix fun Variable.leq(target : Variable) : RuleCondition = VarVarRuleCondition(this.name, target.name, subsystemName, "leq")
+
+    // Variable gt Variable
+    infix fun Variable.gt(target : Variable) : RuleCondition = VarVarRuleCondition(this.name, target.name, subsystemName, "gt")
+
+    // Variable lt Variable
+    infix fun Variable.lt(target : Variable) : RuleCondition = VarVarRuleCondition(this.name, target.name, subsystemName, "lt")
+
+    // Variable eq RuleExpression
+    infix fun Variable.eq(target : RuleExpression) : RuleCondition = VarExpressionRuleCondition(this.name, target, subsystemName, "eq")
+    infix fun RuleExpression.eq(target : Variable) : RuleCondition = VarExpressionRuleCondition(target.name, this, subsystemName, "eq")
+
+    // Variable neq RuleExpression
+    infix fun Variable.neq(target : RuleExpression) : RuleCondition = VarExpressionRuleCondition(this.name, target, subsystemName, "neq")
+    infix fun RuleExpression.neq(target : Variable) : RuleCondition = VarExpressionRuleCondition(target.name, this, subsystemName, "neq")
+
+    // Variable geq RuleExpression
+    infix fun Variable.geq(target : RuleExpression) : RuleCondition = VarExpressionRuleCondition(this.name, target, subsystemName, "geq")
+    infix fun RuleExpression.geq(target : Variable) : RuleCondition = VarExpressionRuleCondition(target.name, this, subsystemName, "geq")
+
+    // Variable leq RuleExpression
+    infix fun Variable.leq(target : RuleExpression) : RuleCondition = VarExpressionRuleCondition(this.name, target, subsystemName, "leq")
+    infix fun RuleExpression.leq(target : Variable) : RuleCondition = VarExpressionRuleCondition(target.name, this, subsystemName, "leq")
+
+    // Variable gt RuleExpression
+    infix fun Variable.gt(target : RuleExpression) : RuleCondition = VarExpressionRuleCondition(this.name, target, subsystemName, "gt")
+    infix fun RuleExpression.gt(target : Variable) : RuleCondition = VarExpressionRuleCondition(target.name, this, subsystemName, "gt")
+
+    // Variable lt RuleExpression
+    infix fun Variable.lt(target : RuleExpression) : RuleCondition = VarExpressionRuleCondition(this.name, target, subsystemName, "lt")
+    infix fun RuleExpression.lt(target : Variable) : RuleCondition = VarExpressionRuleCondition(target.name, this, subsystemName, "lt")
+
+    // RuleExpression eq RuleExpression
+    infix fun RuleExpression.eq(target : RuleExpression) : RuleCondition = ExpressionExpressionRuleCondition(this, target, "eq")
+
+    // RuleExpression neq RuleExpression
+    infix fun RuleExpression.neq(target : RuleExpression) : RuleCondition = ExpressionExpressionRuleCondition(this, target, "neq")
+
+    // RuleExpression geq RuleExpression
+    infix fun RuleExpression.geq(target : RuleExpression) : RuleCondition = ExpressionExpressionRuleCondition(this, target, "geq")
+
+    // RuleExpression leq RuleExpression
+    infix fun RuleExpression.leq(target : RuleExpression) : RuleCondition = ExpressionExpressionRuleCondition(this, target, "leq")
+
+    // RuleExpression gt RuleExpression
+    infix fun RuleExpression.gt(target : RuleExpression) : RuleCondition = ExpressionExpressionRuleCondition(this, target, "gt")
+
+    // RuleExpression lt RuleExpression
+    infix fun RuleExpression.lt(target : RuleExpression) : RuleCondition = ExpressionExpressionRuleCondition(this, target, "lt")
+
+
 
     infix fun RuleCondition.and(target: RuleCondition) : RuleCondition {
         return AndRuleCondition(this, target)
@@ -613,6 +1025,134 @@ class ConditionBuilder(val subsystemName : String) {
     }
 }
 
+fun evaluateCondition(value : Any, targetValue : Any, typeSensitive : Boolean, operator : String) : Boolean {
+    when (operator) {
+        "eq" -> {
+            if (value::class == targetValue::class) {
+                return targetValue == value
+            } else if (!typeSensitive) {
+                if ((value is Number || isUnsigned(value)) && (targetValue is Number || isUnsigned(targetValue))) {
+                    val valueDouble = toDouble(value)
+                    val targetDouble = toDouble(targetValue)
+                    return if (valueDouble > MAX_DOUBLE_PRECISION || targetDouble > MAX_DOUBLE_PRECISION) {
+                        value.toString() == targetValue.toString()
+                    } else {
+                        valueDouble == targetDouble
+                    }
+                }
+
+                if (value is String || targetValue is String || value is Char || targetValue is Char) {
+                    return value.toString() == targetValue.toString()
+                }
+            }
+            println("$ORANGE[System] - Warning - Could not evaluate condition '$value (${value::class}) == $targetValue (${targetValue::class})'. " +
+                    "There was no way to evaluate these types. This may be due to type-sensitivity. The result was set to FALSE$ENDCOLOR")
+            return false
+        }
+        "neq" -> {
+            if (value::class == targetValue::class) {
+                return targetValue != value
+            } else if (!typeSensitive) {
+                if ((value is Number || isUnsigned(value)) && (targetValue is Number || isUnsigned(targetValue))) {
+                    val valueDouble = toDouble(value)
+                    val targetDouble = toDouble(targetValue)
+                    return if (valueDouble > MAX_DOUBLE_PRECISION || targetDouble > MAX_DOUBLE_PRECISION) {
+                        value.toString() != targetValue.toString()
+                    } else {
+                        valueDouble != targetDouble
+                    }
+                }
+
+                if (value is String || targetValue is String || value is Char || targetValue is Char) {
+                    return value.toString() != targetValue.toString()
+                }
+            }
+            println("$ORANGE[System] - Warning - Could not evaluate condition '$value (${value::class}) != $targetValue (${targetValue::class})'. " +
+                    "There was no way to evaluate these types. This may be due to type-sensitivity. The result was set to FALSE$ENDCOLOR")
+            return false
+        }
+        "geq" -> {
+            if (value::class == targetValue::class) {
+                when {
+                    value is Number -> {
+                        when {
+                            value is Int && targetValue is Int -> return value >= targetValue
+                            value is Long && targetValue is Long -> return value >= targetValue
+                            value is Byte && targetValue is Byte -> return value >= targetValue
+                            value is Short && targetValue is Short -> return value >= targetValue
+                        }
+                    }
+                    value is String -> {
+                        return value >= targetValue.toString()
+                    }
+                    value is Char -> {
+                        return value >= targetValue.toString().toCharArray()[0]
+                    }
+                    else ->  {
+                        println("$ORANGE[System] - Warning - Could not evaluate condition '$value (${value::class}) >= $targetValue (${targetValue::class})'. " +
+                                "There was no way to evaluate these types. This may be due to type-sensitivity. The result was set to FALSE$ENDCOLOR")
+                        return false
+                    }
+                }
+            } else if(!typeSensitive) {
+                if ((value is Number || isUnsigned(value)) && (targetValue is Number || isUnsigned(targetValue))) {
+                    val valueDouble = toDouble(value)
+                    val targetDouble = toDouble(targetValue)
+                    if (valueDouble > MAX_DOUBLE_PRECISION || targetDouble > MAX_DOUBLE_PRECISION) {
+                        when {
+                            value is Long && targetValue is Long -> return value >= targetValue
+                            value is ULong && targetValue is ULong -> return value >= targetValue
+                            value is ULong && targetValue is Long -> {
+                                if (value > Long.MAX_VALUE.toULong()) {
+                                    return true
+                                } else {
+                                    value.toLong() >= targetValue
+                                }
+                            }
+                            value is Long && targetValue is ULong -> {
+                                if (targetValue > Long.MAX_VALUE.toULong()) {
+                                    return false
+                                } else {
+                                    value >= targetValue.toLong()
+                                }
+                            }
+                            else -> {
+                                println("$ORANGE[System] - Warning - Could not evaluate condition '$value (${value::class}) >= $targetValue (${targetValue::class})'. " +
+                                        "There was no way to evaluate these types. This may be due to type-sensitivity. The result was set to FALSE$ENDCOLOR")
+                                return false
+                            }
+                        }
+                    } else {
+                        valueDouble >= targetDouble
+                    }
+                }
+
+                if (value is String && targetValue is Char) {
+                    return value >= targetValue.toString()
+                }
+                
+                if (value is Char && targetValue is String) {
+                    return value.toString() >= targetValue
+                }
+            }
+            println("$ORANGE[System] - Warning - Could not evaluate condition '$value (${value::class}) >= $targetValue (${targetValue::class})'. " +
+                    "There was no way to evaluate these types. This may be due to type-sensitivity. The result was set to FALSE$ENDCOLOR")
+            return false
+        }
+        "leq" -> {
+            return false
+        }
+        "gt" -> {
+            return false
+        }
+        "lt" -> {
+            return false
+        }
+        else -> throw Exception("[System] - Error - Could not evaluate RuleCondition. The given operator $operator is not supported. This is likely a backend issue.")
+    }
+
+}
+
 interface RuleCondition {
     var typeSensitive : Boolean
     // Default condition should be true
@@ -625,60 +1165,50 @@ class DefaultRuleCondition(val result : Boolean, override var typeSensitive: Boo
     }
 }
 
-class EqualsVarRuleCondition(val varName : String, val targetValue : Any, val subsystemName: String, override var typeSensitive: Boolean = false) : RuleCondition {
+class VarRuleCondition(val varName : String, val targetValue : Any, val subsystemName: String, val operator : String, override var typeSensitive: Boolean = false) : RuleCondition {
     override fun evaluate(state : State) : Boolean {
         val value = state.getValue(varName, subsystemName)
 
-        if (value::class == targetValue::class) {
-            return targetValue == value
-        } else if (!typeSensitive) {
-            if ((value is Number || isUnsigned(value)) && (targetValue is Number || isUnsigned(targetValue))) {
-                val valueDouble = toDouble(value)
-                val targetDouble = toDouble(targetValue)
-                return if (valueDouble > MAX_DOUBLE_PRECISION || targetDouble > MAX_DOUBLE_PRECISION) {
-                    value.toString() == targetValue.toString()
-                } else {
-                    valueDouble == targetDouble
-                }
-            }
-
-            if (value is String || targetValue is String || value is Char || targetValue is Char) {
-                return value.toString() == targetValue.toString()
-            }
-        }
-        println("$ORANGE[System] - Warning - Could not evaluate condition '$value (${value::class}) == $targetValue (${targetValue::class})'. " +
-                "There was no way to evaluate these types. This may be due to type-sensitivity. The result was set to FALSE$ENDCOLOR")
-        return false
+        return evaluateCondition(value, targetValue, typeSensitive, operator)
     }
 }
 
-class EqualsVarVarRuleCondition(val varName1 : String, val varName2 : String, val subsystemName : String, override var typeSensitive: Boolean = false) : RuleCondition {
+class VarVarRuleCondition(val varName1 : String, val varName2 : String, val subsystemName : String, val operator : String, override var typeSensitive: Boolean = false) : RuleCondition {
     override fun evaluate(state : State) : Boolean {
         val value = state.getValue(varName1, subsystemName)
         val targetValue = state.getValue(varName2,subsystemName)
 
-        if (value::class == targetValue::class) {
-            return targetValue == value
-        } else if (!typeSensitive) {
-            if ((value is Number || isUnsigned(value)) && (targetValue is Number || isUnsigned(targetValue))) {
-                val valueDouble = toDouble(value)
-                val targetDouble = toDouble(targetValue)
-                return if (valueDouble > MAX_DOUBLE_PRECISION || targetDouble > MAX_DOUBLE_PRECISION) {
-                    value.toString() == targetValue.toString()
-                } else {
-                    valueDouble == targetDouble
-                }
-            }
-
-            if (value is String || targetValue is String || value is Char || targetValue is Char) {
-                return value.toString() == targetValue.toString()
-            }
-        }
-        println("$ORANGE[System] - Warning - Could not evaluate condition '$value (${value::class}) == $targetValue (${targetValue::class})'. " +
-                "There was no way to evaluate these types. This may be due to type-sensitivity. The result was set to FALSE$ENDCOLOR")
-        return false
+        return evaluateCondition(value, targetValue, typeSensitive, operator)
     }
 }
+
+class VarExpressionRuleCondition(val varName1 : String, val expression : RuleExpression, val subsystemName : String, val operator : String, override var typeSensitive: Boolean = false) : RuleCondition {
+    override fun evaluate(state : State) : Boolean {
+        val value = state.getValue(varName1, subsystemName)
+        val targetValue = expression.compute(state)
+
+        return evaluateCondition(value, targetValue, typeSensitive, operator)
+    }
+}
+
+class ExpressionExpressionRuleCondition(val expression1 : RuleExpression, val expression2 : RuleExpression, val operator : String, override var typeSensitive: Boolean = false) : RuleCondition {
+    override fun evaluate(state: State): Boolean {
+        val value = expression1.compute(state)
+        val targetValue = expression2.compute(state)
+
+        return evaluateCondition(value, targetValue, typeSensitive, operator)
+    }
+}
+
+class ExpressionRuleCondition(val expression : RuleExpression, val targetValue : Any, val operator : String, override var typeSensitive: Boolean = false) : RuleCondition {
+    override fun evaluate(state: State): Boolean {
+        val value = expression.compute(state)
+
+        return evaluateCondition(value, targetValue, typeSensitive, operator)
+    }
+
+}
+
 //TODO: Check if this one is needed.
 /*
 class EqualsRuleCondition(val value : Any, val targetValue : Any, override var typeSensitive: Boolean = false) : RuleCondition {
@@ -1143,159 +1673,6 @@ class SubSystem(val name : String, val internalVars : MutableList<SubsystemPrope
 
 class ActionsBuilder(val subsystemName: String) {
     private val actions = mutableListOf<UpdateAction>()
-
-    // Variables + Basic Types
-    operator fun Variable.plus(inc : Number) : VariableBasicRuleExpression = VariableBasicRuleExpression(this.name, inc, "+", subsystemName)
-    operator fun Variable.plus(inc : UByte) : VariableBasicRuleExpression = VariableBasicRuleExpression(this.name, inc, "+", subsystemName)
-    operator fun Variable.plus(inc : UShort) : VariableBasicRuleExpression = VariableBasicRuleExpression(this.name, inc, "+", subsystemName)
-    operator fun Variable.plus(inc : UInt) : VariableBasicRuleExpression = VariableBasicRuleExpression(this.name, inc, "+", subsystemName)
-    operator fun Variable.plus(inc : ULong) : VariableBasicRuleExpression = VariableBasicRuleExpression(this.name, inc, "+", subsystemName)
-    operator fun Variable.plus(inc : String) : VariableBasicRuleExpression = VariableBasicRuleExpression(this.name, inc, "+", subsystemName)
-    operator fun Variable.plus(inc : Char) : VariableBasicRuleExpression = VariableBasicRuleExpression(this.name, inc, "+", subsystemName)
-    operator fun Number.plus(v : Variable) : VariableBasicRuleExpression = VariableBasicRuleExpression(v.name, this, "+", subsystemName)
-    operator fun UByte.plus(v : Variable) : VariableBasicRuleExpression = VariableBasicRuleExpression(v.name, this, "+", subsystemName)
-    operator fun UShort.plus(v : Variable) : VariableBasicRuleExpression = VariableBasicRuleExpression(v.name, this, "+", subsystemName)
-    operator fun UInt.plus(v : Variable) : VariableBasicRuleExpression = VariableBasicRuleExpression(v.name, this, "+", subsystemName)
-    operator fun ULong.plus(v : Variable) : VariableBasicRuleExpression = VariableBasicRuleExpression(v.name, this, "+", subsystemName)
-    operator fun String.plus(v : Variable) : VariableBasicRuleExpression = VariableBasicRuleExpression(v.name, this, "+", subsystemName)
-    operator fun Char.plus(v : Variable) : VariableBasicRuleExpression = VariableBasicRuleExpression(v.name, this, "+", subsystemName)
-
-    // Variables - Basic Types
-    operator fun Variable.minus(inc : Number) : VariableBasicRuleExpression = VariableBasicRuleExpression(this.name, inc, "-", subsystemName)
-    operator fun Variable.minus(inc : UByte) : VariableBasicRuleExpression = VariableBasicRuleExpression(this.name, inc, "-", subsystemName)
-    operator fun Variable.minus(inc : UShort) : VariableBasicRuleExpression = VariableBasicRuleExpression(this.name, inc, "-", subsystemName)
-    operator fun Variable.minus(inc : UInt) : VariableBasicRuleExpression = VariableBasicRuleExpression(this.name, inc, "-", subsystemName)
-    operator fun Variable.minus(inc : ULong) : VariableBasicRuleExpression = VariableBasicRuleExpression(this.name, inc, "-", subsystemName)
-    operator fun Variable.minus(inc : String) : VariableBasicRuleExpression = VariableBasicRuleExpression(this.name, inc, "-", subsystemName)
-    operator fun Variable.minus(inc : Char) : VariableBasicRuleExpression = VariableBasicRuleExpression(this.name, inc, "-", subsystemName)
-    operator fun Number.minus(v : Variable) : VariableBasicRuleExpression = VariableBasicRuleExpression(v.name, this, "-", subsystemName)
-    operator fun UByte.minus(v : Variable) : VariableBasicRuleExpression = VariableBasicRuleExpression(v.name, this, "-", subsystemName)
-    operator fun UShort.minus(v : Variable) : VariableBasicRuleExpression = VariableBasicRuleExpression(v.name, this, "-", subsystemName)
-    operator fun UInt.minus(v : Variable) : VariableBasicRuleExpression = VariableBasicRuleExpression(v.name, this, "-", subsystemName)
-    operator fun ULong.minus(v : Variable) : VariableBasicRuleExpression = VariableBasicRuleExpression(v.name, this, "-", subsystemName)
-    operator fun String.minus(v : Variable) : VariableBasicRuleExpression = VariableBasicRuleExpression(v.name, this, "-", subsystemName)
-    operator fun Char.minus(v : Variable) : VariableBasicRuleExpression = VariableBasicRuleExpression(v.name, this, "-", subsystemName)
-
-    // Variable * Basic Types (Strings and Chars do not support this)
-    operator fun Variable.times(inc : Number) : VariableBasicRuleExpression = VariableBasicRuleExpression(this.name, inc, "*", subsystemName)
-    operator fun Variable.times(inc : UByte) : VariableBasicRuleExpression = VariableBasicRuleExpression(this.name, inc, "*", subsystemName)
-    operator fun Variable.times(inc : UShort) : VariableBasicRuleExpression = VariableBasicRuleExpression(this.name, inc, "*", subsystemName)
-    operator fun Variable.times(inc : UInt) : VariableBasicRuleExpression = VariableBasicRuleExpression(this.name, inc, "*", subsystemName)
-    operator fun Variable.times(inc : ULong) : VariableBasicRuleExpression = VariableBasicRuleExpression(this.name, inc, "*", subsystemName)
-    operator fun Number.times(v : Variable) : VariableBasicRuleExpression = VariableBasicRuleExpression(v.name, this, "*", subsystemName)
-    operator fun UByte.times(v : Variable) : VariableBasicRuleExpression = VariableBasicRuleExpression(v.name, this, "*", subsystemName)
-    operator fun UShort.times(v : Variable) : VariableBasicRuleExpression = VariableBasicRuleExpression(v.name, this, "*", subsystemName)
-    operator fun UInt.times(v : Variable) : VariableBasicRuleExpression = VariableBasicRuleExpression(v.name, this, "*", subsystemName)
-    operator fun ULong.times(v : Variable) : VariableBasicRuleExpression = VariableBasicRuleExpression(v.name, this, "*", subsystemName)
-
-    // Variable / Basic Types (Strings and Chars do not support this)
-    operator fun Variable.div(inc : Number) : VariableBasicRuleExpression = VariableBasicRuleExpression(this.name, inc, "/", subsystemName)
-    operator fun Variable.div(inc : UByte) : VariableBasicRuleExpression = VariableBasicRuleExpression(this.name, inc, "/", subsystemName)
-    operator fun Variable.div(inc : UShort) : VariableBasicRuleExpression = VariableBasicRuleExpression(this.name, inc, "/", subsystemName)
-    operator fun Variable.div(inc : UInt) : VariableBasicRuleExpression = VariableBasicRuleExpression(this.name, inc, "/", subsystemName)
-    operator fun Variable.div(inc : ULong) : VariableBasicRuleExpression = VariableBasicRuleExpression(this.name, inc, "/", subsystemName)
-    operator fun Number.div(v : Variable) : VariableBasicRuleExpression = VariableBasicRuleExpression(v.name, this, "/", subsystemName)
-    operator fun UByte.div(v : Variable) : VariableBasicRuleExpression = VariableBasicRuleExpression(v.name, this, "/", subsystemName)
-    operator fun UShort.div(v : Variable) : VariableBasicRuleExpression = VariableBasicRuleExpression(v.name, this, "/", subsystemName)
-    operator fun UInt.div(v : Variable) : VariableBasicRuleExpression = VariableBasicRuleExpression(v.name, this, "/", subsystemName)
-    operator fun ULong.div(v : Variable) : VariableBasicRuleExpression = VariableBasicRuleExpression(v.name, this, "/", subsystemName)
-
-    // RuleExpression + Basic Types
-    operator fun RuleExpression.plus(inc : Number) : RuleExpressionBasicRuleExpression = RuleExpressionBasicRuleExpression(this, inc, "+")
-    operator fun RuleExpression.plus(inc : UByte) : RuleExpressionBasicRuleExpression = RuleExpressionBasicRuleExpression(this, inc, "+")
-    operator fun RuleExpression.plus(inc : UShort) : RuleExpressionBasicRuleExpression = RuleExpressionBasicRuleExpression(this, inc, "+")
-    operator fun RuleExpression.plus(inc : UInt) : RuleExpressionBasicRuleExpression = RuleExpressionBasicRuleExpression(this, inc, "+")
-    operator fun RuleExpression.plus(inc : ULong) : RuleExpressionBasicRuleExpression = RuleExpressionBasicRuleExpression(this, inc, "+")
-    operator fun RuleExpression.plus(inc : String) : RuleExpressionBasicRuleExpression = RuleExpressionBasicRuleExpression(this, inc, "+")
-    operator fun RuleExpression.plus(inc : Char) : RuleExpressionBasicRuleExpression = RuleExpressionBasicRuleExpression(this, inc, "+")
-    operator fun Number.plus(expr: RuleExpression) : RuleExpressionBasicRuleExpression = RuleExpressionBasicRuleExpression(expr, this, "+")
-    operator fun UByte.plus(expr : RuleExpression) : RuleExpressionBasicRuleExpression = RuleExpressionBasicRuleExpression(expr, this, "+")
-    operator fun UShort.plus(expr : RuleExpression) : RuleExpressionBasicRuleExpression = RuleExpressionBasicRuleExpression(expr, this, "+")
-    operator fun UInt.plus(expr : RuleExpression) : RuleExpressionBasicRuleExpression = RuleExpressionBasicRuleExpression(expr, this, "+")
-    operator fun ULong.plus(expr : RuleExpression) : RuleExpressionBasicRuleExpression = RuleExpressionBasicRuleExpression(expr, this, "+")
-    operator fun String.plus(expr : RuleExpression) : RuleExpressionBasicRuleExpression = RuleExpressionBasicRuleExpression(expr, this, "+")
-    operator fun Char.plus(expr : RuleExpression) : RuleExpressionBasicRuleExpression = RuleExpressionBasicRuleExpression(expr, this, "+")
-
-    // RuleExpression - Basic Types
-    operator fun RuleExpression.minus(inc : Number) : RuleExpressionBasicRuleExpression = RuleExpressionBasicRuleExpression(this, inc, "-")
-    operator fun RuleExpression.minus(inc : UByte) : RuleExpressionBasicRuleExpression = RuleExpressionBasicRuleExpression(this, inc, "-")
-    operator fun RuleExpression.minus(inc : UShort) : RuleExpressionBasicRuleExpression = RuleExpressionBasicRuleExpression(this, inc, "-")
-    operator fun RuleExpression.minus(inc : UInt) : RuleExpressionBasicRuleExpression = RuleExpressionBasicRuleExpression(this, inc, "-")
-    operator fun RuleExpression.minus(inc : ULong) : RuleExpressionBasicRuleExpression = RuleExpressionBasicRuleExpression(this, inc, "-")
-    operator fun RuleExpression.minus(inc : String) : RuleExpressionBasicRuleExpression = RuleExpressionBasicRuleExpression(this, inc, "-")
-    operator fun RuleExpression.minus(inc : Char) : RuleExpressionBasicRuleExpression = RuleExpressionBasicRuleExpression(this, inc, "-")
-    operator fun Number.minus(expr: RuleExpression) : RuleExpressionBasicRuleExpression = RuleExpressionBasicRuleExpression(expr, this, "-")
-    operator fun UByte.minus(expr : RuleExpression) : RuleExpressionBasicRuleExpression = RuleExpressionBasicRuleExpression(expr, this, "-")
-    operator fun UShort.minus(expr : RuleExpression) : RuleExpressionBasicRuleExpression = RuleExpressionBasicRuleExpression(expr, this, "-")
-    operator fun UInt.minus(expr : RuleExpression) : RuleExpressionBasicRuleExpression = RuleExpressionBasicRuleExpression(expr, this, "-")
-    operator fun ULong.minus(expr : RuleExpression) : RuleExpressionBasicRuleExpression = RuleExpressionBasicRuleExpression(expr, this, "-")
-    operator fun String.minus(expr : RuleExpression) : RuleExpressionBasicRuleExpression = RuleExpressionBasicRuleExpression(expr, this, "-")
-    operator fun Char.minus(expr : RuleExpression) : RuleExpressionBasicRuleExpression = RuleExpressionBasicRuleExpression(expr, this, "-")
-
-    // RuleExpression * Basic Types (Strings and Chars do not support this)
-    operator fun RuleExpression.times(inc : Number) : RuleExpressionBasicRuleExpression = RuleExpressionBasicRuleExpression(this, inc, "*")
-    operator fun RuleExpression.times(inc : UByte) : RuleExpressionBasicRuleExpression = RuleExpressionBasicRuleExpression(this, inc, "*")
-    operator fun RuleExpression.times(inc : UShort) : RuleExpressionBasicRuleExpression = RuleExpressionBasicRuleExpression(this, inc, "*")
-    operator fun RuleExpression.times(inc : UInt) : RuleExpressionBasicRuleExpression = RuleExpressionBasicRuleExpression(this, inc, "*")
-    operator fun RuleExpression.times(inc : ULong) : RuleExpressionBasicRuleExpression = RuleExpressionBasicRuleExpression(this, inc, "*")
-    operator fun Number.times(expr: RuleExpression) : RuleExpressionBasicRuleExpression = RuleExpressionBasicRuleExpression(expr, this, "*")
-    operator fun UByte.times(expr : RuleExpression) : RuleExpressionBasicRuleExpression = RuleExpressionBasicRuleExpression(expr, this, "*")
-    operator fun UShort.times(expr : RuleExpression) : RuleExpressionBasicRuleExpression = RuleExpressionBasicRuleExpression(expr, this, "*")
-    operator fun UInt.times(expr : RuleExpression) : RuleExpressionBasicRuleExpression = RuleExpressionBasicRuleExpression(expr, this, "*")
-    operator fun ULong.times(expr : RuleExpression) : RuleExpressionBasicRuleExpression = RuleExpressionBasicRuleExpression(expr, this, "*")
-
-    // RuleExpression / Basic Types (Strings and Chars do not support this)
-    operator fun RuleExpression.div(inc : Number) : RuleExpressionBasicRuleExpression = RuleExpressionBasicRuleExpression(this, inc, "/")
-    operator fun RuleExpression.div(inc : UByte) : RuleExpressionBasicRuleExpression = RuleExpressionBasicRuleExpression(this, inc, "/")
-    operator fun RuleExpression.div(inc : UShort) : RuleExpressionBasicRuleExpression = RuleExpressionBasicRuleExpression(this, inc, "/")
-    operator fun RuleExpression.div(inc : UInt) : RuleExpressionBasicRuleExpression = RuleExpressionBasicRuleExpression(this, inc, "/")
-    operator fun RuleExpression.div(inc : ULong) : RuleExpressionBasicRuleExpression = RuleExpressionBasicRuleExpression(this, inc, "/")
-    operator fun Number.div(expr: RuleExpression) : RuleExpressionBasicRuleExpression = RuleExpressionBasicRuleExpression(expr, this, "/")
-    operator fun UByte.div(expr : RuleExpression) : RuleExpressionBasicRuleExpression = RuleExpressionBasicRuleExpression(expr, this, "/")
-    operator fun UShort.div(expr : RuleExpression) : RuleExpressionBasicRuleExpression = RuleExpressionBasicRuleExpression(expr, this, "/")
-    operator fun UInt.div(expr : RuleExpression) : RuleExpressionBasicRuleExpression = RuleExpressionBasicRuleExpression(expr, this, "/")
-    operator fun ULong.div(expr : RuleExpression) : RuleExpressionBasicRuleExpression = RuleExpressionBasicRuleExpression(expr, this, "/")
-
-
-    // Variables + Variables
-    operator fun Variable.plus(v : Variable) : VariableVariableRuleExpression = VariableVariableRuleExpression(this.name, v.name, "+", subsystemName)
-
-    // Variables - Variables
-    operator fun Variable.minus(v : Variable) : VariableVariableRuleExpression = VariableVariableRuleExpression(this.name, v.name, "-", subsystemName)
-
-    // Variables * Variables
-    operator fun Variable.times(v : Variable) : VariableVariableRuleExpression = VariableVariableRuleExpression(this.name, v.name, "*", subsystemName)
-
-    // Variables / Variables
-    operator fun Variable.div(v : Variable) : VariableVariableRuleExpression = VariableVariableRuleExpression(this.name, v.name, "/", subsystemName)
-
-    // Variables + RuleExpression
-    operator fun Variable.plus(expr : RuleExpression) : VariableRuleExpressionRuleExpression = VariableRuleExpressionRuleExpression(this.name, expr, "+", subsystemName)
-    operator fun RuleExpression.plus(v : Variable) : VariableRuleExpressionRuleExpression = VariableRuleExpressionRuleExpression(v.name, this, "+", subsystemName)
-
-    // Variables - RuleExpression
-    operator fun Variable.minus(expr : RuleExpression) : VariableRuleExpressionRuleExpression = VariableRuleExpressionRuleExpression(this.name, expr, "-", subsystemName)
-    operator fun RuleExpression.minus(v : Variable) : VariableRuleExpressionRuleExpression = VariableRuleExpressionRuleExpression(v.name, this, "-", subsystemName)
-
-    // Variables * RuleExpression
-    operator fun Variable.times(expr : RuleExpression) : VariableRuleExpressionRuleExpression = VariableRuleExpressionRuleExpression(this.name, expr, "*", subsystemName)
-    operator fun RuleExpression.times(v : Variable) : VariableRuleExpressionRuleExpression = VariableRuleExpressionRuleExpression(v.name, this, "*", subsystemName)
-
-    // Variables / RuleExpression
-    operator fun Variable.div(expr : RuleExpression) : VariableRuleExpressionRuleExpression = VariableRuleExpressionRuleExpression(this.name, expr, "/", subsystemName)
-    operator fun RuleExpression.div(v : Variable) : VariableRuleExpressionRuleExpression = VariableRuleExpressionRuleExpression(v.name, this, "/", subsystemName)
-
-    // RuleExpression + RuleExpression
-    operator fun RuleExpression.plus(expr : RuleExpression) : RuleExpressionRuleExpression = RuleExpressionRuleExpression(this, expr, "+")
-
-    // RuleExpression - RuleExpression
-    operator fun RuleExpression.minus(expr : RuleExpression) : RuleExpressionRuleExpression = RuleExpressionRuleExpression(this, expr, "-")
-
-    // RuleExpression * RuleExpression
-    operator fun RuleExpression.times(expr : RuleExpression) : RuleExpressionRuleExpression = RuleExpressionRuleExpression(this, expr, "*")
-
-    // RuleExpression / RuleExpression
-    operator fun RuleExpression.div(expr : RuleExpression) : RuleExpressionRuleExpression = RuleExpressionRuleExpression(this, expr, "/")
 
     fun update(varName : String, value : RuleExpression, preserveType : Boolean = true) {
         actions.add(UpdateAction(varName, value, preserveType))
