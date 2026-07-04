@@ -1130,7 +1130,7 @@ fun evaluateCondition(value : Any, targetValue : Any, typeSensitive : Boolean, o
                 if (value is String && targetValue is Char) {
                     return value >= targetValue.toString()
                 }
-                
+
                 if (value is Char && targetValue is String) {
                     return value.toString() >= targetValue
                 }
@@ -1140,17 +1140,211 @@ fun evaluateCondition(value : Any, targetValue : Any, typeSensitive : Boolean, o
             return false
         }
         "leq" -> {
+            if (value::class == targetValue::class) {
+                when {
+                    value is Number -> {
+                        when {
+                            value is Int && targetValue is Int -> return value <= targetValue
+                            value is Long && targetValue is Long -> return value <= targetValue
+                            value is Byte && targetValue is Byte -> return value <= targetValue
+                            value is Short && targetValue is Short -> return value <= targetValue
+                        }
+                    }
+                    value is String -> {
+                        return value <= targetValue.toString()
+                    }
+                    value is Char -> {
+                        return value <= targetValue.toString().toCharArray()[0]
+                    }
+                    else ->  {
+                        println("$ORANGE[System] - Warning - Could not evaluate condition '$value (${value::class}) <= $targetValue (${targetValue::class})'. " +
+                                "There was no way to evaluate these types. This may be due to type-sensitivity. The result was set to FALSE$ENDCOLOR")
+                        return false
+                    }
+                }
+            } else if(!typeSensitive) {
+                if ((value is Number || isUnsigned(value)) && (targetValue is Number || isUnsigned(targetValue))) {
+                    val valueDouble = toDouble(value)
+                    val targetDouble = toDouble(targetValue)
+                    if (valueDouble > MAX_DOUBLE_PRECISION || targetDouble > MAX_DOUBLE_PRECISION) {
+                        when {
+                            value is Long && targetValue is Long -> return value <= targetValue
+                            value is ULong && targetValue is ULong -> return value <= targetValue
+                            value is ULong && targetValue is Long -> {
+                                if (value > Long.MAX_VALUE.toULong()) {
+                                    return false
+                                } else {
+                                    value.toLong() <= targetValue
+                                }
+                            }
+                            value is Long && targetValue is ULong -> {
+                                if (targetValue > Long.MAX_VALUE.toULong()) {
+                                    return true
+                                } else {
+                                    value <= targetValue.toLong()
+                                }
+                            }
+                            else -> {
+                                println("$ORANGE[System] - Warning - Could not evaluate condition '$value (${value::class}) <= $targetValue (${targetValue::class})'. " +
+                                        "There was no way to evaluate these types. This may be due to type-sensitivity. The result was set to FALSE$ENDCOLOR")
+                                return false
+                            }
+                        }
+                    } else {
+                        valueDouble <= targetDouble
+                    }
+                }
+
+                if (value is String && targetValue is Char) {
+                    return value <= targetValue.toString()
+                }
+
+                if (value is Char && targetValue is String) {
+                    return value.toString() <= targetValue
+                }
+            }
+            println("$ORANGE[System] - Warning - Could not evaluate condition '$value (${value::class}) <= $targetValue (${targetValue::class})'. " +
+                    "There was no way to evaluate these types. This may be due to type-sensitivity. The result was set to FALSE$ENDCOLOR")
             return false
         }
         "gt" -> {
+            if (value::class == targetValue::class) {
+                when {
+                    value is Number -> {
+                        when {
+                            value is Int && targetValue is Int -> return value > targetValue
+                            value is Long && targetValue is Long -> return value > targetValue
+                            value is Byte && targetValue is Byte -> return value > targetValue
+                            value is Short && targetValue is Short -> return value > targetValue
+                        }
+                    }
+                    value is String -> {
+                        return value > targetValue.toString()
+                    }
+                    value is Char -> {
+                        return value > targetValue.toString().toCharArray()[0]
+                    }
+                    else ->  {
+                        println("$ORANGE[System] - Warning - Could not evaluate condition '$value (${value::class}) > $targetValue (${targetValue::class})'. " +
+                                "There was no way to evaluate these types. This may be due to type-sensitivity. The result was set to FALSE$ENDCOLOR")
+                        return false
+                    }
+                }
+            } else if(!typeSensitive) {
+                if ((value is Number || isUnsigned(value)) && (targetValue is Number || isUnsigned(targetValue))) {
+                    val valueDouble = toDouble(value)
+                    val targetDouble = toDouble(targetValue)
+                    if (valueDouble > MAX_DOUBLE_PRECISION || targetDouble > MAX_DOUBLE_PRECISION) {
+                        when {
+                            value is Long && targetValue is Long -> return value > targetValue
+                            value is ULong && targetValue is ULong -> return value > targetValue
+                            value is ULong && targetValue is Long -> {
+                                if (value > Long.MAX_VALUE.toULong()) {
+                                    return true
+                                } else {
+                                    value.toLong() > targetValue
+                                }
+                            }
+                            value is Long && targetValue is ULong -> {
+                                if (targetValue > Long.MAX_VALUE.toULong()) {
+                                    return false
+                                } else {
+                                    value > targetValue.toLong()
+                                }
+                            }
+                            else -> {
+                                println("$ORANGE[System] - Warning - Could not evaluate condition '$value (${value::class}) > $targetValue (${targetValue::class})'. " +
+                                        "There was no way to evaluate these types. This may be due to type-sensitivity. The result was set to FALSE$ENDCOLOR")
+                                return false
+                            }
+                        }
+                    } else {
+                        valueDouble > targetDouble
+                    }
+                }
+
+                if (value is String && targetValue is Char) {
+                    return value > targetValue.toString()
+                }
+
+                if (value is Char && targetValue is String) {
+                    return value.toString() > targetValue
+                }
+            }
+            println("$ORANGE[System] - Warning - Could not evaluate condition '$value (${value::class}) > $targetValue (${targetValue::class})'. " +
+                    "There was no way to evaluate these types. This may be due to type-sensitivity. The result was set to FALSE$ENDCOLOR")
             return false
         }
         "lt" -> {
+            if (value::class == targetValue::class) {
+                when {
+                    value is Number -> {
+                        when {
+                            value is Int && targetValue is Int -> return value < targetValue
+                            value is Long && targetValue is Long -> return value < targetValue
+                            value is Byte && targetValue is Byte -> return value < targetValue
+                            value is Short && targetValue is Short -> return value < targetValue
+                        }
+                    }
+                    value is String -> {
+                        return value < targetValue.toString()
+                    }
+                    value is Char -> {
+                        return value < targetValue.toString().toCharArray()[0]
+                    }
+                    else ->  {
+                        println("$ORANGE[System] - Warning - Could not evaluate condition '$value (${value::class}) < $targetValue (${targetValue::class})'. " +
+                                "There was no way to evaluate these types. This may be due to type-sensitivity. The result was set to FALSE$ENDCOLOR")
+                        return false
+                    }
+                }
+            } else if(!typeSensitive) {
+                if ((value is Number || isUnsigned(value)) && (targetValue is Number || isUnsigned(targetValue))) {
+                    val valueDouble = toDouble(value)
+                    val targetDouble = toDouble(targetValue)
+                    if (valueDouble > MAX_DOUBLE_PRECISION || targetDouble > MAX_DOUBLE_PRECISION) {
+                        when {
+                            value is Long && targetValue is Long -> return value < targetValue
+                            value is ULong && targetValue is ULong -> return value < targetValue
+                            value is ULong && targetValue is Long -> {
+                                if (value > Long.MAX_VALUE.toULong()) {
+                                    return false
+                                } else {
+                                    value.toLong() < targetValue
+                                }
+                            }
+                            value is Long && targetValue is ULong -> {
+                                if (targetValue > Long.MAX_VALUE.toULong()) {
+                                    return true
+                                } else {
+                                    value < targetValue.toLong()
+                                }
+                            }
+                            else -> {
+                                println("$ORANGE[System] - Warning - Could not evaluate condition '$value (${value::class}) < $targetValue (${targetValue::class})'. " +
+                                        "There was no way to evaluate these types. This may be due to type-sensitivity. The result was set to FALSE$ENDCOLOR")
+                                return false
+                            }
+                        }
+                    } else {
+                        valueDouble < targetDouble
+                    }
+                }
+
+                if (value is String && targetValue is Char) {
+                    return value < targetValue.toString()
+                }
+
+                if (value is Char && targetValue is String) {
+                    return value.toString() < targetValue
+                }
+            }
+            println("$ORANGE[System] - Warning - Could not evaluate condition '$value (${value::class}) < $targetValue (${targetValue::class})'. " +
+                    "There was no way to evaluate these types. This may be due to type-sensitivity. The result was set to FALSE$ENDCOLOR")
             return false
         }
         else -> throw Exception("[System] - Error - Could not evaluate RuleCondition. The given operator $operator is not supported. This is likely a backend issue.")
     }
-
 }
 
 interface RuleCondition {
