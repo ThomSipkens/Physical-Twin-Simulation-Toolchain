@@ -564,6 +564,7 @@ class RuleBuilder(val subsystemName : String) {
     }
 
     // Variables + Basic Types
+    // Boolean is only relevant for String + Boolean
     operator fun Variable.plus(inc : Number) : VariableBasicRuleExpression = VariableBasicRuleExpression(this.name, inc, "+", subsystemName)
     operator fun Variable.plus(inc : UByte) : VariableBasicRuleExpression = VariableBasicRuleExpression(this.name, inc, "+", subsystemName)
     operator fun Variable.plus(inc : UShort) : VariableBasicRuleExpression = VariableBasicRuleExpression(this.name, inc, "+", subsystemName)
@@ -571,6 +572,7 @@ class RuleBuilder(val subsystemName : String) {
     operator fun Variable.plus(inc : ULong) : VariableBasicRuleExpression = VariableBasicRuleExpression(this.name, inc, "+", subsystemName)
     operator fun Variable.plus(inc : String) : VariableBasicRuleExpression = VariableBasicRuleExpression(this.name, inc, "+", subsystemName)
     operator fun Variable.plus(inc : Char) : VariableBasicRuleExpression = VariableBasicRuleExpression(this.name, inc, "+", subsystemName)
+    operator fun Variable.plus(inc : Boolean) : VariableBasicRuleExpression = VariableBasicRuleExpression(this.name, inc, "+", subsystemName)
     operator fun Number.plus(v : Variable) : VariableBasicRuleExpression = VariableBasicRuleExpression(v.name, this, "+", subsystemName)
     operator fun UByte.plus(v : Variable) : VariableBasicRuleExpression = VariableBasicRuleExpression(v.name, this, "+", subsystemName)
     operator fun UShort.plus(v : Variable) : VariableBasicRuleExpression = VariableBasicRuleExpression(v.name, this, "+", subsystemName)
@@ -578,6 +580,7 @@ class RuleBuilder(val subsystemName : String) {
     operator fun ULong.plus(v : Variable) : VariableBasicRuleExpression = VariableBasicRuleExpression(v.name, this, "+", subsystemName)
     operator fun String.plus(v : Variable) : VariableBasicRuleExpression = VariableBasicRuleExpression(v.name, this, "+", subsystemName)
     operator fun Char.plus(v : Variable) : VariableBasicRuleExpression = VariableBasicRuleExpression(v.name, this, "+", subsystemName)
+    operator fun Boolean.plus(v : Variable) : VariableBasicRuleExpression = VariableBasicRuleExpression(v.name, this, "+", subsystemName)
 
     // Variables - Basic Types
     operator fun Variable.minus(inc : Number) : VariableBasicRuleExpression = VariableBasicRuleExpression(this.name, inc, "-", subsystemName)
@@ -620,6 +623,7 @@ class RuleBuilder(val subsystemName : String) {
     operator fun ULong.div(v : Variable) : VariableBasicRuleExpression = VariableBasicRuleExpression(v.name, this, "/", subsystemName)
 
     // RuleExpression + Basic Types
+    // Boolean is only relevant for String + Boolean
     operator fun RuleExpression.plus(inc : Number) : RuleExpressionBasicRuleExpression = RuleExpressionBasicRuleExpression(this, inc, "+")
     operator fun RuleExpression.plus(inc : UByte) : RuleExpressionBasicRuleExpression = RuleExpressionBasicRuleExpression(this, inc, "+")
     operator fun RuleExpression.plus(inc : UShort) : RuleExpressionBasicRuleExpression = RuleExpressionBasicRuleExpression(this, inc, "+")
@@ -627,6 +631,7 @@ class RuleBuilder(val subsystemName : String) {
     operator fun RuleExpression.plus(inc : ULong) : RuleExpressionBasicRuleExpression = RuleExpressionBasicRuleExpression(this, inc, "+")
     operator fun RuleExpression.plus(inc : String) : RuleExpressionBasicRuleExpression = RuleExpressionBasicRuleExpression(this, inc, "+")
     operator fun RuleExpression.plus(inc : Char) : RuleExpressionBasicRuleExpression = RuleExpressionBasicRuleExpression(this, inc, "+")
+    operator fun RuleExpression.plus(inc : Boolean) : RuleExpressionBasicRuleExpression = RuleExpressionBasicRuleExpression(this, inc, "+")
     operator fun Number.plus(expr: RuleExpression) : RuleExpressionBasicRuleExpression = RuleExpressionBasicRuleExpression(expr, this, "+")
     operator fun UByte.plus(expr : RuleExpression) : RuleExpressionBasicRuleExpression = RuleExpressionBasicRuleExpression(expr, this, "+")
     operator fun UShort.plus(expr : RuleExpression) : RuleExpressionBasicRuleExpression = RuleExpressionBasicRuleExpression(expr, this, "+")
@@ -634,6 +639,7 @@ class RuleBuilder(val subsystemName : String) {
     operator fun ULong.plus(expr : RuleExpression) : RuleExpressionBasicRuleExpression = RuleExpressionBasicRuleExpression(expr, this, "+")
     operator fun String.plus(expr : RuleExpression) : RuleExpressionBasicRuleExpression = RuleExpressionBasicRuleExpression(expr, this, "+")
     operator fun Char.plus(expr : RuleExpression) : RuleExpressionBasicRuleExpression = RuleExpressionBasicRuleExpression(expr, this, "+")
+    operator fun Boolean.plus(expr : RuleExpression) : RuleExpressionBasicRuleExpression = RuleExpressionBasicRuleExpression(expr, this, "+")
 
     // RuleExpression - Basic Types
     operator fun RuleExpression.minus(inc : Number) : RuleExpressionBasicRuleExpression = RuleExpressionBasicRuleExpression(this, inc, "-")
@@ -716,7 +722,23 @@ class RuleBuilder(val subsystemName : String) {
     // RuleExpression / RuleExpression
     operator fun RuleExpression.div(expr : RuleExpression) : RuleExpressionRuleExpression = RuleExpressionRuleExpression(this, expr, "/")
 
-    // Variable eq Basic. We need an infix because overriding == would require Any? as argument.
+    // RuleCondition + String
+    operator fun RuleCondition.plus(value : String) : RuleConditionBasicRuleExpression = RuleConditionBasicRuleExpression(this, value, "+")
+    operator fun String.plus(value : RuleCondition) : RuleConditionBasicRuleExpression = RuleConditionBasicRuleExpression(value, this, "+")
+
+    // RuleCondition + Variable
+    operator fun RuleCondition.plus(v : Variable) : RuleConditionVarRuleExpression = RuleConditionVarRuleExpression(this, v.name, "+", subsystemName)
+    operator fun Variable.plus(condition : RuleCondition) : RuleConditionVarRuleExpression = RuleConditionVarRuleExpression(condition, this.name, "+", subsystemName)
+
+    // RuleCondition + RuleExpression
+    operator fun RuleCondition.plus(expr : RuleExpression) : RuleConditionRuleExpressionRuleExpression = RuleConditionRuleExpressionRuleExpression(this, expr, "+")
+    operator fun RuleExpression.plus(condition : RuleCondition) : RuleConditionRuleExpressionRuleExpression = RuleConditionRuleExpressionRuleExpression(condition, this, "+")
+
+    // Above this line: Expressions
+    //++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+    // Below this line: Conditions
+
+
     // By doing it with infix, we can check for the right types compile time.
     infix fun Variable.eq(target : Number) : RuleCondition = VarRuleCondition(this.name, target, subsystemName, "eq")
     infix fun Variable.eq(target : UByte) : RuleCondition = VarRuleCondition(this.name, target, subsystemName, "eq")
@@ -932,10 +954,6 @@ class RuleBuilder(val subsystemName : String) {
     infix fun String.lt(target : RuleExpression) : RuleCondition = ExpressionRuleCondition(target, this, "lt")
     infix fun Char.lt(target : RuleExpression) : RuleCondition = ExpressionRuleCondition(target, this, "lt")
     infix fun Boolean.lt(target : RuleExpression) : RuleCondition = ExpressionRuleCondition(target, this, "lt")
-
-    // Above this line: Expressions
-    //++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
-    // Below this line: Conditions
 
     // Variable eq Variable
     infix fun Variable.eq(target : Variable) : RuleCondition = VarVarRuleCondition(this.name, target.name, subsystemName, "eq")
@@ -1949,6 +1967,24 @@ class VariableRuleExpressionRuleExpression(val varName : String, val expression 
 class RuleExpressionRuleExpression(val expr1 : RuleExpression, val expr2 : RuleExpression, val operator : String) : RuleExpression {
     override fun compute(state : State) : Any {
         return computeExpression(expr1.compute(state), expr2.compute(state), operator, state.getOverflowSetting())
+    }
+}
+
+class RuleConditionBasicRuleExpression(val condition : RuleCondition, val value : String, val operator : String) : RuleExpression {
+    override fun compute(state: State): Any {
+        return computeExpression(condition.evaluate(state), value, operator, state.getOverflowSetting())
+    }
+}
+
+class RuleConditionVarRuleExpression(val condition : RuleCondition, val varName : String, val operator: String, val subSystemName: String) : RuleExpression {
+    override fun compute(state : State) : Any {
+        return computeExpression(condition.evaluate(state), state.getValue(varName, subSystemName), operator, state.getOverflowSetting())
+    }
+}
+
+class RuleConditionRuleExpressionRuleExpression(val condition : RuleCondition, val expression : RuleExpression, val operator : String) : RuleExpression {
+    override fun compute(state: State): Any {
+        return computeExpression(condition.evaluate(state), expression.compute(state), operator, state.getOverflowSetting())
     }
 }
 
