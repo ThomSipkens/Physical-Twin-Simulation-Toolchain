@@ -776,6 +776,7 @@ class RuleBuilder(val subsystemName : String) {
     infix fun Boolean.neq(target : Variable) : RuleCondition = VarRuleCondition(target.name, this, subsystemName, "neq")
 
     // Variable geq Basic
+    // Booleans are not included
     infix fun Variable.geq(target : Number) : RuleCondition = VarRuleCondition(this.name, target, subsystemName, "geq")
     infix fun Variable.geq(target : UByte) : RuleCondition = VarRuleCondition(this.name, target, subsystemName, "geq")
     infix fun Variable.geq(target : UShort) : RuleCondition = VarRuleCondition(this.name, target, subsystemName, "geq")
@@ -783,7 +784,6 @@ class RuleBuilder(val subsystemName : String) {
     infix fun Variable.geq(target : ULong) : RuleCondition = VarRuleCondition(this.name, target, subsystemName, "geq")
     infix fun Variable.geq(target : String) : RuleCondition = VarRuleCondition(this.name, target, subsystemName, "geq")
     infix fun Variable.geq(target : Char) : RuleCondition = VarRuleCondition(this.name, target, subsystemName, "geq")
-    infix fun Variable.geq(target : Boolean) : RuleCondition = VarRuleCondition(this.name, target, subsystemName, "geq")
     infix fun Number.geq(target : Variable) : RuleCondition = VarRuleCondition(target.name, this, subsystemName, "geq")
     infix fun UByte.geq(target : Variable) : RuleCondition = VarRuleCondition(target.name, this, subsystemName, "geq")
     infix fun UShort.geq(target : Variable) : RuleCondition = VarRuleCondition(target.name, this, subsystemName, "geq")
@@ -791,9 +791,9 @@ class RuleBuilder(val subsystemName : String) {
     infix fun ULong.geq(target : Variable) : RuleCondition = VarRuleCondition(target.name, this, subsystemName, "geq")
     infix fun String.geq(target : Variable) : RuleCondition = VarRuleCondition(target.name, this, subsystemName, "geq")
     infix fun Char.geq(target : Variable) : RuleCondition = VarRuleCondition(target.name, this, subsystemName, "geq")
-    infix fun Boolean.geq(target : Variable) : RuleCondition = VarRuleCondition(target.name, this, subsystemName, "geq")
 
     // Variable leq Basic
+    // Booleans are not included
     infix fun Variable.leq(target : Number) : RuleCondition = VarRuleCondition(this.name, target, subsystemName, "leq")
     infix fun Variable.leq(target : UByte) : RuleCondition = VarRuleCondition(this.name, target, subsystemName, "leq")
     infix fun Variable.leq(target : UShort) : RuleCondition = VarRuleCondition(this.name, target, subsystemName, "leq")
@@ -801,7 +801,6 @@ class RuleBuilder(val subsystemName : String) {
     infix fun Variable.leq(target : ULong) : RuleCondition = VarRuleCondition(this.name, target, subsystemName, "leq")
     infix fun Variable.leq(target : String) : RuleCondition = VarRuleCondition(this.name, target, subsystemName, "leq")
     infix fun Variable.leq(target : Char) : RuleCondition = VarRuleCondition(this.name, target, subsystemName, "leq")
-    infix fun Variable.leq(target : Boolean) : RuleCondition = VarRuleCondition(this.name, target, subsystemName, "leq")
     infix fun Number.leq(target : Variable) : RuleCondition = VarRuleCondition(target.name, this, subsystemName, "leq")
     infix fun UByte.leq(target : Variable) : RuleCondition = VarRuleCondition(target.name, this, subsystemName, "leq")
     infix fun UShort.leq(target : Variable) : RuleCondition = VarRuleCondition(target.name, this, subsystemName, "leq")
@@ -809,9 +808,9 @@ class RuleBuilder(val subsystemName : String) {
     infix fun ULong.leq(target : Variable) : RuleCondition = VarRuleCondition(target.name, this, subsystemName, "leq")
     infix fun String.leq(target : Variable) : RuleCondition = VarRuleCondition(target.name, this, subsystemName, "leq")
     infix fun Char.leq(target : Variable) : RuleCondition = VarRuleCondition(target.name, this, subsystemName, "leq")
-    infix fun Boolean.leq(target : Variable) : RuleCondition = VarRuleCondition(target.name, this, subsystemName, "leq")
 
     // Variable gt Basic
+    // Booleans are not included
     infix fun Variable.gt(target : Number) : RuleCondition = VarRuleCondition(this.name, target, subsystemName, "gt")
     infix fun Variable.gt(target : UByte) : RuleCondition = VarRuleCondition(this.name, target, subsystemName, "gt")
     infix fun Variable.gt(target : UShort) : RuleCondition = VarRuleCondition(this.name, target, subsystemName, "gt")
@@ -819,7 +818,6 @@ class RuleBuilder(val subsystemName : String) {
     infix fun Variable.gt(target : ULong) : RuleCondition = VarRuleCondition(this.name, target, subsystemName, "gt")
     infix fun Variable.gt(target : String) : RuleCondition = VarRuleCondition(this.name, target, subsystemName, "gt")
     infix fun Variable.gt(target : Char) : RuleCondition = VarRuleCondition(this.name, target, subsystemName, "gt")
-    infix fun Variable.gt(target : Boolean) : RuleCondition = VarRuleCondition(this.name, target, subsystemName, "gt")
     infix fun Number.gt(target : Variable) : RuleCondition = VarRuleCondition(target.name, this, subsystemName, "gt")
     infix fun UByte.gt(target : Variable) : RuleCondition = VarRuleCondition(target.name, this, subsystemName, "gt")
     infix fun UShort.gt(target : Variable) : RuleCondition = VarRuleCondition(target.name, this, subsystemName, "gt")
@@ -827,7 +825,6 @@ class RuleBuilder(val subsystemName : String) {
     infix fun ULong.gt(target : Variable) : RuleCondition = VarRuleCondition(target.name, this, subsystemName, "gt")
     infix fun String.gt(target : Variable) : RuleCondition = VarRuleCondition(target.name, this, subsystemName, "gt")
     infix fun Char.gt(target : Variable) : RuleCondition = VarRuleCondition(target.name, this, subsystemName, "gt")
-    infix fun Boolean.gt(target : Variable) : RuleCondition = VarRuleCondition(target.name, this, subsystemName, "gt")
 
     // Variable lt Basic
     infix fun Variable.lt(target : Number) : RuleCondition = VarRuleCondition(this.name, target, subsystemName, "lt")
@@ -837,7 +834,6 @@ class RuleBuilder(val subsystemName : String) {
     infix fun Variable.lt(target : ULong) : RuleCondition = VarRuleCondition(this.name, target, subsystemName, "lt")
     infix fun Variable.lt(target : String) : RuleCondition = VarRuleCondition(this.name, target, subsystemName, "lt")
     infix fun Variable.lt(target : Char) : RuleCondition = VarRuleCondition(this.name, target, subsystemName, "lt")
-    infix fun Variable.lt(target : Boolean) : RuleCondition = VarRuleCondition(this.name, target, subsystemName, "lt")
     infix fun Number.lt(target : Variable) : RuleCondition = VarRuleCondition(target.name, this, subsystemName, "lt")
     infix fun UByte.lt(target : Variable) : RuleCondition = VarRuleCondition(target.name, this, subsystemName, "lt")
     infix fun UShort.lt(target : Variable) : RuleCondition = VarRuleCondition(target.name, this, subsystemName, "lt")
@@ -845,7 +841,6 @@ class RuleBuilder(val subsystemName : String) {
     infix fun ULong.lt(target : Variable) : RuleCondition = VarRuleCondition(target.name, this, subsystemName, "lt")
     infix fun String.lt(target : Variable) : RuleCondition = VarRuleCondition(target.name, this, subsystemName, "lt")
     infix fun Char.lt(target : Variable) : RuleCondition = VarRuleCondition(target.name, this, subsystemName, "lt")
-    infix fun Boolean.lt(target : Variable) : RuleCondition = VarRuleCondition(target.name, this, subsystemName, "lt")
 
     // RuleExpression eq Basic
     infix fun RuleExpression.eq(target : Number) : RuleCondition = ExpressionRuleCondition(this, target, "eq")
@@ -884,6 +879,7 @@ class RuleBuilder(val subsystemName : String) {
     infix fun Boolean.neq(target : RuleExpression) : RuleCondition = ExpressionRuleCondition(target, this, "neq")
 
     // RuleExpression geq Basic
+    // Booleans are not included
     infix fun RuleExpression.geq(target : Number) : RuleCondition = ExpressionRuleCondition(this, target, "geq")
     infix fun RuleExpression.geq(target : UByte) : RuleCondition = ExpressionRuleCondition(this, target, "geq")
     infix fun RuleExpression.geq(target : UShort) : RuleCondition = ExpressionRuleCondition(this, target, "geq")
@@ -891,7 +887,6 @@ class RuleBuilder(val subsystemName : String) {
     infix fun RuleExpression.geq(target : ULong) : RuleCondition = ExpressionRuleCondition(this, target, "geq")
     infix fun RuleExpression.geq(target : String) : RuleCondition = ExpressionRuleCondition(this, target, "geq")
     infix fun RuleExpression.geq(target : Char) : RuleCondition = ExpressionRuleCondition(this, target, "geq")
-    infix fun RuleExpression.geq(target : Boolean) : RuleCondition = ExpressionRuleCondition(this, target, "geq")
     infix fun Number.geq(target : RuleExpression) : RuleCondition = ExpressionRuleCondition(target, this, "geq")
     infix fun UByte.geq(target : RuleExpression) : RuleCondition = ExpressionRuleCondition(target, this, "geq")
     infix fun UShort.geq(target : RuleExpression) : RuleCondition = ExpressionRuleCondition(target, this, "geq")
@@ -899,9 +894,9 @@ class RuleBuilder(val subsystemName : String) {
     infix fun ULong.geq(target : RuleExpression) : RuleCondition = ExpressionRuleCondition(target, this, "geq")
     infix fun String.geq(target : RuleExpression) : RuleCondition = ExpressionRuleCondition(target, this, "geq")
     infix fun Char.geq(target : RuleExpression) : RuleCondition = ExpressionRuleCondition(target, this, "geq")
-    infix fun Boolean.geq(target : RuleExpression) : RuleCondition = ExpressionRuleCondition(target, this, "geq")
 
     // RuleExpression leq Basic
+    // Booleans are not included
     infix fun RuleExpression.leq(target : Number) : RuleCondition = ExpressionRuleCondition(this, target, "leq")
     infix fun RuleExpression.leq(target : UByte) : RuleCondition = ExpressionRuleCondition(this, target, "leq")
     infix fun RuleExpression.leq(target : UShort) : RuleCondition = ExpressionRuleCondition(this, target, "leq")
@@ -909,7 +904,6 @@ class RuleBuilder(val subsystemName : String) {
     infix fun RuleExpression.leq(target : ULong) : RuleCondition = ExpressionRuleCondition(this, target, "leq")
     infix fun RuleExpression.leq(target : String) : RuleCondition = ExpressionRuleCondition(this, target, "leq")
     infix fun RuleExpression.leq(target : Char) : RuleCondition = ExpressionRuleCondition(this, target, "leq")
-    infix fun RuleExpression.leq(target : Boolean) : RuleCondition = ExpressionRuleCondition(this, target, "leq")
     infix fun Number.leq(target : RuleExpression) : RuleCondition = ExpressionRuleCondition(target, this, "leq")
     infix fun UByte.leq(target : RuleExpression) : RuleCondition = ExpressionRuleCondition(target, this, "leq")
     infix fun UShort.leq(target : RuleExpression) : RuleCondition = ExpressionRuleCondition(target, this, "leq")
@@ -917,9 +911,9 @@ class RuleBuilder(val subsystemName : String) {
     infix fun ULong.leq(target : RuleExpression) : RuleCondition = ExpressionRuleCondition(target, this, "leq")
     infix fun String.leq(target : RuleExpression) : RuleCondition = ExpressionRuleCondition(target, this, "leq")
     infix fun Char.leq(target : RuleExpression) : RuleCondition = ExpressionRuleCondition(target, this, "leq")
-    infix fun Boolean.leq(target : RuleExpression) : RuleCondition = ExpressionRuleCondition(target, this, "leq")
 
     // RuleExpression gt Basic
+    // Booleans are not included
     infix fun RuleExpression.gt(target : Number) : RuleCondition = ExpressionRuleCondition(this, target, "gt")
     infix fun RuleExpression.gt(target : UByte) : RuleCondition = ExpressionRuleCondition(this, target, "gt")
     infix fun RuleExpression.gt(target : UShort) : RuleCondition = ExpressionRuleCondition(this, target, "gt")
@@ -927,7 +921,6 @@ class RuleBuilder(val subsystemName : String) {
     infix fun RuleExpression.gt(target : ULong) : RuleCondition = ExpressionRuleCondition(this, target, "gt")
     infix fun RuleExpression.gt(target : String) : RuleCondition = ExpressionRuleCondition(this, target, "gt")
     infix fun RuleExpression.gt(target : Char) : RuleCondition = ExpressionRuleCondition(this, target, "gt")
-    infix fun RuleExpression.gt(target : Boolean) : RuleCondition = ExpressionRuleCondition(this, target, "gt")
     infix fun Number.gt(target : RuleExpression) : RuleCondition = ExpressionRuleCondition(target, this, "gt")
     infix fun UByte.gt(target : RuleExpression) : RuleCondition = ExpressionRuleCondition(target, this, "gt")
     infix fun UShort.gt(target : RuleExpression) : RuleCondition = ExpressionRuleCondition(target, this, "gt")
@@ -935,9 +928,9 @@ class RuleBuilder(val subsystemName : String) {
     infix fun ULong.gt(target : RuleExpression) : RuleCondition = ExpressionRuleCondition(target, this, "gt")
     infix fun String.gt(target : RuleExpression) : RuleCondition = ExpressionRuleCondition(target, this, "gt")
     infix fun Char.gt(target : RuleExpression) : RuleCondition = ExpressionRuleCondition(target, this, "gt")
-    infix fun Boolean.gt(target : RuleExpression) : RuleCondition = ExpressionRuleCondition(target, this, "gt")
 
     // RuleExpression lt Basic
+    // Booleans are not included
     infix fun RuleExpression.lt(target : Number) : RuleCondition = ExpressionRuleCondition(this, target, "lt")
     infix fun RuleExpression.lt(target : UByte) : RuleCondition = ExpressionRuleCondition(this, target, "lt")
     infix fun RuleExpression.lt(target : UShort) : RuleCondition = ExpressionRuleCondition(this, target, "lt")
@@ -945,7 +938,6 @@ class RuleBuilder(val subsystemName : String) {
     infix fun RuleExpression.lt(target : ULong) : RuleCondition = ExpressionRuleCondition(this, target, "lt")
     infix fun RuleExpression.lt(target : String) : RuleCondition = ExpressionRuleCondition(this, target, "lt")
     infix fun RuleExpression.lt(target : Char) : RuleCondition = ExpressionRuleCondition(this, target, "lt")
-    infix fun RuleExpression.lt(target : Boolean) : RuleCondition = ExpressionRuleCondition(this, target, "lt")
     infix fun Number.lt(target : RuleExpression) : RuleCondition = ExpressionRuleCondition(target, this, "lt")
     infix fun UByte.lt(target : RuleExpression) : RuleCondition = ExpressionRuleCondition(target, this, "lt")
     infix fun UShort.lt(target : RuleExpression) : RuleCondition = ExpressionRuleCondition(target, this, "lt")
@@ -953,7 +945,6 @@ class RuleBuilder(val subsystemName : String) {
     infix fun ULong.lt(target : RuleExpression) : RuleCondition = ExpressionRuleCondition(target, this, "lt")
     infix fun String.lt(target : RuleExpression) : RuleCondition = ExpressionRuleCondition(target, this, "lt")
     infix fun Char.lt(target : RuleExpression) : RuleCondition = ExpressionRuleCondition(target, this, "lt")
-    infix fun Boolean.lt(target : RuleExpression) : RuleCondition = ExpressionRuleCondition(target, this, "lt")
 
     // Variable eq Variable
     infix fun Variable.eq(target : Variable) : RuleCondition = VarVarRuleCondition(this.name, target.name, subsystemName, "eq")
@@ -1045,6 +1036,8 @@ class RuleBuilder(val subsystemName : String) {
     // RuleCondition neq RuleCondition
     infix fun RuleCondition.neq(target : RuleCondition) : RuleCondition = RuleConditionRuleCondition(this, target, "neq")
 
+    // Boolean only operators
+
     // Variable and bool
     infix fun Variable.and(target : Boolean) : RuleCondition = VarRuleCondition(this.name, target, subsystemName, "and")
     infix fun Boolean.and(target : Variable) : RuleCondition = VarRuleCondition(target.name, this, subsystemName, "and")
@@ -1052,14 +1045,6 @@ class RuleBuilder(val subsystemName : String) {
     // Variable or bool
     infix fun Variable.or(target : Boolean) : RuleCondition = VarRuleCondition(this.name, target, subsystemName, "or")
     infix fun Boolean.or(target : Variable) : RuleCondition = VarRuleCondition(target.name, this, subsystemName, "or")
-
-    // Variable and RuleExpression
-    infix fun Variable.and(target : RuleExpression) : RuleCondition = VarExpressionRuleCondition(this.name, target, subsystemName, "and")
-    infix fun RuleExpression.and(target : Variable) : RuleCondition = VarExpressionRuleCondition(target.name, this, subsystemName, "and")
-
-    // Variable or RuleExpression
-    infix fun Variable.or(target : RuleExpression) : RuleCondition = VarExpressionRuleCondition(this.name, target, subsystemName, "or")
-    infix fun RuleExpression.or(target : Variable) : RuleCondition = VarExpressionRuleCondition(target.name, this, subsystemName, "or")
 
     // Variable and RuleCondition
     infix fun Variable.and(target : RuleCondition) : RuleCondition = RuleConditionVarRuleCondition(target, this.name, subsystemName, "and")
@@ -1074,28 +1059,6 @@ class RuleBuilder(val subsystemName : String) {
 
     // Variable or Variable
     infix fun Variable.or(target : Variable) : RuleCondition = VarVarRuleCondition(this.name, target.name, subsystemName, "or")
-
-    // RuleExpression and Bool
-    infix fun RuleExpression.and(target : Boolean) : RuleCondition = ExpressionRuleCondition(this, target, "and")
-    infix fun Boolean.and(target : RuleExpression) : RuleCondition = ExpressionRuleCondition(target, this, "and")
-
-    // RuleExpression or bool
-    infix fun RuleExpression.or(target : Boolean) : RuleCondition = ExpressionRuleCondition(this, target, "or")
-    infix fun Boolean.or(target : RuleExpression) : RuleCondition = ExpressionRuleCondition(target, this, "or")
-
-    // RuleExpression and RuleCondition
-    infix fun RuleExpression.and(target : RuleCondition) : RuleCondition = RuleConditionRuleExpressionRuleCondition(target, this, "and")
-    infix fun RuleCondition.and(target : RuleExpression) : RuleCondition = RuleConditionRuleExpressionRuleCondition(this, target, "and")
-
-    // RuleExpression or RuleCondition
-    infix fun RuleExpression.or(target : RuleCondition) : RuleCondition = RuleConditionRuleExpressionRuleCondition(target, this, "or")
-    infix fun RuleCondition.or(target : RuleExpression) : RuleCondition = RuleConditionRuleExpressionRuleCondition(this, target, "or")
-
-    // RuleExpression and RuleExpression
-    infix fun RuleExpression.and(target : RuleExpression) : RuleCondition = ExpressionExpressionRuleCondition(this, target, "and")
-
-    // RuleExpression or RuleExpression
-    infix fun RuleExpression.or(target : RuleExpression) : RuleCondition = ExpressionExpressionRuleCondition(this, target, "or")
 
     // RuleCondition and RuleCondition
     infix fun RuleCondition.and(target : RuleCondition) : RuleCondition = RuleConditionRuleCondition(this, target, "and")
@@ -1439,6 +1402,20 @@ fun evaluateCondition(value : Any, targetValue : Any, typeSensitive : Boolean, o
             }
             throw Exception("[System] - Error - Could not evaluate condition '$value (${value::class}) < $targetValue (${targetValue::class})'. " +
                     "There was no way to evaluate these types. This may be due to type-sensitivity.")
+        }
+        "and" -> {
+            if (value is Boolean && targetValue is Boolean) {
+                return value && targetValue
+            }
+            throw Exception("[System] - Error - Could not evaluate condition '$value (${value::class}) and $targetValue (${targetValue::class})'. " +
+                    "There was no way to evaluate these types. This operation is Boolean only (or a representative that can evaluate into a Boolean.")
+        }
+        "or" -> {
+            if (value is Boolean && targetValue is Boolean) {
+                return value || targetValue
+            }
+            throw Exception("[System] - Error - Could not evaluate condition '$value (${value::class}) or $targetValue (${targetValue::class})'. " +
+                    "There was no way to evaluate these types. This operation is Boolean only (or a representative that can evaluate into a Boolean.")
         }
         else -> throw Exception("[System] - Error - Could not evaluate RuleCondition. The given operator $operator is not supported. This is likely a backend issue.")
     }
@@ -2041,8 +2018,9 @@ class ActionsBuilder(val subsystemName: String) {
         update(varName, BasicRuleExpression(value), preserveType)
     }
 
+    // Here we pick Condition, because Expressions cannot be a boolean.
     fun update(varName : String, value : Boolean, preserveType : Boolean = true) {
-        update(varName, BasicRuleExpression(value), preserveType)
+        update(varName, DefaultRuleCondition(value), preserveType)
     }
 
     fun build(): MutableList<UpdateAction> {
