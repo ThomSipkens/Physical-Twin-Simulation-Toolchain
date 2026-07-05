@@ -37,6 +37,7 @@ import kotlinx.coroutines.sync.withLock
 import java.util.Collections
 import kotlin.collections.mutableListOf
 import kotlin.math.abs
+import kotlin.random.Random
 import kotlin.reflect.KClass
 import kotlin.reflect.full.isSubclassOf
 import kotlin.system.exitProcess
@@ -76,7 +77,7 @@ class DTEmulator(val properties : EmulatorProperties, val protocol : EmulatorPro
                         for (syst in system.subSystems) {
                             for (rule in syst.rules) {
                                 if (rule.ruleCondition.evaluate(state)) {
-                                    for (action in rule.ruleUpdate.actions) {
+                                    for (action in rule.ruleUpdate.updates.actions) {
                                         when (action) {
                                             is UpdateExpressionAction -> {
                                                 val computation = action.update.compute(state)
@@ -85,6 +86,21 @@ class DTEmulator(val properties : EmulatorProperties, val protocol : EmulatorPro
                                             is UpdateConditionAction -> {
                                                 val computation = action.update.evaluate(state)
                                                 updateStash.add(StashedUpdate(action.varName, computation, syst.name, action.preserveType))
+                                            }
+                                        }
+                                    }
+                                    for (selection in rule.ruleUpdate.updates.selections) {
+                                        val updates = selection.select()
+                                        for (action in updates) {
+                                            when (action) {
+                                                is UpdateExpressionAction -> {
+                                                    val computation = action.update.compute(state)
+                                                    updateStash.add(StashedUpdate(action.varName, computation, syst.name, action.preserveType))
+                                                }
+                                                is UpdateConditionAction -> {
+                                                    val computation = action.update.evaluate(state)
+                                                    updateStash.add(StashedUpdate(action.varName, computation, syst.name, action.preserveType))
+                                                }
                                             }
                                         }
                                     }
@@ -1073,7 +1089,8 @@ class RuleBuilder(val subsystemName : String) {
     fun not(target : RuleExpression) = NotExpressionRuleCondition(target)
 
     fun not(target : RuleCondition) = NotConditionRuleCondition(target)
-    fun build() : SystemRule{
+
+    fun build() : SystemRule {
         return SystemRule(conditionBuilder.build(), RuleUpdate(actionsBuilder.build()))
     }
 }
@@ -1177,14 +1194,14 @@ fun evaluateCondition(value : Any, targetValue : Any, typeSensitive : Boolean, o
                                 if (value > Long.MAX_VALUE.toULong()) {
                                     return true
                                 } else {
-                                    value.toLong() >= targetValue
+                                    return value.toLong() >= targetValue
                                 }
                             }
                             value is Long && targetValue is ULong -> {
                                 if (targetValue > Long.MAX_VALUE.toULong()) {
                                     return false
                                 } else {
-                                    value >= targetValue.toLong()
+                                    return value >= targetValue.toLong()
                                 }
                             }
                             else -> {
@@ -1193,7 +1210,7 @@ fun evaluateCondition(value : Any, targetValue : Any, typeSensitive : Boolean, o
                             }
                         }
                     } else {
-                        valueDouble >= targetDouble
+                        return valueDouble >= targetDouble
                     }
                 }
 
@@ -1242,14 +1259,14 @@ fun evaluateCondition(value : Any, targetValue : Any, typeSensitive : Boolean, o
                                 if (value > Long.MAX_VALUE.toULong()) {
                                     return false
                                 } else {
-                                    value.toLong() <= targetValue
+                                    return value.toLong() <= targetValue
                                 }
                             }
                             value is Long && targetValue is ULong -> {
                                 if (targetValue > Long.MAX_VALUE.toULong()) {
                                     return true
                                 } else {
-                                    value <= targetValue.toLong()
+                                    return value <= targetValue.toLong()
                                 }
                             }
                             else -> {
@@ -1258,7 +1275,7 @@ fun evaluateCondition(value : Any, targetValue : Any, typeSensitive : Boolean, o
                             }
                         }
                     } else {
-                        valueDouble <= targetDouble
+                        return valueDouble <= targetDouble
                     }
                 }
 
@@ -1307,14 +1324,14 @@ fun evaluateCondition(value : Any, targetValue : Any, typeSensitive : Boolean, o
                                 if (value > Long.MAX_VALUE.toULong()) {
                                     return true
                                 } else {
-                                    value.toLong() > targetValue
+                                    return value.toLong() > targetValue
                                 }
                             }
                             value is Long && targetValue is ULong -> {
                                 if (targetValue > Long.MAX_VALUE.toULong()) {
                                     return false
                                 } else {
-                                    value > targetValue.toLong()
+                                    return value > targetValue.toLong()
                                 }
                             }
                             else -> {
@@ -1323,7 +1340,7 @@ fun evaluateCondition(value : Any, targetValue : Any, typeSensitive : Boolean, o
                             }
                         }
                     } else {
-                        valueDouble > targetDouble
+                        return valueDouble > targetDouble
                     }
                 }
 
@@ -1372,14 +1389,14 @@ fun evaluateCondition(value : Any, targetValue : Any, typeSensitive : Boolean, o
                                 if (value > Long.MAX_VALUE.toULong()) {
                                     return false
                                 } else {
-                                    value.toLong() < targetValue
+                                    return value.toLong() < targetValue
                                 }
                             }
                             value is Long && targetValue is ULong -> {
                                 if (targetValue > Long.MAX_VALUE.toULong()) {
                                     return true
                                 } else {
-                                    value < targetValue.toLong()
+                                    return value < targetValue.toLong()
                                 }
                             }
                             else -> {
@@ -1388,7 +1405,7 @@ fun evaluateCondition(value : Any, targetValue : Any, typeSensitive : Boolean, o
                             }
                         }
                     } else {
-                        valueDouble < targetDouble
+                        return valueDouble < targetDouble
                     }
                 }
 
@@ -1965,7 +1982,7 @@ class RuleConditionRuleExpressionRuleExpression(val condition : RuleCondition, v
     }
 }
 
-class RuleUpdate(val actions : MutableList<UpdateAction>) {
+class RuleUpdate(val updates : Actions) {
 }
 
 class SystemRule(val ruleCondition: RuleCondition, val ruleUpdate: RuleUpdate) {
@@ -1977,6 +1994,7 @@ class SubSystem(val name : String, val internalVars : MutableList<SubsystemPrope
 
 class ActionsBuilder(val subsystemName: String) {
     private val actions = mutableListOf<UpdateAction>()
+    private val selectionBuilders = mutableListOf<SelectBuilder>()
 
     fun update(varName : String, value : RuleExpression, preserveType : Boolean = true) {
         actions.add(UpdateExpressionAction(varName, value, preserveType))
@@ -2023,22 +2041,146 @@ class ActionsBuilder(val subsystemName: String) {
         update(varName, DefaultRuleCondition(value), preserveType)
     }
 
-    fun build(): MutableList<UpdateAction> {
-        return actions
+    fun select(range : IntRange = 1..1, seed : Long? = null, init : SelectBuilder.() -> Unit) {
+        val selectBuilder = SelectBuilder(range, seed, subsystemName)
+        selectBuilder.init()
+        selectionBuilders.add(selectBuilder)
+    }
+
+    fun select(amount : Int, seed : Long? = null, init : SelectBuilder.() -> Unit) {
+        val selectBuilder = SelectBuilder(amount..amount, seed, subsystemName)
+        selectBuilder.init()
+        selectionBuilders.add(selectBuilder)
+    }
+
+    fun build(): Actions {
+        val selections : List<Selection> = selectionBuilders.map { it.build() }
+        return Actions(actions, selections)
     }
 }
+
+class Actions(val actions : List<UpdateAction>, val selections : List<Selection>)
 
 interface UpdateAction {
     val varName : String
     val update : Any
     val preserveType : Boolean
+    val weight : Double
 }
 
-class UpdateExpressionAction(override val varName : String, override val update : RuleExpression, override val preserveType : Boolean) : UpdateAction
+class UpdateExpressionAction(override val varName : String, override val update : RuleExpression, override val preserveType : Boolean, override val weight : Double = 1.0) : UpdateAction
 
-class UpdateConditionAction(override val varName : String, override val update : RuleCondition, override val preserveType: Boolean) : UpdateAction
+class UpdateConditionAction(override val varName : String, override val update : RuleCondition, override val preserveType: Boolean, override val weight : Double = 1.0) : UpdateAction
 
 class StashedUpdate(val varname : String, val computation : Any, val scope : String, val preserveType: Boolean)
+
+class Selection(val range : IntRange, val seed : Long?, val options : MutableList<UpdateAction>) {
+    private val random : Random =
+        if (seed == null) {
+            Random.Default
+        } else {
+            Random(seed)
+        }
+
+    init {
+
+        require(range.last < options.size) {
+            "[System] - Error - Could not parse selection. The range/amount given ($range) exceeds the amount of given updates."
+        }
+
+        require(range.first > 0) {
+            "[System] - Error - Could not parse selection. The range/amount given was less than 0."
+        }
+    }
+
+    fun select() : MutableList<UpdateAction> {
+        val actions = mutableListOf<UpdateAction>()
+        val amount = range.random(random)
+        val remainingOptions = options.toMutableList()
+
+        repeat(amount) {
+            val weights = mutableListOf<Double>()
+            val totalWeight : Double
+            var currentWeight = 0.0
+
+            for (option in remainingOptions) {
+                currentWeight += option.weight
+                weights.add(currentWeight)
+            }
+            totalWeight = currentWeight
+
+            val chosenWeight = random.nextDouble() * totalWeight
+            val chosenIndex = weights.binarySearch(chosenWeight)
+            val actualIndex : Int
+
+            // Transform according to Kotlins negative return
+            if (chosenIndex < 0) {
+                actualIndex = -(chosenIndex + 1)
+            } else {
+                actualIndex = chosenIndex
+            }
+
+            actions.add(remainingOptions[actualIndex])
+            remainingOptions.remove(remainingOptions[actualIndex])
+
+            weights.clear()
+        }
+        return actions
+    }
+}
+
+class SelectBuilder(val range : IntRange, val seed : Long?, val subsystemName: String) {
+    private val options = mutableListOf<UpdateAction>()
+
+    fun update(varName : String, value : RuleExpression, weight : Double, preserveType : Boolean = true) {
+        options.add(UpdateExpressionAction(varName, value, preserveType, weight))
+    }
+
+    fun update(varName : String, value : RuleCondition, weight : Double, preserveType : Boolean = true) {
+        options.add(UpdateConditionAction(varName, value, preserveType, weight))
+    }
+
+    fun update(varName : String, value : Variable, weight : Double, preserveType : Boolean = true) {
+        update(varName, VariableRuleExpression(value, subsystemName), weight, preserveType)
+    }
+
+    fun update(varName : String, value : Number, weight : Double, preserveType : Boolean = true) {
+        update(varName, BasicRuleExpression(value), weight, preserveType)
+    }
+
+    fun update(varName : String, value : UByte, weight : Double, preserveType : Boolean = true) {
+        update(varName, BasicRuleExpression(value), weight, preserveType)
+    }
+
+    fun update(varName : String, value : UShort, weight : Double, preserveType : Boolean = true) {
+        update(varName, BasicRuleExpression(value), weight, preserveType)
+    }
+
+    fun update(varName : String, value : UInt, weight : Double, preserveType : Boolean = true) {
+        update(varName, BasicRuleExpression(value), weight, preserveType)
+    }
+
+    fun update(varName : String, value : ULong, weight : Double, preserveType : Boolean = true) {
+        update(varName, BasicRuleExpression(value), weight, preserveType)
+    }
+
+    fun update(varName : String, value : String, weight : Double, preserveType : Boolean = true) {
+        update(varName, BasicRuleExpression(value), weight, preserveType)
+    }
+
+    fun update(varName : String, value : Char, weight : Double, preserveType : Boolean = true) {
+        update(varName, BasicRuleExpression(value), weight, preserveType)
+    }
+
+    // Here we pick Condition, because Expressions cannot be a boolean.
+    fun update(varName : String, value : Boolean, weight : Double, preserveType : Boolean = true) {
+        update(varName, DefaultRuleCondition(value), weight, preserveType)
+    }
+
+    fun build() : Selection{
+        return Selection(range, seed, options)
+    }
+}
 
 class SettingsBuilder() {
     var overflowsettings : Feedback = Feedback.WARNINGS
@@ -2197,7 +2339,7 @@ fun getTypeCompatibleValue(var1 : Any, var2 : Any, overflowSetting : Feedback) :
             } else {
                 // No need to warn for overflows. We just translate the types and whatever happens is accepted.
                 // Therefore, we say we checked when in fact, we didn't.
-                convertNumberTypes(var1, var2, true, overflowSetting)
+                return convertNumberTypes(var1, var2, true, overflowSetting)
             }
         }
 

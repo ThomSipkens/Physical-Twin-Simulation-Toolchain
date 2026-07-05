@@ -89,8 +89,7 @@ fun main() {
                         // Also, the functions are defined in a way that it may throw errors if you don't use parentesis
                         // correctly within the condition.
                         condition {
-                            evaluate((v("i") eq 0.0 eq not(v("i"))))
-                            evaluate()
+                            evaluate((v("i") eq 0.0))
                         }
                         // Here we can assume AND between the lines, unlike the condition
                         // Expressions are always evaluated from left to right, unless parenthesis are introduced.
@@ -98,18 +97,32 @@ fun main() {
                         // We do a sanity check to eliminate those that can only be checked compile-time.
                         // If it somehow passes this Kotlin will throw an error when running into this at run-time.
                         action {
-                            update("j", v("j") leq v("l") + 4)
+                            update("j", v("j") + 1.0)
                         }
 
                     }
 
                     rule {
                         condition {
-                            evaluate((v("j") eq 2.0))
+                            evaluate((v("i") eq 1.0))
                         }
 
                         action {
-                            update("j", v("i") + (v("i") eq v("j") eq v("l")))
+                            update("j", 0.0)
+                            update("i", 0.0)
+                        }
+                    }
+
+                    rule {
+                        condition {
+                            evaluate((v("j") geq 2.0))
+                        }
+
+                        action {
+                            select(1) {
+                                update("i", 0, weight = 9.0)
+                                update("i", 1, weight = 1.0)
+                            }
                         }
                     }
                 }
