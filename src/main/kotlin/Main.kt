@@ -11,6 +11,7 @@ fun main() {
                 observeVar("sensor1", 1.5)  // Double
                 observeVar("sensor2", true) // Boolean
 
+
                 // observeVar("sensor3", 0.8f) // Float
 
                 // // When inference may get it wrong OR for documentation clarity
@@ -70,12 +71,14 @@ fun main() {
             sharedVar("i", 0)
 
             sharedVar("j", 0)
-            sharedStringVar("k", "HELLO WORLD")
+            sharedVar("k", 0)
+            sharedVar("l", 0)
+
             cooldown(3000)
 
             subsystem("A") {
                 // Available only to the subsystem, not exposed to the outside world
-                internalVar("l", 0)
+                //internalVar("l", 0)
 
                 // Rules that will be evaluated and executed every step. This is based on the previous state
                 // It is important to consider when state updates may take place. What if they happen during evaluation?
@@ -97,34 +100,27 @@ fun main() {
                         // We do a sanity check to eliminate those that can only be checked compile-time.
                         // If it somehow passes this Kotlin will throw an error when running into this at run-time.
                         action {
-                            update("j", v("j") + 1.0)
+                            select(1) {
+                                update("j", v("j") + 1, weight = 3.0)
+                                update("k", v("k") + 1, weight = 2.0)
+                                update("l", v("l") + 1, weight = 1.0)
+                            }
                         }
 
                     }
 
                     rule {
                         condition {
-                            evaluate((v("i") eq 1.0))
+                            evaluate((v("l") eq 2.0))
                         }
 
                         action {
                             update("j", 0.0)
-                            update("i", 0.0)
+                            update("k", 0.0)
+                            update("l", 0.0)
                         }
                     }
 
-                    rule {
-                        condition {
-                            evaluate((v("j") geq 2.0))
-                        }
-
-                        action {
-                            select(1) {
-                                update("i", 0, weight = 9.0)
-                                update("i", 1, weight = 1.0)
-                            }
-                        }
-                    }
                 }
             }
 

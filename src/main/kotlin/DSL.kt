@@ -2084,11 +2084,11 @@ class Selection(val range : IntRange, val seed : Long?, val options : MutableLis
 
     init {
 
-        require(range.last < options.size) {
+        require(range.last <= options.size) {
             "[System] - Error - Could not parse selection. The range/amount given ($range) exceeds the amount of given updates."
         }
 
-        require(range.first > 0) {
+        require(range.first >= 0) {
             "[System] - Error - Could not parse selection. The range/amount given was less than 0."
         }
     }
