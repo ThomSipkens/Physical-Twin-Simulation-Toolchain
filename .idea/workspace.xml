@@ -5,6 +5,52 @@
   </component>
   <component name="ChangeListManager">
     <list default="true" id="3676ba03-3307-46cd-b6c2-bb72465e42ec" name="Changes" comment="">
+      <change afterPath="$PROJECT_DIR$/src/main/kotlin/emulator/DTEmulator.kt" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/src/main/kotlin/emulator/EmulatorBuilder.kt" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/src/main/kotlin/emulator/StashedUpdate.kt" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/src/main/kotlin/emulator/state/Assignment.kt" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/src/main/kotlin/emulator/state/State.kt" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/src/main/kotlin/properties/Actuators.kt" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/src/main/kotlin/properties/DTProperty.kt" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/src/main/kotlin/properties/EmulatorProperties.kt" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/src/main/kotlin/properties/Observables.kt" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/src/main/kotlin/properties/PropertiesBuilder.kt" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/src/main/kotlin/protocols/EmulatorProtocol.kt" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/src/main/kotlin/protocols/Protocol.kt" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/src/main/kotlin/protocols/ProtocolBuilder.kt" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/src/main/kotlin/protocols/ProtocolType.kt" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/src/main/kotlin/protocols/mqtt/Broker.kt" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/src/main/kotlin/protocols/mqtt/BrokerBuilder.kt" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/src/main/kotlin/protocols/mqtt/Payload.kt" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/src/main/kotlin/protocols/mqtt/PayloadBuilder.kt" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/src/main/kotlin/protocols/mqtt/PayloadType.kt" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/src/main/kotlin/protocols/websockets/WebSocketBuilder.kt" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/src/main/kotlin/settings/EmulatorSettings.kt" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/src/main/kotlin/settings/Feedback.kt" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/src/main/kotlin/settings/Settings.kt" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/src/main/kotlin/settings/SettingsBuilder.kt" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/src/main/kotlin/system/EmulatorSystem.kt" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/src/main/kotlin/system/SubSystem.kt" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/src/main/kotlin/system/SubSystemBuilder.kt" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/src/main/kotlin/system/SystemBuilder.kt" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/src/main/kotlin/system/rules/Helper.kt" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/src/main/kotlin/system/rules/RuleBuilder.kt" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/src/main/kotlin/system/rules/RuleUpdate.kt" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/src/main/kotlin/system/rules/RulesBuilder.kt" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/src/main/kotlin/system/rules/SystemRule.kt" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/src/main/kotlin/system/rules/UpdateAction.kt" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/src/main/kotlin/system/rules/Variable.kt" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/src/main/kotlin/system/rules/actions/Actions.kt" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/src/main/kotlin/system/rules/actions/ActionsBuilder.kt" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/src/main/kotlin/system/rules/actions/Computation.kt" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/src/main/kotlin/system/rules/actions/RuleExpression.kt" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/src/main/kotlin/system/rules/actions/selections/SelectBuilder.kt" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/src/main/kotlin/system/rules/actions/selections/Selection.kt" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/src/main/kotlin/system/rules/conditions/ConditionBuilder.kt" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/src/main/kotlin/system/rules/conditions/Evaluation.kt" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/src/main/kotlin/system/rules/conditions/RuleCondition.kt" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/src/main/kotlin/util/Constants.kt" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/src/main/kotlin/util/Helper.kt" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/src/main/kotlin/DSL.kt" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/kotlin/DSL.kt" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/src/main/kotlin/Main.kt" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/kotlin/Main.kt" afterDir="false" />
@@ -18,6 +64,16 @@
     <projectState path="$PROJECT_DIR$">
       <ProjectState />
     </projectState>
+  </component>
+  <component name="FileTemplateManagerImpl">
+    <option name="RECENT_TEMPLATES">
+      <list>
+        <option value="Kotlin File" />
+        <option value="Kotlin Interface" />
+        <option value="Kotlin Enum" />
+        <option value="Kotlin Class" />
+      </list>
+    </option>
   </component>
   <component name="Git.Settings">
     <option name="RECENT_GIT_ROOT_PATH" value="$PROJECT_DIR$" />
@@ -42,25 +98,30 @@
     <option name="hideEmptyMiddlePackages" value="true" />
     <option name="showLibraryContents" value="true" />
   </component>
-  <component name="PropertiesComponent"><![CDATA[{
-  "keyToString": {
-    "Gradle.Build DSLPrototype.executor": "Run",
-    "Gradle.DSLPrototype [:com.github.thomSipkens.MainKt.main()].executor": "Run",
-    "Kotlin.MainKt.executor": "Coverage",
-    "ModuleVcsDetector.initialDetectionPerformed": "true",
-    "RunOnceActivity.ShowReadmeOnStart": "true",
-    "RunOnceActivity.TerminalTabsStorage.copyFrom.TerminalArrangementManager.252": "true",
-    "RunOnceActivity.git.unshallow": "true",
-    "RunOnceActivity.typescript.service.memoryLimit.init": "true",
-    "codeWithMe.voiceChat.enabledByDefault": "false",
-    "git-widget-placeholder": "master",
-    "kotlin-language-version-configured": "true",
-    "last_opened_file_path": "C:/Users/Thom/IdeaProjects/Kotlin/DSLPrototype",
-    "nodejs_package_manager_path": "npm",
-    "settings.editor.selected.configurable": "advanced.settings",
-    "vue.rearranger.settings.migration": "true"
+  <component name="PropertiesComponent">{
+  &quot;keyToString&quot;: {
+    &quot;Gradle.Build DSLPrototype.executor&quot;: &quot;Run&quot;,
+    &quot;Gradle.DSLPrototype [:com.github.thomSipkens.MainKt.main()].executor&quot;: &quot;Run&quot;,
+    &quot;Kotlin.MainKt.executor&quot;: &quot;Coverage&quot;,
+    &quot;ModuleVcsDetector.initialDetectionPerformed&quot;: &quot;true&quot;,
+    &quot;RunOnceActivity.ShowReadmeOnStart&quot;: &quot;true&quot;,
+    &quot;RunOnceActivity.TerminalTabsStorage.copyFrom.TerminalArrangementManager.252&quot;: &quot;true&quot;,
+    &quot;RunOnceActivity.git.unshallow&quot;: &quot;true&quot;,
+    &quot;RunOnceActivity.typescript.service.memoryLimit.init&quot;: &quot;true&quot;,
+    &quot;codeWithMe.voiceChat.enabledByDefault&quot;: &quot;false&quot;,
+    &quot;git-widget-placeholder&quot;: &quot;master&quot;,
+    &quot;kotlin-language-version-configured&quot;: &quot;true&quot;,
+    &quot;last_opened_file_path&quot;: &quot;C:/Users/Thom/IdeaProjects/Kotlin/DSLPrototype&quot;,
+    &quot;nodejs_package_manager_path&quot;: &quot;npm&quot;,
+    &quot;settings.editor.selected.configurable&quot;: &quot;advanced.settings&quot;,
+    &quot;vue.rearranger.settings.migration&quot;: &quot;true&quot;
   }
-}]]></component>
+}</component>
+  <component name="RecentsManager">
+    <key name="K2MoveDeclarationsDialog.RECENT_PACKAGE_KEY">
+      <recent name="com.github.thomSipkens.system.rules.actions.selections" />
+    </key>
+  </component>
   <component name="TaskManager">
     <task active="true" id="Default" summary="Default task">
       <changelist id="3676ba03-3307-46cd-b6c2-bb72465e42ec" name="Changes" comment="" />
@@ -97,7 +158,9 @@
       <workItem from="1783172613476" duration="1062000" />
       <workItem from="1783174488610" duration="3800000" />
       <workItem from="1783261023410" duration="10128000" />
-      <workItem from="1783340699535" duration="2506000" />
+      <workItem from="1783340699535" duration="5913000" />
+      <workItem from="1783423202803" duration="2076000" />
+      <workItem from="1783604645214" duration="6061000" />
     </task>
     <servers />
   </component>

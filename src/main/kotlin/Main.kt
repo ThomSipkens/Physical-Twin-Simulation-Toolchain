@@ -1,7 +1,6 @@
 package com.github.thomSipkens
 
-import java.util.Date
-import kotlin.time.Instant
+import com.github.thomSipkens.emulator.emulator
 
 fun main() {
     emulator {
@@ -74,7 +73,7 @@ fun main() {
             sharedVar("k", 0)
             sharedVar("l", 0)
 
-            cooldown(3000)
+            cooldown(1000)
 
             subsystem("A") {
                 // Available only to the subsystem, not exposed to the outside world
@@ -92,7 +91,7 @@ fun main() {
                         // Also, the functions are defined in a way that it may throw errors if you don't use parentesis
                         // correctly within the condition.
                         condition {
-                            evaluate((v("i") eq 0.0))
+                            evaluate(v("i") eq 0.0)
                         }
                         // Here we can assume AND between the lines, unlike the condition
                         // Expressions are always evaluated from left to right, unless parenthesis are introduced.
@@ -117,7 +116,7 @@ fun main() {
                         action {
                             update("j", 0.0)
                             update("k", 0.0)
-                            update("l", 0.0)
+                            update("l", 0.0, preserveType = false)
                         }
                     }
 
@@ -128,12 +127,11 @@ fun main() {
 
 
             }
-
             // Should we suppress errors/warning anywhere?
         }
 
         settings {
-            overflowFeedback(Feedback.NONE)
+            overflowFeedback(Feedback.WARNINGS)
         }
     }.start()
 }
