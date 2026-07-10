@@ -1,6 +1,7 @@
 package com.github.thomSipkens
 
 import com.github.thomSipkens.emulator.emulator
+import com.github.thomSipkens.settings.Feedback
 
 fun main() {
     emulator {

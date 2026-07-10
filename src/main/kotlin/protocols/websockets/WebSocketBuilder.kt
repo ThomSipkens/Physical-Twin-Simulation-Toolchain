@@ -1,5 +1,7 @@
 package com.github.thomSipkens.protocols.websockets
 
+import com.github.thomSipkens.protocols.WebSocketProtocol
+
 class WebSocketBuilder() {
     var url : String = "ws://localhost:8080/test"
     var port : Int = 8080

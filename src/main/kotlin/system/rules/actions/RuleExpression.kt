@@ -1,7 +1,9 @@
-package com.github.thomSipkens.system.rules.expressions
+package com.github.thomSipkens.system.rules.actions
 
-import com.github.thomSipkens.State
-import com.github.thomSipkens.Variable
+import com.github.thomSipkens.system.rules.Variable
+import com.github.thomSipkens.system.rules.conditions.RuleCondition
+import com.github.thomSipkens.emulator.state.State
+import com.github.thomSipkens.system.rules.expressions.computeExpression
 
 sealed interface RuleExpression {
     // The compute function does not only compute the value of the expression, it also performs multiple checks to ensure that the variable
@@ -37,13 +39,23 @@ class RuleExpressionBasicRuleExpression(val expression : RuleExpression, val val
 
 class VariableVariableRuleExpression(val v1 : String, val v2 : String, val operator : String, val subsystemName: String) : RuleExpression {
     override fun compute(state : State) : Any {
-        return computeExpression(state.getValue(v1, subsystemName), state.getValue(v2, subsystemName), operator, state.getOverflowSetting())
+        return computeExpression(
+            state.getValue(v1, subsystemName),
+            state.getValue(v2, subsystemName),
+            operator,
+            state.getOverflowSetting()
+        )
     }
 }
 
 class VariableRuleExpressionRuleExpression(val varName : String, val expression : RuleExpression, val operator : String, val subsystemName: String) : RuleExpression {
     override fun compute(state : State) : Any {
-        return computeExpression(state.getValue(varName, subsystemName), expression.compute(state), operator, state.getOverflowSetting())
+        return computeExpression(
+            state.getValue(varName, subsystemName),
+            expression.compute(state),
+            operator,
+            state.getOverflowSetting()
+        )
     }
 }
 
@@ -61,12 +73,22 @@ class RuleConditionBasicRuleExpression(val condition : RuleCondition, val value 
 
 class RuleConditionVarRuleExpression(val condition : RuleCondition, val varName : String, val operator: String, val subSystemName: String) : RuleExpression {
     override fun compute(state : State) : Any {
-        return computeExpression(condition.evaluate(state), state.getValue(varName, subSystemName), operator, state.getOverflowSetting())
+        return computeExpression(
+            condition.evaluate(state),
+            state.getValue(varName, subSystemName),
+            operator,
+            state.getOverflowSetting()
+        )
     }
 }
 
 class RuleConditionRuleExpressionRuleExpression(val condition : RuleCondition, val expression : RuleExpression, val operator : String) : RuleExpression {
     override fun compute(state: State): Any {
-        return computeExpression(condition.evaluate(state), expression.compute(state), operator, state.getOverflowSetting())
+        return computeExpression(
+            condition.evaluate(state),
+            expression.compute(state),
+            operator,
+            state.getOverflowSetting()
+        )
     }
 }

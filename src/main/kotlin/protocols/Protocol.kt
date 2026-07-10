@@ -1,8 +1,7 @@
 package com.github.thomSipkens.protocols
 
-import com.github.thomSipkens.Broker
-import com.github.thomSipkens.Payload
-import com.github.thomSipkens.ProtocolType
+import com.github.thomSipkens.protocols.mqtt.Broker
+import com.github.thomSipkens.protocols.mqtt.Payload
 
 sealed interface Protocol {
     val type : ProtocolType

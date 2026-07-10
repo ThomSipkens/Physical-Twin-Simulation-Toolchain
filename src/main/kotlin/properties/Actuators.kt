@@ -1,7 +1,5 @@
 package com.github.thomSipkens.properties
 
-import com.github.thomSipkens.GeneralProperty
-
 //TODO ensure that you cannot define types that are not accepted
 class Actuators() {
     internal val actuatorList = mutableListOf<GeneralProperty>()

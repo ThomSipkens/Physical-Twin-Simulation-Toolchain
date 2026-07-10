@@ -1,8 +1,7 @@
 package com.github.thomSipkens.protocols
 
-import com.github.thomSipkens.MQTTBuilder
-import com.github.thomSipkens.ProtocolType
-import com.github.thomSipkens.WebSocketBuilder
+import com.github.thomSipkens.protocols.mqtt.MQTTBuilder
+import com.github.thomSipkens.protocols.websockets.WebSocketBuilder
 
 class ProtocolBuilder() {
     private val mqttBuilder = MQTTBuilder()

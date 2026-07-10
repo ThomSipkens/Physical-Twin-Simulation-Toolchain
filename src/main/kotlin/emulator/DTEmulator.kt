@@ -1,18 +1,11 @@
 package com.github.thomSipkens.emulator
 
-import com.github.thomSipkens.EmulatorProperties
-import com.github.thomSipkens.EmulatorProtocol
-import com.github.thomSipkens.EmulatorSettings
-import com.github.thomSipkens.EmulatorSystem
-import com.github.thomSipkens.StashedUpdate
-import com.github.thomSipkens.State
-import com.github.thomSipkens.UpdateConditionAction
-import com.github.thomSipkens.UpdateExpressionAction
 import com.github.thomSipkens.emulator.state.State
 import com.github.thomSipkens.properties.EmulatorProperties
 import com.github.thomSipkens.protocols.EmulatorProtocol
 import com.github.thomSipkens.settings.EmulatorSettings
 import com.github.thomSipkens.system.EmulatorSystem
+import com.github.thomSipkens.system.rules.SystemRule
 import com.github.thomSipkens.system.rules.UpdateConditionAction
 import com.github.thomSipkens.system.rules.UpdateExpressionAction
 import com.github.thomSipkens.util.ENDCOLOR

@@ -1,8 +1,8 @@
 package com.github.thomSipkens.system.rules.conditions
 
-import com.github.thomSipkens.isUnsigned
-import com.github.thomSipkens.toDouble
+import com.github.thomSipkens.system.rules.toDouble
 import com.github.thomSipkens.util.MAX_DOUBLE_PRECISION
+import com.github.thomSipkens.util.isUnsigned
 
 fun evaluateCondition(value : Any, targetValue : Any, typeSensitive : Boolean, operator : String) : Boolean {
     when (operator) {

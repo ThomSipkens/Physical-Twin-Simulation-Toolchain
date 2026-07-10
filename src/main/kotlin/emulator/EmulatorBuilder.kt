@@ -1,9 +1,9 @@
 package com.github.thomSipkens.emulator
 
-import com.github.thomSipkens.PropertiesBuilder
-import com.github.thomSipkens.ProtocolBuilder
-import com.github.thomSipkens.SettingsBuilder
-import com.github.thomSipkens.SystemBuilder
+import com.github.thomSipkens.properties.PropertiesBuilder
+import com.github.thomSipkens.protocols.ProtocolBuilder
+import com.github.thomSipkens.settings.SettingsBuilder
+import com.github.thomSipkens.system.SystemBuilder
 
 class EmulatorBuilder() {
     private val propertiesBuilder = PropertiesBuilder()

@@ -1,5 +1,8 @@
 package com.github.thomSipkens.system.rules
 
+import com.github.thomSipkens.system.rules.conditions.RuleCondition
+import com.github.thomSipkens.system.rules.actions.RuleExpression
+
 sealed interface UpdateAction {
     val varName : String
     val update : Any

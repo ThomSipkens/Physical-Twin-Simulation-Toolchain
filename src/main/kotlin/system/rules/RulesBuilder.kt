@@ -1,8 +1,5 @@
 package com.github.thomSipkens.system.rules
 
-import com.github.thomSipkens.RuleBuilder
-import com.github.thomSipkens.SystemRule
-
 class RulesBuilder(val subsystemName : String) {
     private val rules = mutableListOf<SystemRule>()
 

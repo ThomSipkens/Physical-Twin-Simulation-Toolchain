@@ -1,6 +1,8 @@
 package com.github.thomSipkens.system.rules
 
-import com.github.thomSipkens.Feedback
+import com.github.thomSipkens.settings.Feedback
+import com.github.thomSipkens.util.ENDCOLOR
+import com.github.thomSipkens.util.ORANGE
 
 fun toDouble(var1 : Any) : Double {
     return when (var1) {

@@ -1,8 +1,5 @@
 package com.github.thomSipkens.settings
 
-import com.github.thomSipkens.Feedback
-import com.github.thomSipkens.Settings
-
 class SettingsBuilder() {
     var overflowsettings : Feedback = Feedback.WARNINGS
 

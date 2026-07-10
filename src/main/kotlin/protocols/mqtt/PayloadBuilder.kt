@@ -1,8 +1,5 @@
 package com.github.thomSipkens.protocols.mqtt
 
-import com.github.thomSipkens.Payload
-import com.github.thomSipkens.PayloadType
-
 class PayloadBuilder() {
     var type : PayloadType = PayloadType.PLAINTEXT
     var cooldown : Long = 5000

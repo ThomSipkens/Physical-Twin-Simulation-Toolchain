@@ -1,5 +1,6 @@
 package com.github.thomSipkens.system.rules.actions.selections
 
+import com.github.thomSipkens.system.rules.UpdateAction
 import kotlin.random.Random
 
 class Selection(val range : IntRange, val seed : Long?, val options : MutableList<UpdateAction>) {

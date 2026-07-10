@@ -1,8 +1,5 @@
 package com.github.thomSipkens.system.rules.conditions
 
-import com.github.thomSipkens.DefaultRuleCondition
-import com.github.thomSipkens.RuleCondition
-
 class ConditionBuilder(val subsystemName : String) {
     private var ruleCondition : RuleCondition = DefaultRuleCondition(true)
 

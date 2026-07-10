@@ -1,8 +1,5 @@
 package com.github.thomSipkens.properties
 
-import com.github.thomSipkens.Actuators
-import com.github.thomSipkens.Observables
-
 class PropertiesBuilder() {
 
     private val observables = Observables()

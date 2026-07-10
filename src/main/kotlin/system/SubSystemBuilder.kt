@@ -1,8 +1,7 @@
 package com.github.thomSipkens.system
 
-import com.github.thomSipkens.RulesBuilder
-import com.github.thomSipkens.SubSystem
-import com.github.thomSipkens.SubsystemProperty
+import com.github.thomSipkens.properties.SubsystemProperty
+import com.github.thomSipkens.system.rules.RulesBuilder
 
 class SubSystemBuilder(val subSystemName : String) {
     private val rulesBuilder = RulesBuilder(subSystemName)

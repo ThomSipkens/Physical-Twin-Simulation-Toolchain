@@ -1,9 +1,5 @@
 package com.github.thomSipkens.properties
 
-import com.github.thomSipkens.BrokerBuilder
-import com.github.thomSipkens.MQTTProtocol
-import com.github.thomSipkens.PayloadBuilder
-
 sealed interface DTProperty {
     fun getName() : String
     fun getValue() : Any
@@ -73,22 +69,5 @@ class SubsystemProperty(name : String, value : Any, systemName : String) : DTPro
 
     fun getSystemName() : String {
         return propertySystemName;
-    }
-}
-
-class MQTTBuilder() {
-    private val brokerBuilder = BrokerBuilder()
-    private val payloadBuilder = PayloadBuilder()
-
-    fun broker(init : BrokerBuilder.() -> Unit) {
-        brokerBuilder.init()
-    }
-
-    fun payload(init: PayloadBuilder.() -> Unit) {
-        payloadBuilder.init()
-    }
-
-    fun build() : MQTTProtocol {
-        return MQTTProtocol(brokerBuilder.build(), payloadBuilder.build())
     }
 }

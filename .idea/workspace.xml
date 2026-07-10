@@ -5,55 +5,46 @@
   </component>
   <component name="ChangeListManager">
     <list default="true" id="3676ba03-3307-46cd-b6c2-bb72465e42ec" name="Changes" comment="">
-      <change afterPath="$PROJECT_DIR$/src/main/kotlin/emulator/DTEmulator.kt" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/src/main/kotlin/emulator/EmulatorBuilder.kt" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/src/main/kotlin/emulator/StashedUpdate.kt" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/src/main/kotlin/emulator/state/Assignment.kt" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/src/main/kotlin/emulator/state/State.kt" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/src/main/kotlin/properties/Actuators.kt" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/src/main/kotlin/properties/DTProperty.kt" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/src/main/kotlin/properties/EmulatorProperties.kt" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/src/main/kotlin/properties/Observables.kt" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/src/main/kotlin/properties/PropertiesBuilder.kt" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/src/main/kotlin/protocols/EmulatorProtocol.kt" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/src/main/kotlin/protocols/Protocol.kt" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/src/main/kotlin/protocols/ProtocolBuilder.kt" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/src/main/kotlin/protocols/ProtocolType.kt" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/src/main/kotlin/protocols/mqtt/Broker.kt" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/src/main/kotlin/protocols/mqtt/BrokerBuilder.kt" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/src/main/kotlin/protocols/mqtt/Payload.kt" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/src/main/kotlin/protocols/mqtt/PayloadBuilder.kt" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/src/main/kotlin/protocols/mqtt/PayloadType.kt" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/src/main/kotlin/protocols/websockets/WebSocketBuilder.kt" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/src/main/kotlin/settings/EmulatorSettings.kt" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/src/main/kotlin/settings/Feedback.kt" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/src/main/kotlin/settings/Settings.kt" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/src/main/kotlin/settings/SettingsBuilder.kt" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/src/main/kotlin/system/EmulatorSystem.kt" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/src/main/kotlin/system/SubSystem.kt" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/src/main/kotlin/system/SubSystemBuilder.kt" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/src/main/kotlin/system/SystemBuilder.kt" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/src/main/kotlin/system/rules/Helper.kt" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/src/main/kotlin/system/rules/RuleBuilder.kt" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/src/main/kotlin/system/rules/RuleUpdate.kt" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/src/main/kotlin/system/rules/RulesBuilder.kt" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/src/main/kotlin/system/rules/SystemRule.kt" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/src/main/kotlin/system/rules/UpdateAction.kt" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/src/main/kotlin/system/rules/Variable.kt" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/src/main/kotlin/system/rules/actions/Actions.kt" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/src/main/kotlin/system/rules/actions/ActionsBuilder.kt" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/src/main/kotlin/system/rules/actions/Computation.kt" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/src/main/kotlin/system/rules/actions/RuleExpression.kt" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/src/main/kotlin/system/rules/actions/selections/SelectBuilder.kt" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/src/main/kotlin/system/rules/actions/selections/Selection.kt" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/src/main/kotlin/system/rules/conditions/ConditionBuilder.kt" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/src/main/kotlin/system/rules/conditions/Evaluation.kt" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/src/main/kotlin/system/rules/conditions/RuleCondition.kt" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/src/main/kotlin/util/Constants.kt" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/src/main/kotlin/util/Helper.kt" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/src/main/kotlin/protocols/mqtt/MQTTBuilder.kt" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/kotlin/DSL.kt" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/kotlin/DSL.kt" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/src/main/kotlin/Main.kt" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/kotlin/Main.kt" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/kotlin/emulator/DTEmulator.kt" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/kotlin/emulator/DTEmulator.kt" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/kotlin/emulator/EmulatorBuilder.kt" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/kotlin/emulator/EmulatorBuilder.kt" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/kotlin/emulator/state/State.kt" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/kotlin/emulator/state/State.kt" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/kotlin/properties/Actuators.kt" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/kotlin/properties/Actuators.kt" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/kotlin/properties/DTProperty.kt" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/kotlin/properties/DTProperty.kt" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/kotlin/properties/EmulatorProperties.kt" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/kotlin/properties/EmulatorProperties.kt" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/kotlin/properties/Observables.kt" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/kotlin/properties/Observables.kt" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/kotlin/properties/PropertiesBuilder.kt" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/kotlin/properties/PropertiesBuilder.kt" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/kotlin/protocols/EmulatorProtocol.kt" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/kotlin/protocols/EmulatorProtocol.kt" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/kotlin/protocols/Protocol.kt" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/kotlin/protocols/Protocol.kt" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/kotlin/protocols/ProtocolBuilder.kt" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/kotlin/protocols/ProtocolBuilder.kt" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/kotlin/protocols/mqtt/BrokerBuilder.kt" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/kotlin/protocols/mqtt/BrokerBuilder.kt" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/kotlin/protocols/mqtt/Payload.kt" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/kotlin/protocols/mqtt/Payload.kt" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/kotlin/protocols/mqtt/PayloadBuilder.kt" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/kotlin/protocols/mqtt/PayloadBuilder.kt" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/kotlin/protocols/websockets/WebSocketBuilder.kt" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/kotlin/protocols/websockets/WebSocketBuilder.kt" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/kotlin/settings/EmulatorSettings.kt" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/kotlin/settings/EmulatorSettings.kt" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/kotlin/settings/Settings.kt" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/kotlin/settings/Settings.kt" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/kotlin/settings/SettingsBuilder.kt" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/kotlin/settings/SettingsBuilder.kt" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/kotlin/system/EmulatorSystem.kt" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/kotlin/system/EmulatorSystem.kt" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/kotlin/system/SubSystem.kt" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/kotlin/system/SubSystem.kt" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/kotlin/system/SubSystemBuilder.kt" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/kotlin/system/SubSystemBuilder.kt" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/kotlin/system/SystemBuilder.kt" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/kotlin/system/SystemBuilder.kt" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/kotlin/system/rules/Helper.kt" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/kotlin/system/rules/Helper.kt" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/kotlin/system/rules/RuleBuilder.kt" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/kotlin/system/rules/RuleBuilder.kt" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/kotlin/system/rules/RuleUpdate.kt" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/kotlin/system/rules/RuleUpdate.kt" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/kotlin/system/rules/RulesBuilder.kt" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/kotlin/system/rules/RulesBuilder.kt" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/kotlin/system/rules/SystemRule.kt" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/kotlin/system/rules/SystemRule.kt" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/kotlin/system/rules/UpdateAction.kt" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/kotlin/system/rules/UpdateAction.kt" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/kotlin/system/rules/actions/Actions.kt" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/kotlin/system/rules/actions/Actions.kt" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/kotlin/system/rules/actions/ActionsBuilder.kt" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/kotlin/system/rules/actions/ActionsBuilder.kt" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/kotlin/system/rules/actions/Computation.kt" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/kotlin/system/rules/actions/Computation.kt" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/kotlin/system/rules/actions/RuleExpression.kt" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/kotlin/system/rules/actions/RuleExpression.kt" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/kotlin/system/rules/actions/selections/SelectBuilder.kt" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/kotlin/system/rules/actions/selections/SelectBuilder.kt" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/kotlin/system/rules/actions/selections/Selection.kt" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/kotlin/system/rules/actions/selections/Selection.kt" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/kotlin/system/rules/conditions/ConditionBuilder.kt" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/kotlin/system/rules/conditions/ConditionBuilder.kt" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/kotlin/system/rules/conditions/Evaluation.kt" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/kotlin/system/rules/conditions/Evaluation.kt" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/kotlin/system/rules/conditions/RuleCondition.kt" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/kotlin/system/rules/conditions/RuleCondition.kt" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -160,7 +151,8 @@
       <workItem from="1783261023410" duration="10128000" />
       <workItem from="1783340699535" duration="5913000" />
       <workItem from="1783423202803" duration="2076000" />
-      <workItem from="1783604645214" duration="6061000" />
+      <workItem from="1783604645214" duration="6144000" />
+      <workItem from="1783685088273" duration="1987000" />
     </task>
     <servers />
   </component>

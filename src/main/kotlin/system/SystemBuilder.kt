@@ -1,8 +1,6 @@
 package com.github.thomSipkens.system
 
-import com.github.thomSipkens.SubSystem
-import com.github.thomSipkens.SubSystemBuilder
-import com.github.thomSipkens.SystemProperty
+import com.github.thomSipkens.properties.SystemProperty
 
 class SystemBuilder() {
     private val subSystemBuilders = mutableListOf<SubSystemBuilder>()

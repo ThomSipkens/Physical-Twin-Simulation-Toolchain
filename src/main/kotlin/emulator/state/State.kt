@@ -71,8 +71,6 @@ class State(val properties : EmulatorProperties, val system : EmulatorSystem, va
                 is SubsystemProperty -> {
                     scope == property.getSystemName()
                 }
-                else -> throw Exception("[State] - Error - Could not verify the scope of variable $name. An incorrect PropertyType was stored in the environment. " +
-                        "This is a backend issue.")
             }
         } else {
             throw Exception("[State] - Error - Could not retrieve value of variable $name. There was no definition for this variable.")

@@ -1,11 +1,13 @@
 package com.github.thomSipkens.system.rules.actions
 
-import com.github.thomSipkens.SelectBuilder
-import com.github.thomSipkens.UpdateAction
-import com.github.thomSipkens.UpdateConditionAction
-import com.github.thomSipkens.UpdateExpressionAction
-import com.github.thomSipkens.Variable
+import com.github.thomSipkens.system.rules.UpdateAction
+import com.github.thomSipkens.system.rules.UpdateConditionAction
+import com.github.thomSipkens.system.rules.UpdateExpressionAction
+import com.github.thomSipkens.system.rules.Variable
+import com.github.thomSipkens.system.rules.actions.selections.SelectBuilder
 import com.github.thomSipkens.system.rules.actions.selections.Selection
+import com.github.thomSipkens.system.rules.conditions.DefaultRuleCondition
+import com.github.thomSipkens.system.rules.conditions.RuleCondition
 
 class ActionsBuilder(val subsystemName: String) {
     private val actions = mutableListOf<UpdateAction>()

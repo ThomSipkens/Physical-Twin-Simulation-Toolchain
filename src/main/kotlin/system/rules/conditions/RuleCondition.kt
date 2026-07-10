@@ -1,7 +1,7 @@
 package com.github.thomSipkens.system.rules.conditions
 
-import com.github.thomSipkens.RuleExpression
-import com.github.thomSipkens.State
+import com.github.thomSipkens.system.rules.actions.RuleExpression
+import com.github.thomSipkens.emulator.state.State
 
 sealed interface RuleCondition {
     var typeSensitive : Boolean

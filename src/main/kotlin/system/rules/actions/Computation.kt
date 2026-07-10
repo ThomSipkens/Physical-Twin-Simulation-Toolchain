@@ -1,10 +1,13 @@
 package com.github.thomSipkens.system.rules.expressions
 
-import com.github.thomSipkens.Feedback
-import com.github.thomSipkens.safeComputeInt
-import com.github.thomSipkens.safeComputeLong
-import com.github.thomSipkens.toInt
-import com.github.thomSipkens.toLong
+import com.github.thomSipkens.settings.Feedback
+import com.github.thomSipkens.system.rules.toInt
+import com.github.thomSipkens.system.rules.toLong
+import com.github.thomSipkens.util.ENDCOLOR
+import com.github.thomSipkens.util.MAX_DOUBLE_PRECISION
+import com.github.thomSipkens.util.MAX_FLOAT_PRECISION
+import com.github.thomSipkens.util.ORANGE
+import com.github.thomSipkens.util.isUnsigned
 import kotlin.math.abs
 
 // Smart casting is both our enemy and friend in this method. We have to use it properly otherwise the computations

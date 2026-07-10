@@ -1,6 +1,14 @@
 package com.github.thomSipkens.system.rules.actions.selections
 
-import com.github.thomSipkens.Variable
+import com.github.thomSipkens.system.rules.UpdateAction
+import com.github.thomSipkens.system.rules.UpdateConditionAction
+import com.github.thomSipkens.system.rules.UpdateExpressionAction
+import com.github.thomSipkens.system.rules.Variable
+import com.github.thomSipkens.system.rules.actions.BasicRuleExpression
+import com.github.thomSipkens.system.rules.actions.RuleExpression
+import com.github.thomSipkens.system.rules.actions.VariableRuleExpression
+import com.github.thomSipkens.system.rules.conditions.DefaultRuleCondition
+import com.github.thomSipkens.system.rules.conditions.RuleCondition
 
 class SelectBuilder(val range : IntRange, val seed : Long?, val subsystemName: String) {
     private val options = mutableListOf<UpdateAction>()
