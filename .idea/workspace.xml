@@ -5,9 +5,18 @@
   </component>
   <component name="ChangeListManager">
     <list default="true" id="3676ba03-3307-46cd-b6c2-bb72465e42ec" name="Changes" comment="">
+      <change afterPath="$PROJECT_DIR$/PTDSL/src/main/kotlin/com/github/ThomSipkens/Util.kt" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/PTDSL/src/main/kotlin/com/github/ThomSipkens/emulator/EmulatorBuilder.kt" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/PTDSL/src/main/kotlin/com/github/ThomSipkens/emulator/EmulatorComponent.kt" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/PTDSL/src/main/kotlin/com/github/ThomSipkens/properties/ActuatorsBuilder.kt" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/PTDSL/src/main/kotlin/com/github/ThomSipkens/properties/ObservablesBuilder.kt" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/PTDSL/src/main/kotlin/com/github/ThomSipkens/properties/PropertiesBuilder.kt" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/PTDSL/src/main/kotlin/com/github/ThomSipkens/properties/PropertiesComponent.kt" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/PTDSL/src/main/kotlin/com/github/ThomSipkens/properties/Property.kt" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/.idea/gradle.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/gradle.xml" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/build.gradle.kts" beforeDir="false" afterPath="$PROJECT_DIR$/build.gradle.kts" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/settings.gradle.kts" beforeDir="false" afterPath="$PROJECT_DIR$/settings.gradle.kts" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/kotlin/DSL.kt" beforeDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -22,9 +31,9 @@
   <component name="FileTemplateManagerImpl">
     <option name="RECENT_TEMPLATES">
       <list>
-        <option value="Kotlin File" />
         <option value="Kotlin Interface" />
         <option value="Kotlin Enum" />
+        <option value="Kotlin File" />
         <option value="Kotlin Class" />
       </list>
     </option>
@@ -67,12 +76,14 @@
     "kotlin-language-version-configured": "true",
     "last_opened_file_path": "C:/Users/Thom/IdeaProjects/Kotlin/PTEmulator",
     "nodejs_package_manager_path": "npm",
+    "onboarding.tips.debug.path": "C:/Users/Thom/IdeaProjects/Kotlin/PTEmulator/PTEngine/src/main/java/com/github/ThomSipkens/Main.java",
     "settings.editor.selected.configurable": "advanced.settings",
     "vue.rearranger.settings.migration": "true"
   }
 }]]></component>
   <component name="RecentsManager">
     <key name="K2MoveDeclarationsDialog.RECENT_PACKAGE_KEY">
+      <recent name="com.github.ThomSipkens" />
       <recent name="com.github.thomSipkens.system.rules.actions.selections" />
     </key>
   </component>
@@ -119,7 +130,7 @@
       <workItem from="1783687342918" duration="130000" />
       <workItem from="1784033139748" duration="4580000" />
       <workItem from="1784202396505" duration="907000" />
-      <workItem from="1784203357640" duration="117000" />
+      <workItem from="1784203357640" duration="9368000" />
     </task>
     <servers />
   </component>
@@ -136,6 +147,22 @@
         </entry>
       </map>
     </option>
+  </component>
+  <component name="XDebuggerManager">
+    <breakpoint-manager>
+      <breakpoints>
+        <line-breakpoint enabled="true" type="java-line">
+          <url>file://$PROJECT_DIR$/PTDSL/src/main/kotlin/com/github/ThomSipkens/Main.java</url>
+          <line>13</line>
+          <option name="timeStamp" value="1" />
+        </line-breakpoint>
+        <line-breakpoint enabled="true" type="java-line">
+          <url>file://$PROJECT_DIR$/PTEngine/src/main/kotlin/com/github/ThomSipkens/Main.java</url>
+          <line>13</line>
+          <option name="timeStamp" value="2" />
+        </line-breakpoint>
+      </breakpoints>
+    </breakpoint-manager>
   </component>
   <component name="XSLT-Support.FileAssociations.UIState">
     <expand />
