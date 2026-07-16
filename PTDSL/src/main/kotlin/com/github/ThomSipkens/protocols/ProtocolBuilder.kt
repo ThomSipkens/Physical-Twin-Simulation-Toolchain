@@ -1,10 +1,12 @@
 package com.github.ThomSipkens.protocols
 
+import com.github.ThomSipkens.DSLTag
 import com.github.ThomSipkens.protocols.mqtt.MQTTBuilder
 import com.github.ThomSipkens.protocols.mqtt.MQTTProtocol
 import com.github.ThomSipkens.protocols.websockets.WebsocketBuilder
 import com.github.ThomSipkens.protocols.websockets.WebsocketProtocol
 
+@DSLTag
 sealed interface Protocols {
     fun MQTT(init : MQTTProtocol.() -> Unit)
     fun websocket(init : WebsocketProtocol.() -> Unit)

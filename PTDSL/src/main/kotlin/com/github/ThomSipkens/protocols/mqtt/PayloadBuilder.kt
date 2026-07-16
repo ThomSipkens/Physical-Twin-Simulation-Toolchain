@@ -1,5 +1,8 @@
 package com.github.ThomSipkens.protocols.mqtt
 
+import com.github.ThomSipkens.DSLTag
+
+@DSLTag
 sealed interface Payload {
     fun plainText()
     fun singleJSON()

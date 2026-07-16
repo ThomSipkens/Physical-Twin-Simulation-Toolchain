@@ -1,7 +1,9 @@
 package com.github.ThomSipkens.protocols.mqtt
 
+import com.github.ThomSipkens.DSLTag
 import com.github.ThomSipkens.protocols.MQTTComponent
 
+@DSLTag
 sealed interface MQTTProtocol {
     fun broker(init: Broker.() -> Unit)
     fun payload(init: Payload.() -> Unit)

@@ -5,6 +5,8 @@ import com.github.ThomSipkens.properties.Properties
 import com.github.ThomSipkens.properties.PropertiesBuilder
 import com.github.ThomSipkens.protocols.ProtocolBuilder
 import com.github.ThomSipkens.protocols.Protocols
+import com.github.ThomSipkens.settings.Settings
+import com.github.ThomSipkens.settings.SettingsBuilder
 
 @DSLTag
 sealed interface Emulator {

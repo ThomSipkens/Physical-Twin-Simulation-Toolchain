@@ -1,5 +1,8 @@
 package com.github.ThomSipkens.protocols.mqtt
 
+import com.github.ThomSipkens.DSLTag
+
+@DSLTag
 sealed interface Broker {
     fun local()
     fun custom(host : String, port : Int)

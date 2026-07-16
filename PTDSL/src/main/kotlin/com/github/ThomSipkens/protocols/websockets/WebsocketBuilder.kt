@@ -1,9 +1,11 @@
 package com.github.ThomSipkens.protocols.websockets
 
+import com.github.ThomSipkens.DSLTag
 import com.github.ThomSipkens.ENDCOLOR
 import com.github.ThomSipkens.ORANGE
 import com.github.ThomSipkens.protocols.WebSocketComponent
 
+@DSLTag
 sealed interface WebsocketProtocol {
     fun local(appendix : String, customPort : Int)
     fun custom(customUrl : String, customPort : Int)
