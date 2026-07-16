@@ -1,5 +1,7 @@
 package com.github.thomSipkens
 
+// Kept in this legacy code because finding the right imports was difficult and badly documented for MQTT and websockets
+
 import com.hivemq.client.mqtt.mqtt3.Mqtt3Client
 import com.hivemq.client.mqtt.mqtt3.message.publish.Mqtt3Publish
 import io.ktor.server.application.install
