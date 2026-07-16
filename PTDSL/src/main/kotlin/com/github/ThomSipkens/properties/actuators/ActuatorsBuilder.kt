@@ -1,6 +1,7 @@
-package com.github.ThomSipkens.properties
+package com.github.ThomSipkens.properties.actuators
 
 import com.github.ThomSipkens.DSLTag
+import com.github.ThomSipkens.properties.ActuateProperty
 
 @DSLTag
 sealed interface Actuators {

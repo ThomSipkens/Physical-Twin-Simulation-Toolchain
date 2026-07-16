@@ -3,6 +3,8 @@ package com.github.ThomSipkens.emulator
 import com.github.ThomSipkens.DSLTag
 import com.github.ThomSipkens.properties.Properties
 import com.github.ThomSipkens.properties.PropertiesBuilder
+import com.github.ThomSipkens.protocols.ProtocolBuilder
+import com.github.ThomSipkens.protocols.Protocols
 
 @DSLTag
 sealed interface Emulator {

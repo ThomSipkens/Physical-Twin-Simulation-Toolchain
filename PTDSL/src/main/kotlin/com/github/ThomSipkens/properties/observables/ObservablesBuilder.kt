@@ -1,6 +1,7 @@
-package com.github.ThomSipkens.properties
+package com.github.ThomSipkens.properties.observables
 
 import com.github.ThomSipkens.DSLTag
+import com.github.ThomSipkens.properties.ObserveProperty
 
 @DSLTag
 sealed interface Observables {

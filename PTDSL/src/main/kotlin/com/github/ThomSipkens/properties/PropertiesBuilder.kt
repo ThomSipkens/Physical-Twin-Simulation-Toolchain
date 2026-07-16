@@ -1,6 +1,10 @@
 package com.github.ThomSipkens.properties
 
 import com.github.ThomSipkens.DSLTag
+import com.github.ThomSipkens.properties.actuators.Actuators
+import com.github.ThomSipkens.properties.actuators.ActuatorsBuilder
+import com.github.ThomSipkens.properties.observables.Observables
+import com.github.ThomSipkens.properties.observables.ObservablesBuilder
 
 @DSLTag
 sealed interface Properties {
