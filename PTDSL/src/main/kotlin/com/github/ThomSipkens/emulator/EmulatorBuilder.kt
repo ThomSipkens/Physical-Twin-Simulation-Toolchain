@@ -7,6 +7,8 @@ import com.github.ThomSipkens.protocols.ProtocolBuilder
 import com.github.ThomSipkens.protocols.Protocols
 import com.github.ThomSipkens.settings.Settings
 import com.github.ThomSipkens.settings.SettingsBuilder
+import com.github.ThomSipkens.system.SystemBuilder
+import com.github.ThomSipkens.system.System
 
 @DSLTag
 sealed interface Emulator {
