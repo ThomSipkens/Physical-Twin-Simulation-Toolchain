@@ -1,6 +1,29 @@
 package com.github.ThomSipkens.system.rules
 
 import com.github.ThomSipkens.DSLTag
+import com.github.ThomSipkens.system.rules.actions.ConditionExpressionExpression
+import com.github.ThomSipkens.system.rules.actions.ConditionStringExpression
+import com.github.ThomSipkens.system.rules.actions.ConditionVariableExpression
+import com.github.ThomSipkens.system.rules.actions.Expression
+import com.github.ThomSipkens.system.rules.actions.ExpressionBasicExpression
+import com.github.ThomSipkens.system.rules.actions.ExpressionExpressionExpression
+import com.github.ThomSipkens.system.rules.actions.VariableBasicExpression
+import com.github.ThomSipkens.system.rules.actions.VariableExpressionExpression
+import com.github.ThomSipkens.system.rules.actions.VariableVariableExpression
+import com.github.ThomSipkens.system.rules.conditions.Condition
+import com.github.ThomSipkens.system.rules.conditions.ConditionBoolCondition
+import com.github.ThomSipkens.system.rules.conditions.ConditionConditionCondition
+import com.github.ThomSipkens.system.rules.conditions.ConditionExpressionCondition
+import com.github.ThomSipkens.system.rules.conditions.ConditionVariableCondition
+import com.github.ThomSipkens.system.rules.conditions.DefaultCondition
+import com.github.ThomSipkens.system.rules.conditions.ExpressionBasicCondition
+import com.github.ThomSipkens.system.rules.conditions.ExpressionExpressionCondition
+import com.github.ThomSipkens.system.rules.conditions.NotConditionCondition
+import com.github.ThomSipkens.system.rules.conditions.NotExpressionCondition
+import com.github.ThomSipkens.system.rules.conditions.NotVariableCondition
+import com.github.ThomSipkens.system.rules.conditions.VariableBasicCondition
+import com.github.ThomSipkens.system.rules.conditions.VariableExpressionCondition
+import com.github.ThomSipkens.system.rules.conditions.VariableVariableCondition
 
 // This interface contains all operations that you may use in expressions and conditions.
 // To support error correction as soon as possible, they are defined for all supported types instead of Any.
@@ -17,7 +40,7 @@ interface RuleOperations {
     val subsystemName : String
 
     // Function to denote variables. The parameter is deliberately called v to reduce space in an IDE such as IntelliJ.
-    fun v(v : String) : Variable
+    fun v(v : String) : Variable = Variable(v)
 
     //++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
     // Expressions
@@ -169,16 +192,16 @@ interface RuleOperations {
     operator fun Expression.div(v : Variable) : VariableExpressionExpression = VariableExpressionExpression(v.name, this, "/", subsystemName)
 
     // Expression + Expression
-    operator fun Expression.plus(expr : Expression) : ExpressionExpression = ExpressionExpressionExpression(this, expr, "+")
+    operator fun Expression.plus(expr : Expression) : ExpressionExpressionExpression = ExpressionExpressionExpression(this, expr, "+")
 
     // Expression - Expression
-    operator fun Expression.minus(expr : Expression) : ExpressionExpression = ExpressionExpressionExpression(this, expr, "-")
+    operator fun Expression.minus(expr : Expression) : ExpressionExpressionExpression = ExpressionExpressionExpression(this, expr, "-")
 
     // Expression * Expression
-    operator fun Expression.times(expr : Expression) : ExpressionExpression = ExpressionExpressionExpression(this, expr, "*")
+    operator fun Expression.times(expr : Expression) : ExpressionExpressionExpression = ExpressionExpressionExpression(this, expr, "*")
 
     // Expression / Expression
-    operator fun Expression.div(expr : Expression) : ExpressionExpression = ExpressionExpressionExpression(this, expr, "/")
+    operator fun Expression.div(expr : Expression) : ExpressionExpressionExpression = ExpressionExpressionExpression(this, expr, "/")
 
     // Conditions are always booleans, and they can only be used with operator + and a String.
 
