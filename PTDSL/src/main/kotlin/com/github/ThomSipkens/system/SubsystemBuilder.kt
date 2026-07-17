@@ -1,6 +1,8 @@
 package com.github.ThomSipkens.system
 
 import com.github.ThomSipkens.properties.SubsystemVariable
+import com.github.ThomSipkens.system.rules.Rules
+import com.github.ThomSipkens.system.rules.RulesBuilder
 import java.lang.Exception
 
 sealed interface Subsystem {
