@@ -1,6 +1,7 @@
 package com.github.ThomSipkens.system.rules.actions.selections
 
 import com.github.ThomSipkens.DSLTag
+import com.github.ThomSipkens.system.rules.RuleOperations
 import com.github.ThomSipkens.system.rules.Variable
 import com.github.ThomSipkens.system.rules.actions.Action
 import com.github.ThomSipkens.system.rules.actions.ConditionAction
@@ -12,7 +13,7 @@ import com.github.ThomSipkens.system.rules.conditions.Condition
 import com.github.ThomSipkens.system.rules.conditions.DefaultCondition
 
 @DSLTag
-sealed interface Selection {
+sealed interface Selection : RuleOperations {
     fun update(varName : String, value : Expression, weight: Double, preserveType : Boolean = true)
     fun update(varName : String, value : Condition, weight: Double, preserveType : Boolean = true)
     fun update(varName : String, value : Variable, weight: Double, preserveType : Boolean = true)
@@ -26,7 +27,7 @@ sealed interface Selection {
     fun update(varName : String, value : Boolean, weight: Double, preserveType : Boolean = true)
 }
 
-internal class SelectionBuilder(val range : IntRange, val seed : Long?, val subsystemName: String) : Selection {
+internal class SelectionBuilder(val range : IntRange, val seed : Long?, override val subsystemName: String) : Selection {
     private val options = mutableListOf<Action>()
 
     override fun update(varName : String, value : Expression, weight : Double, preserveType : Boolean) {

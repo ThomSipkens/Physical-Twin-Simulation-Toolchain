@@ -1,47 +1,49 @@
 package com.github.ThomSipkens.emulator
 
 import com.github.ThomSipkens.DSLTag
+import com.github.ThomSipkens.emulator.usecase.UseCase
+import com.github.ThomSipkens.emulator.usecase.UseCaseBuilder
+import com.github.ThomSipkens.emulator.usecase.UseCaseComponent
 import com.github.ThomSipkens.properties.Properties
 import com.github.ThomSipkens.properties.PropertiesBuilder
 import com.github.ThomSipkens.protocols.ProtocolBuilder
 import com.github.ThomSipkens.protocols.Protocols
 import com.github.ThomSipkens.settings.Settings
 import com.github.ThomSipkens.settings.SettingsBuilder
+import com.github.ThomSipkens.system.SubsystemBuilder
+import com.github.ThomSipkens.system.SubsystemComponent
 import com.github.ThomSipkens.system.SystemBuilder
 import com.github.ThomSipkens.system.System
+import com.github.ThomSipkens.system.SystemComponent
+import java.lang.Exception
 
 @DSLTag
 sealed interface Emulator {
-    fun properties(init : Properties.() -> Unit)
-    fun protocols(init : Protocols.() -> Unit)
-    fun system(init : System.() -> Unit)
-    fun settings(init : Settings.() -> Unit)
+    fun case(name : String, init : UseCase.() -> Unit)
 }
 
 
 internal class EmulatorBuilder() : Emulator {
-    private val propertiesBuilder = PropertiesBuilder()
-    private val protocolBuilder = ProtocolBuilder()
-    private val systemBuilder = SystemBuilder()
-    private val settingsBuilder = SettingsBuilder()
+    private val useCaseBuilders = mutableListOf<UseCaseBuilder>()
 
-    override fun properties(init : Properties.() -> Unit)  {
-        propertiesBuilder.init()
-    }
-
-    override fun protocols(init : Protocols.() -> Unit) {
-        protocolBuilder.init()
-    }
-
-    override fun system(init : System.() -> Unit) {
-        systemBuilder.init()
-    }
-
-    override fun settings(init : Settings.() -> Unit) {
-        settingsBuilder.init()
+    override fun case(name: String, init: UseCase.() -> Unit) {
+        val useCaseBuilder = UseCaseBuilder(name)
+        useCaseBuilder.init()
+        useCaseBuilders.add(useCaseBuilder)
     }
 
     fun build() : EmulatorComponent {
-        return EmulatorComponent(propertiesBuilder.build(), protocolBuilder.build(), systemBuilder.build(), settingsBuilder.build())
+        val foundNames = mutableListOf<String>()
+        for (caseBuilder in useCaseBuilders) {
+            if (foundNames.contains(caseBuilder.name)) {
+                throw Exception("[system] - Error - Could not register usecase ${caseBuilder.name}. A duplicate usecase name was detected.")
+            }
+            foundNames.add(caseBuilder.name)
+        }
+
+        val useCases : List<UseCaseComponent> = useCaseBuilders.map { it.build() }
+        return EmulatorComponent(useCases)
     }
+
+
 }
