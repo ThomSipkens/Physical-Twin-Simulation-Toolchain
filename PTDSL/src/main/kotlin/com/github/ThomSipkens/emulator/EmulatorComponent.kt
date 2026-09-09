@@ -1,5 +1,6 @@
 package com.github.ThomSipkens.emulator
 
+import com.github.ThomSipkens.Util.JSON_OUTPUT_DIRECTORY
 import com.github.ThomSipkens.emulator.usecase.UseCaseComponent
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.*
@@ -17,8 +18,11 @@ fun EmulatorComponent.save(fileName : String) {
     }
 
     val jsonString = customJson.encodeToString(this)
-    File(fileName).writeText(jsonString)
-    println("Saved the emulator configuration in Json as $fileName.")
+
+    JSON_OUTPUT_DIRECTORY.mkdirs()
+
+    File(JSON_OUTPUT_DIRECTORY, fileName).writeText(jsonString)
+    println("Saved the emulator configuration in Json as $fileName in $JSON_OUTPUT_DIRECTORY.")
 }
 
 // Create an emulator block to define an EmulatorComponent.
