@@ -3,6 +3,7 @@ package com.github.ThomSipkens.system.rules.actions
 import com.github.ThomSipkens.system.rules.conditions.Condition
 import kotlinx.serialization.Serializable
 
+@Serializable
 sealed interface Action {
     val varName : String
     val update : Any

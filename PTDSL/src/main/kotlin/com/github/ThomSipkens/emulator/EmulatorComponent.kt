@@ -10,7 +10,13 @@ data class EmulatorComponent(val useCases : List<UseCaseComponent>)
 
 // Convert the component into a serialized file that can be used as input for the engine.
 fun EmulatorComponent.save(fileName : String) {
-    val jsonString = Json.encodeToString(this)
+    val customJson = Json {
+        classDiscriminator = "JsonDiscriminatorType"
+        prettyPrint = true
+        ignoreUnknownKeys = true
+    }
+
+    val jsonString = customJson.encodeToString(this)
     File(fileName).writeText(jsonString)
     println("Saved the emulator configuration in Json as $fileName.")
 }

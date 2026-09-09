@@ -3,6 +3,7 @@ package com.github.ThomSipkens.properties
 import com.github.ThomSipkens.Util.AnySupportedTypeSerializer
 import kotlinx.serialization.Serializable
 
+@Serializable
 sealed interface Property {
     val name : String
     var value : Any

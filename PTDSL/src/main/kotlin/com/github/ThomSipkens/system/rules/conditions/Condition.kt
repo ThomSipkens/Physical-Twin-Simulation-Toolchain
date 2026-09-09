@@ -4,6 +4,7 @@ import com.github.ThomSipkens.Util.AnySupportedTypeSerializer
 import com.github.ThomSipkens.system.rules.actions.Expression
 import kotlinx.serialization.Serializable
 
+@Serializable
 sealed interface Condition {
     var typeSensitive : Boolean
 }

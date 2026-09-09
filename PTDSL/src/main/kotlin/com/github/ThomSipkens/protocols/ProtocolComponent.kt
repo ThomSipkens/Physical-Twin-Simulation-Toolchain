@@ -4,6 +4,7 @@ import com.github.ThomSipkens.protocols.mqtt.BrokerComponent
 import com.github.ThomSipkens.protocols.mqtt.PayloadComponent
 import kotlinx.serialization.Serializable
 
+@Serializable
 sealed interface ProtocolComponent {
     val type : ProtocolType
 }
