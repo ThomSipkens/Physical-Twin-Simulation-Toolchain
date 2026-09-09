@@ -1,6 +1,6 @@
 package com.github.ThomSipkens.protocols.mqtt
 
-import com.github.ThomSipkens.DSLTag
+import com.github.ThomSipkens.Util.DSLTag
 import com.github.ThomSipkens.protocols.MQTTComponent
 
 @DSLTag

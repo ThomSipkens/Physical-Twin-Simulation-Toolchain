@@ -1,6 +1,6 @@
 package com.github.ThomSipkens.system.rules.actions
 
-import com.github.ThomSipkens.DSLTag
+import com.github.ThomSipkens.Util.DSLTag
 import com.github.ThomSipkens.system.rules.Variable
 import com.github.ThomSipkens.system.rules.actions.selections.Selection
 import com.github.ThomSipkens.system.rules.actions.selections.SelectionBuilder

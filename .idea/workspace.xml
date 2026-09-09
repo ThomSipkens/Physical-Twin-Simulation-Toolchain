@@ -5,13 +5,51 @@
   </component>
   <component name="ChangeListManager">
     <list default="true" id="3676ba03-3307-46cd-b6c2-bb72465e42ec" name="Changes" comment="">
-      <change afterPath="$PROJECT_DIR$/PTDSL/src/main/kotlin/com/github/ThomSipkens/Main.kt" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/PTDSL/src/main/kotlin/com/github/ThomSipkens/emulator/usecase/UseCaseBuilder.kt" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/PTDSL/src/main/kotlin/com/github/ThomSipkens/emulator/usecase/UseCaseComponent.kt" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/PTDSL/src/main/kotlin/com/github/ThomSipkens/Util/AnySupportedTypeSerializer.kt" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/PTDSL/src/main/kotlin/com/github/ThomSipkens/Util/IntRangeSerializer.kt" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/PTDSL/src/main/kotlin/com/github/ThomSipkens/Util/Util.kt" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/.idea/kotlinc.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/kotlinc.xml" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/PTDSL/build.gradle.kts" beforeDir="false" afterPath="$PROJECT_DIR$/PTDSL/build.gradle.kts" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/PTDSL/src/main/kotlin/com/github/ThomSipkens/Main.kt" beforeDir="false" afterPath="$PROJECT_DIR$/PTDSL/src/main/kotlin/com/github/ThomSipkens/Main.kt" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/PTDSL/src/main/kotlin/com/github/ThomSipkens/Util.kt" beforeDir="false" />
       <change beforePath="$PROJECT_DIR$/PTDSL/src/main/kotlin/com/github/ThomSipkens/emulator/EmulatorBuilder.kt" beforeDir="false" afterPath="$PROJECT_DIR$/PTDSL/src/main/kotlin/com/github/ThomSipkens/emulator/EmulatorBuilder.kt" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/PTDSL/src/main/kotlin/com/github/ThomSipkens/emulator/EmulatorComponent.kt" beforeDir="false" afterPath="$PROJECT_DIR$/PTDSL/src/main/kotlin/com/github/ThomSipkens/emulator/EmulatorComponent.kt" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/PTDSL/src/main/kotlin/com/github/ThomSipkens/emulator/usecase/UseCaseBuilder.kt" beforeDir="false" afterPath="$PROJECT_DIR$/PTDSL/src/main/kotlin/com/github/ThomSipkens/emulator/usecase/UseCaseBuilder.kt" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/PTDSL/src/main/kotlin/com/github/ThomSipkens/emulator/usecase/UseCaseComponent.kt" beforeDir="false" afterPath="$PROJECT_DIR$/PTDSL/src/main/kotlin/com/github/ThomSipkens/emulator/usecase/UseCaseComponent.kt" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/PTDSL/src/main/kotlin/com/github/ThomSipkens/properties/PropertiesBuilder.kt" beforeDir="false" afterPath="$PROJECT_DIR$/PTDSL/src/main/kotlin/com/github/ThomSipkens/properties/PropertiesBuilder.kt" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/PTDSL/src/main/kotlin/com/github/ThomSipkens/properties/PropertiesComponent.kt" beforeDir="false" afterPath="$PROJECT_DIR$/PTDSL/src/main/kotlin/com/github/ThomSipkens/properties/PropertiesComponent.kt" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/PTDSL/src/main/kotlin/com/github/ThomSipkens/properties/Property.kt" beforeDir="false" afterPath="$PROJECT_DIR$/PTDSL/src/main/kotlin/com/github/ThomSipkens/properties/Property.kt" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/PTDSL/src/main/kotlin/com/github/ThomSipkens/properties/actuators/ActuatorsBuilder.kt" beforeDir="false" afterPath="$PROJECT_DIR$/PTDSL/src/main/kotlin/com/github/ThomSipkens/properties/actuators/ActuatorsBuilder.kt" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/PTDSL/src/main/kotlin/com/github/ThomSipkens/properties/observables/ObservablesBuilder.kt" beforeDir="false" afterPath="$PROJECT_DIR$/PTDSL/src/main/kotlin/com/github/ThomSipkens/properties/observables/ObservablesBuilder.kt" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/PTDSL/src/main/kotlin/com/github/ThomSipkens/protocols/ProtocolBuilder.kt" beforeDir="false" afterPath="$PROJECT_DIR$/PTDSL/src/main/kotlin/com/github/ThomSipkens/protocols/ProtocolBuilder.kt" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/PTDSL/src/main/kotlin/com/github/ThomSipkens/protocols/ProtocolComponent.kt" beforeDir="false" afterPath="$PROJECT_DIR$/PTDSL/src/main/kotlin/com/github/ThomSipkens/protocols/ProtocolComponent.kt" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/PTDSL/src/main/kotlin/com/github/ThomSipkens/protocols/mqtt/BrokerBuilder.kt" beforeDir="false" afterPath="$PROJECT_DIR$/PTDSL/src/main/kotlin/com/github/ThomSipkens/protocols/mqtt/BrokerBuilder.kt" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/PTDSL/src/main/kotlin/com/github/ThomSipkens/protocols/mqtt/BrokerComponent.kt" beforeDir="false" afterPath="$PROJECT_DIR$/PTDSL/src/main/kotlin/com/github/ThomSipkens/protocols/mqtt/BrokerComponent.kt" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/PTDSL/src/main/kotlin/com/github/ThomSipkens/protocols/mqtt/MQTTBuilder.kt" beforeDir="false" afterPath="$PROJECT_DIR$/PTDSL/src/main/kotlin/com/github/ThomSipkens/protocols/mqtt/MQTTBuilder.kt" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/PTDSL/src/main/kotlin/com/github/ThomSipkens/protocols/mqtt/PayloadBuilder.kt" beforeDir="false" afterPath="$PROJECT_DIR$/PTDSL/src/main/kotlin/com/github/ThomSipkens/protocols/mqtt/PayloadBuilder.kt" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/PTDSL/src/main/kotlin/com/github/ThomSipkens/protocols/mqtt/PayloadComponent.kt" beforeDir="false" afterPath="$PROJECT_DIR$/PTDSL/src/main/kotlin/com/github/ThomSipkens/protocols/mqtt/PayloadComponent.kt" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/PTDSL/src/main/kotlin/com/github/ThomSipkens/protocols/websockets/WebsocketBuilder.kt" beforeDir="false" afterPath="$PROJECT_DIR$/PTDSL/src/main/kotlin/com/github/ThomSipkens/protocols/websockets/WebsocketBuilder.kt" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/PTDSL/src/main/kotlin/com/github/ThomSipkens/settings/SettingsBuilder.kt" beforeDir="false" afterPath="$PROJECT_DIR$/PTDSL/src/main/kotlin/com/github/ThomSipkens/settings/SettingsBuilder.kt" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/PTDSL/src/main/kotlin/com/github/ThomSipkens/settings/SettingsComponent.kt" beforeDir="false" afterPath="$PROJECT_DIR$/PTDSL/src/main/kotlin/com/github/ThomSipkens/settings/SettingsComponent.kt" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/PTDSL/src/main/kotlin/com/github/ThomSipkens/system/SubsystemComponent.kt" beforeDir="false" afterPath="$PROJECT_DIR$/PTDSL/src/main/kotlin/com/github/ThomSipkens/system/SubsystemComponent.kt" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/PTDSL/src/main/kotlin/com/github/ThomSipkens/system/SystemComponent.kt" beforeDir="false" afterPath="$PROJECT_DIR$/PTDSL/src/main/kotlin/com/github/ThomSipkens/system/SystemComponent.kt" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/PTDSL/src/main/kotlin/com/github/ThomSipkens/system/rules/RuleBuilder.kt" beforeDir="false" afterPath="$PROJECT_DIR$/PTDSL/src/main/kotlin/com/github/ThomSipkens/system/rules/RuleBuilder.kt" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/PTDSL/src/main/kotlin/com/github/ThomSipkens/system/rules/RuleComponent.kt" beforeDir="false" afterPath="$PROJECT_DIR$/PTDSL/src/main/kotlin/com/github/ThomSipkens/system/rules/RuleComponent.kt" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/PTDSL/src/main/kotlin/com/github/ThomSipkens/system/rules/RuleOperations.kt" beforeDir="false" afterPath="$PROJECT_DIR$/PTDSL/src/main/kotlin/com/github/ThomSipkens/system/rules/RuleOperations.kt" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/PTDSL/src/main/kotlin/com/github/ThomSipkens/system/rules/RulesBuilder.kt" beforeDir="false" afterPath="$PROJECT_DIR$/PTDSL/src/main/kotlin/com/github/ThomSipkens/system/rules/RulesBuilder.kt" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/PTDSL/src/main/kotlin/com/github/ThomSipkens/system/rules/RulesComponent.kt" beforeDir="false" afterPath="$PROJECT_DIR$/PTDSL/src/main/kotlin/com/github/ThomSipkens/system/rules/RulesComponent.kt" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/PTDSL/src/main/kotlin/com/github/ThomSipkens/system/rules/Variable.kt" beforeDir="false" afterPath="$PROJECT_DIR$/PTDSL/src/main/kotlin/com/github/ThomSipkens/system/rules/Variable.kt" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/PTDSL/src/main/kotlin/com/github/ThomSipkens/system/rules/actions/Action.kt" beforeDir="false" afterPath="$PROJECT_DIR$/PTDSL/src/main/kotlin/com/github/ThomSipkens/system/rules/actions/Action.kt" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/PTDSL/src/main/kotlin/com/github/ThomSipkens/system/rules/actions/ActionBuilder.kt" beforeDir="false" afterPath="$PROJECT_DIR$/PTDSL/src/main/kotlin/com/github/ThomSipkens/system/rules/actions/ActionBuilder.kt" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/PTDSL/src/main/kotlin/com/github/ThomSipkens/system/rules/actions/ActionComponent.kt" beforeDir="false" afterPath="$PROJECT_DIR$/PTDSL/src/main/kotlin/com/github/ThomSipkens/system/rules/actions/ActionComponent.kt" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/PTDSL/src/main/kotlin/com/github/ThomSipkens/system/rules/actions/selections/SelectionBuilder.kt" beforeDir="false" afterPath="$PROJECT_DIR$/PTDSL/src/main/kotlin/com/github/ThomSipkens/system/rules/actions/selections/SelectionBuilder.kt" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/PTDSL/src/main/kotlin/com/github/ThomSipkens/system/rules/actions/selections/SelectionComponent.kt" beforeDir="false" afterPath="$PROJECT_DIR$/PTDSL/src/main/kotlin/com/github/ThomSipkens/system/rules/actions/selections/SelectionComponent.kt" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/PTDSL/src/main/kotlin/com/github/ThomSipkens/system/rules/conditions/Condition.kt" beforeDir="false" afterPath="$PROJECT_DIR$/PTDSL/src/main/kotlin/com/github/ThomSipkens/system/rules/conditions/Condition.kt" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/PTDSL/src/main/kotlin/com/github/ThomSipkens/system/rules/conditions/ConditionBuilder.kt" beforeDir="false" afterPath="$PROJECT_DIR$/PTDSL/src/main/kotlin/com/github/ThomSipkens/system/rules/conditions/ConditionBuilder.kt" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/PTDSL/src/main/kotlin/com/github/ThomSipkens/system/rules/conditions/ConditionComponent.kt" beforeDir="false" afterPath="$PROJECT_DIR$/PTDSL/src/main/kotlin/com/github/ThomSipkens/system/rules/conditions/ConditionComponent.kt" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/PTEngine/build.gradle.kts" beforeDir="false" afterPath="$PROJECT_DIR$/PTEngine/build.gradle.kts" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/build.gradle.kts" beforeDir="false" afterPath="$PROJECT_DIR$/build.gradle.kts" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -23,13 +61,30 @@
       <ProjectState />
     </projectState>
   </component>
+  <component name="ExternalProjectsManager">
+    <system id="GRADLE">
+      <state>
+        <projects_view>
+          <tree_state>
+            <expand>
+              <path>
+                <item name="" type="6a2764b6:ExternalProjectsStructure$RootNode" />
+                <item name="PTEmulator" type="f1a62948:ProjectNode" />
+              </path>
+            </expand>
+            <select />
+          </tree_state>
+        </projects_view>
+      </state>
+    </system>
+  </component>
   <component name="FileTemplateManagerImpl">
     <option name="RECENT_TEMPLATES">
       <list>
         <option value="Kotlin Enum" />
-        <option value="Kotlin File" />
         <option value="Kotlin Interface" />
         <option value="Kotlin Class" />
+        <option value="Kotlin File" />
       </list>
     </option>
   </component>
@@ -56,28 +111,30 @@
     <option name="hideEmptyMiddlePackages" value="true" />
     <option name="showLibraryContents" value="true" />
   </component>
-  <component name="PropertiesComponent">{
-  &quot;keyToString&quot;: {
-    &quot;Gradle.Build DSLPrototype.executor&quot;: &quot;Run&quot;,
-    &quot;Gradle.DSLPrototype [:com.github.thomSipkens.MainKt.main()].executor&quot;: &quot;Run&quot;,
-    &quot;Kotlin.MainKt.executor&quot;: &quot;Coverage&quot;,
-    &quot;ModuleVcsDetector.initialDetectionPerformed&quot;: &quot;true&quot;,
-    &quot;RunOnceActivity.ShowReadmeOnStart&quot;: &quot;true&quot;,
-    &quot;RunOnceActivity.TerminalTabsStorage.copyFrom.TerminalArrangementManager.252&quot;: &quot;true&quot;,
-    &quot;RunOnceActivity.git.unshallow&quot;: &quot;true&quot;,
-    &quot;RunOnceActivity.typescript.service.memoryLimit.init&quot;: &quot;true&quot;,
-    &quot;codeWithMe.voiceChat.enabledByDefault&quot;: &quot;false&quot;,
-    &quot;git-widget-placeholder&quot;: &quot;master&quot;,
-    &quot;kotlin-language-version-configured&quot;: &quot;true&quot;,
-    &quot;last_opened_file_path&quot;: &quot;C:/Users/Thom/IdeaProjects/Kotlin/PTEmulator&quot;,
-    &quot;nodejs_package_manager_path&quot;: &quot;npm&quot;,
-    &quot;onboarding.tips.debug.path&quot;: &quot;C:/Users/Thom/IdeaProjects/Kotlin/PTEmulator/PTEngine/src/main/java/com/github/ThomSipkens/Main.java&quot;,
-    &quot;settings.editor.selected.configurable&quot;: &quot;advanced.settings&quot;,
-    &quot;vue.rearranger.settings.migration&quot;: &quot;true&quot;
+  <component name="PropertiesComponent"><![CDATA[{
+  "keyToString": {
+    "Gradle.Build DSLPrototype.executor": "Run",
+    "Gradle.DSLPrototype [:com.github.thomSipkens.MainKt.main()].executor": "Run",
+    "Gradle.PTEmulator [:PTDSL:com.github.ThomSipkens.MainKt.main()].executor": "Run",
+    "Kotlin.MainKt.executor": "Coverage",
+    "ModuleVcsDetector.initialDetectionPerformed": "true",
+    "RunOnceActivity.ShowReadmeOnStart": "true",
+    "RunOnceActivity.TerminalTabsStorage.copyFrom.TerminalArrangementManager.252": "true",
+    "RunOnceActivity.git.unshallow": "true",
+    "RunOnceActivity.typescript.service.memoryLimit.init": "true",
+    "codeWithMe.voiceChat.enabledByDefault": "false",
+    "git-widget-placeholder": "master",
+    "kotlin-language-version-configured": "true",
+    "last_opened_file_path": "C:/Users/Thom/IdeaProjects/Kotlin/PTEmulator",
+    "nodejs_package_manager_path": "npm",
+    "onboarding.tips.debug.path": "C:/Users/Thom/IdeaProjects/Kotlin/PTEmulator/PTEngine/src/main/java/com/github/ThomSipkens/Main.java",
+    "settings.editor.selected.configurable": "advanced.settings",
+    "vue.rearranger.settings.migration": "true"
   }
-}</component>
+}]]></component>
   <component name="RecentsManager">
     <key name="K2MoveDeclarationsDialog.RECENT_PACKAGE_KEY">
+      <recent name="com.github.ThomSipkens.Util" />
       <recent name="com.github.ThomSipkens.properties.observables" />
       <recent name="com.github.ThomSipkens.properties.actuators" />
       <recent name="com.github.ThomSipkens" />
@@ -133,7 +190,8 @@
       <workItem from="1784550543113" duration="703000" />
       <workItem from="1784551261162" duration="285000" />
       <workItem from="1784622783113" duration="2394000" />
-      <workItem from="1788616963971" duration="1011000" />
+      <workItem from="1788616963971" duration="2765000" />
+      <workItem from="1788948855793" duration="8278000" />
     </task>
     <servers />
   </component>
@@ -163,6 +221,11 @@
           <url>file://$PROJECT_DIR$/PTEngine/src/main/kotlin/com/github/ThomSipkens/Main.java</url>
           <line>13</line>
           <option name="timeStamp" value="2" />
+        </line-breakpoint>
+        <line-breakpoint enabled="true" type="kotlin-line">
+          <url>file://$PROJECT_DIR$/PTDSL/src/main/kotlin/com/github/ThomSipkens/emulator/EmulatorComponent.kt</url>
+          <line>12</line>
+          <option name="timeStamp" value="4" />
         </line-breakpoint>
       </breakpoints>
     </breakpoint-manager>

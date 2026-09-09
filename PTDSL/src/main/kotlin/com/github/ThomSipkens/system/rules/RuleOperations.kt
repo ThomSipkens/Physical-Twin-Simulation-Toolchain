@@ -1,6 +1,6 @@
 package com.github.ThomSipkens.system.rules
 
-import com.github.ThomSipkens.DSLTag
+import com.github.ThomSipkens.Util.DSLTag
 import com.github.ThomSipkens.system.rules.actions.ConditionExpressionExpression
 import com.github.ThomSipkens.system.rules.actions.ConditionStringExpression
 import com.github.ThomSipkens.system.rules.actions.ConditionVariableExpression
@@ -36,7 +36,7 @@ interface RuleOperations {
     // We have to warn the user that this variable can not be changed because it could allow access to variables that
     // should not be accessed. We cannot hide it completely, as that also hides it within this interface. With this
     // solution, users could still use it to build a string in an expression.
-    @Deprecated("Immutable variable. This is meant for read-only.", level = DeprecationLevel.WARNING)
+    //@Deprecated("Immutable variable. This is meant for read-only.", level = DeprecationLevel.WARNING)
     val subsystemName : String
 
     // Function to denote variables. The parameter is deliberately called v to reduce space in an IDE such as IntelliJ.

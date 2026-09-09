@@ -1,6 +1,6 @@
 package com.github.ThomSipkens.system.rules.conditions
 
-import com.github.ThomSipkens.DSLTag
+import com.github.ThomSipkens.Util.DSLTag
 import com.github.ThomSipkens.system.rules.RuleOperations
 
 @DSLTag

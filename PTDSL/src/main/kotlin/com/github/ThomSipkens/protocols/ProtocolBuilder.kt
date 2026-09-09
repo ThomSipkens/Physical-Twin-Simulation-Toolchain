@@ -1,6 +1,6 @@
 package com.github.ThomSipkens.protocols
 
-import com.github.ThomSipkens.DSLTag
+import com.github.ThomSipkens.Util.DSLTag
 import com.github.ThomSipkens.protocols.mqtt.MQTTBuilder
 import com.github.ThomSipkens.protocols.mqtt.MQTTProtocol
 import com.github.ThomSipkens.protocols.websockets.WebsocketBuilder

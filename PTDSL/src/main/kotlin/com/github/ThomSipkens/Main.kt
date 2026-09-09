@@ -72,6 +72,7 @@ fun main() {
                 cooldown(1000)
 
                 subsystem("A") {
+
                     // Available only to the subsystem, not exposed to the outside world
                     //internalVar("l", 0)
 
@@ -82,7 +83,6 @@ fun main() {
 
 
                         rule {
-
                             // Had to put it in parentheses to force a format that works. Line by line has many ways of failing
                             // Also, the functions are defined in a way that it may throw errors if you don't use parentesis
                             // correctly within the condition.
