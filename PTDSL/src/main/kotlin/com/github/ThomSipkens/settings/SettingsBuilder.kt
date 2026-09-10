@@ -1,6 +1,6 @@
 package com.github.ThomSipkens.settings
 
-import com.github.ThomSipkens.Util.DSLTag
+import com.github.ThomSipkens.util.DSLTag
 
 @DSLTag
 sealed interface Settings {

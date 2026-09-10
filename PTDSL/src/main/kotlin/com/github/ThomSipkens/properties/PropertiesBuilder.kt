@@ -1,6 +1,6 @@
 package com.github.ThomSipkens.properties
 
-import com.github.ThomSipkens.Util.DSLTag
+import com.github.ThomSipkens.util.DSLTag
 import com.github.ThomSipkens.properties.actuators.Actuators
 import com.github.ThomSipkens.properties.actuators.ActuatorsBuilder
 import com.github.ThomSipkens.properties.observables.Observables

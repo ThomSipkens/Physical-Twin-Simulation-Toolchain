@@ -1,4 +1,4 @@
-package com.github.ThomSipkens.Util
+package com.github.ThomSipkens.util
 
 import kotlinx.serialization.KSerializer
 import kotlinx.serialization.descriptors.SerialDescriptor

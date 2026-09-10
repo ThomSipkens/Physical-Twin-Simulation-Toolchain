@@ -1,6 +1,6 @@
 package com.github.ThomSipkens.emulator
 
-import com.github.ThomSipkens.Util.JSON_OUTPUT_DIRECTORY
+import com.github.ThomSipkens.util.JSON_OUTPUT_DIRECTORY
 import com.github.ThomSipkens.emulator.usecase.UseCaseComponent
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.*

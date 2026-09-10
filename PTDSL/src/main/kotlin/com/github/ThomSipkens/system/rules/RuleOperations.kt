@@ -1,6 +1,6 @@
 package com.github.ThomSipkens.system.rules
 
-import com.github.ThomSipkens.Util.DSLTag
+import com.github.ThomSipkens.util.DSLTag
 import com.github.ThomSipkens.system.rules.actions.ConditionExpressionExpression
 import com.github.ThomSipkens.system.rules.actions.ConditionStringExpression
 import com.github.ThomSipkens.system.rules.actions.ConditionVariableExpression

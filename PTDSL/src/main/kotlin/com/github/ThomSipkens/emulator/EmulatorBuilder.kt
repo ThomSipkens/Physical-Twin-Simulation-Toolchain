@@ -1,6 +1,6 @@
 package com.github.ThomSipkens.emulator
 
-import com.github.ThomSipkens.Util.DSLTag
+import com.github.ThomSipkens.util.DSLTag
 import com.github.ThomSipkens.emulator.usecase.UseCase
 import com.github.ThomSipkens.emulator.usecase.UseCaseBuilder
 import com.github.ThomSipkens.emulator.usecase.UseCaseComponent
