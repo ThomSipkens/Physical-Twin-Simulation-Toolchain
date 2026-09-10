@@ -1,6 +1,6 @@
 package com.github.ThomSipkens.properties
 
-import com.github.ThomSipkens.util.AnySupportedTypeSerializer
+import com.github.ThomSipkens.util.serializer.AnySupportedTypeSerializer
 import kotlinx.serialization.Serializable
 
 @Serializable

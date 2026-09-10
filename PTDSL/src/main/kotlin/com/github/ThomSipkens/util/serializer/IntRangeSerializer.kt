@@ -1,5 +1,7 @@
-package com.github.ThomSipkens.util
+package com.github.ThomSipkens.util.serializer
 
+import com.github.ThomSipkens.util.ENDCOLOR
+import com.github.ThomSipkens.util.RED
 import kotlinx.serialization.KSerializer
 import kotlinx.serialization.descriptors.SerialDescriptor
 import kotlinx.serialization.encoding.Decoder

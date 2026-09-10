@@ -130,5 +130,5 @@ fun main() {
                 overflowFeedback(Feedback.WARNINGS)
             }
         }
-    }.save("EmulatorTest2")
+    }.save("EmulatorTest")
 }

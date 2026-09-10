@@ -2,7 +2,6 @@ package com.github.ThomSipkens.Update
 
 import com.github.ThomSipkens.util.MAX_DOUBLE_PRECISION
 import com.github.ThomSipkens.util.isUnsigned
-import kotlin.text.compareTo
 
 fun evaluateCondition(value : Any, targetValue : Any, typeSensitive : Boolean, operator : String) : Boolean {
     when (operator) {
