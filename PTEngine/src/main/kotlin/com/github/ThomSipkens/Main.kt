@@ -10,8 +10,26 @@ import com.github.ThomSipkens.state.State
 import com.github.ThomSipkens.system.rules.actions.ConditionAction
 import com.github.ThomSipkens.system.rules.actions.ExpressionAction
 import com.github.ThomSipkens.util.ORANGE
+
+import io.ktor.server.engine.*
+import io.ktor.server.cio.CIO as ServerCIO
+import io.ktor.server.routing.*
+import io.ktor.server.websocket.webSocket
+import io.ktor.server.websocket.WebSockets as ServerWebSockets
+import io.ktor.server.application.install
+import io.ktor.server.websocket.DefaultWebSocketServerSession
+
+import io.ktor.client.plugins.websocket.WebSockets as ClientWebSockets
+import io.ktor.client.HttpClient
+import io.ktor.client.engine.cio.CIO as ClientCIO
+import io.ktor.client.plugins.websocket.webSocket as clientWebSocket
+
+import io.ktor.websocket.Frame
+import io.ktor.websocket.readText
+
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.channels.consumeEach
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.joinAll
@@ -21,6 +39,8 @@ import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.serialization.json.Json
 import java.io.File
+import java.util.Collections
+import kotlin.collections.forEach
 import kotlin.system.exitProcess
 import kotlin.time.Duration.Companion.milliseconds
 
@@ -146,6 +166,154 @@ private fun startEmulator(emulator : EmulatorComponent) {
             runBlocking {
                 joinAll(scheduler)
             }
+
+            /*
+        if (protocol.protocol is MQTTProtocol) {
+            with(protocol.protocol) {
+                println("Broker and payload: $broker $payload")
+
+                val client = Mqtt3Client.builder()
+                    .identifier("tester-${java.util.UUID.randomUUID()}")
+                    .serverHost(broker.host)
+                    .serverPort(broker.port)
+                    .buildBlocking()
+
+                println("Connecting to broker...")
+                client.connect()
+                println("Connected!")
+
+                for (actuator in actuators) {
+                    val topic = TOPIC + "/in/" + actuator.name
+                    client.toAsync().subscribeWith()
+                        .topicFilter(topic)
+                        .callback { publish: Mqtt3Publish ->
+                            val msg = String(publish.payloadAsBytes, StandardCharsets.UTF_8)
+                            println("Received on $topic: $msg")
+
+                            actuator.value = when (actuator.value) {
+                                is Int -> msg.toIntOrNull() ?: {
+                                    actuator.value
+                                    println("failed to update on $topic because $msg was of a wrong type.")
+                                }
+                                is Boolean -> msg.toBooleanStrictOrNull() ?: {
+                                    actuator.value
+                                    println("failed to update on $topic because $msg was of a wrong type.")
+                                }
+                                else -> actuator.value
+                            }
+                        }
+                        .send()
+
+                    println("Subscribed to $topic")
+                }
+
+                val scheduler = Executors.newSingleThreadScheduledExecutor()
+
+                scheduler.scheduleAtFixedRate({
+                    for (observe in actuators + observables) {
+                        val topic = TOPIC + "/out/" + observe.name
+                        client.publishWith()
+                            .topic(topic)
+                            .payload(observe.value.toString().toByteArray())
+                            .send()
+
+                        println("Updated to $topic: ${observe.value}")
+                    }
+                }, 5000L, payload.cooldown, TimeUnit.MILLISECONDS)
+            }
+        } else if (protocol.protocol is WebSocketProtocol) {
+            coroutineScope {
+                launch(Dispatchers.IO) {
+                    println("[SYSTEM]: Starting WebServer...")
+                    startWebsocketServer(port = protocol.protocol.port)
+                }
+
+                delay(1000)
+
+                launch(Dispatchers.IO) {
+                    println("[SYSTEM]: Starting WebClient...")
+                    startWebsocketClient(url = protocol.protocol.url, cooldown = protocol.protocol.cooldown)
+                }
+            }
         }
+        */
+        }
+    }
+}
+
+private fun startWebsocketServer(port: Int) {
+    embeddedServer(ServerCIO, port = port) {
+        val connectedClients: MutableSet<DefaultWebSocketServerSession> = Collections.synchronizedSet(LinkedHashSet())
+
+        install(ServerWebSockets)
+
+        routing {
+            webSocket("/test") {
+                connectedClients.add(this)
+                println("[SERVER]: A new client connected! Total clients: ${connectedClients.size}")
+
+                try {
+                    incoming.consumeEach { frame ->
+                        if (frame is Frame.Text) {
+                            val textReceived = frame.readText()
+                            println("[SERVER] Broadcast: $textReceived")
+
+                            val currentSession = this
+                            connectedClients.forEach { client ->
+                                if (client != currentSession) {
+                                    client.send(Frame.Text(textReceived))
+                                }
+                            }
+                        }
+                    }
+                } catch (e: Exception) {
+                    println("[SERVER]: Connection lost with a client.")
+                } finally {
+                    connectedClients.remove(this)
+                    println("[SERVER]: Client left. Total remaining: ${connectedClients.size}")
+                }
+            }
+        }
+    }.start(wait = false)
+    println("[SERVER]: Broadcast Engine is listening on port $port...")
+}
+
+private suspend fun startWebsocketClient(url: String, cooldown: Long) {
+    // Fixed: Properly installed the client plugin inside the block!
+    val client = HttpClient(ClientCIO) {
+        install(ClientWebSockets)
+    }
+
+    try {
+        client.clientWebSocket(url) {
+            println("[CLIENT]: Connected successfully to -> $url")
+
+            // Parallel background pipeline for active sending
+            launch {
+                var count = 0
+                while (true) {
+                    val payload = "{\"internal\": \"value\": ${20 - count}}"
+                    send(Frame.Text(payload))
+                    println("[CLIENT] Sending update #$count")
+
+                    count++
+                    delay(cooldown)
+                }
+            }
+
+            send(Frame.Text("{\"event\": \"engine_started\"}"))
+
+            // Continuous message consumer loop
+            incoming.consumeEach { frame ->
+                if (frame is Frame.Text) {
+                    val message = frame.readText()
+                    println("[CLIENT] Received from Server: $message")
+                }
+            }
+        }
+    } catch (e: Exception) {
+        println("[CLIENT CRITICAL ERROR]: ${e.localizedMessage}")
+    } finally {
+        client.close()
     }
 }
