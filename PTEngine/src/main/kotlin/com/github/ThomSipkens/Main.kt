@@ -2,6 +2,7 @@ package com.github.ThomSipkens
 
 import com.github.ThomSipkens.Update.StashedUpdate
 import com.github.ThomSipkens.Update.compute
+import com.github.ThomSipkens.Update.select
 import com.github.ThomSipkens.util.ENDCOLOR
 import com.github.ThomSipkens.util.RED
 import com.github.ThomSipkens.emulator.EmulatorComponent
@@ -13,7 +14,9 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.isActive
+import kotlinx.coroutines.joinAll
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.serialization.json.Json
@@ -94,22 +97,22 @@ private fun startEmulator(emulator : EmulatorComponent) {
                                                 }
                                             }
                                         }
-                                        /*
+
                                         for (selection in rule.action.selections) {
-                                            val updates = selection.select()
+                                            val updates = select(selection)
                                             for (action in updates) {
                                                 when (action) {
-                                                    is UpdateExpressionAction -> {
-                                                        val computation = action.update.compute(state)
+                                                    is ExpressionAction -> {
+                                                        val computation = compute(action.update, state)
                                                         updateStash.add(StashedUpdate(action.varName, computation, syst.name, action.preserveType))
                                                     }
-                                                    is UpdateConditionAction -> {
-                                                        val computation = action.update.evaluate(state)
+                                                    is ConditionAction -> {
+                                                        val computation = compute(action.update, state)
                                                         updateStash.add(StashedUpdate(action.varName, computation, syst.name, action.preserveType))
                                                     }
                                                 }
                                             }
-                                        }*/
+                                        }
                                     }
                                 }
                             }
@@ -140,15 +143,9 @@ private fun startEmulator(emulator : EmulatorComponent) {
                     delay(system.cooldown.milliseconds)
                 }
             }
-
-
-
-
-
-
-
-
-
+            runBlocking {
+                joinAll(scheduler)
+            }
         }
     }
 }
