@@ -6,7 +6,9 @@
   <component name="ChangeListManager">
     <list default="true" id="3676ba03-3307-46cd-b6c2-bb72465e42ec" name="Changes" comment="">
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/PTEngine/src/main/kotlin/com/github/ThomSipkens/Main.kt" beforeDir="false" afterPath="$PROJECT_DIR$/PTEngine/src/main/kotlin/com/github/ThomSipkens/Main.kt" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/PTDSL/build.gradle.kts" beforeDir="false" afterPath="$PROJECT_DIR$/PTDSL/build.gradle.kts" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/PTDSL/src/main/kotlin/com/github/ThomSipkens/Main.kt" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/PTDSL/src/main/kotlin/com/github/ThomSipkens/emulator/EmulatorComponent.kt" beforeDir="false" afterPath="$PROJECT_DIR$/PTDSL/src/main/kotlin/com/github/ThomSipkens/emulator/EmulatorComponent.kt" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -87,6 +89,9 @@
     "last_opened_file_path": "C:/Users/Thom/IdeaProjects/Kotlin/PTEmulator",
     "nodejs_package_manager_path": "npm",
     "onboarding.tips.debug.path": "C:/Users/Thom/IdeaProjects/Kotlin/PTEmulator/PTEngine/src/main/java/com/github/ThomSipkens/Main.java",
+    "project.structure.last.edited": "Project",
+    "project.structure.proportion": "0.15",
+    "project.structure.side.proportion": "0.0",
     "settings.editor.selected.configurable": "reference.settingsdialog.project.gradle",
     "vue.rearranger.settings.migration": "true"
   }
@@ -104,7 +109,7 @@
     <configuration name="MainKt" type="JetRunConfigurationType" temporary="true" nameIsGenerated="true">
       <option name="MAIN_CLASS_NAME" value="com.github.ThomSipkens.MainKt" />
       <module name="PTEmulator.PTEngine.main" />
-      <option name="PROGRAM_PARAMETERS" value="Emulators\EmulatorTest" />
+      <option name="PROGRAM_PARAMETERS" value="Emulators\Test1.ptem" />
       <shortenClasspath name="NONE" />
       <option name="WORKING_DIRECTORY" value="$PROJECT_DIR$" />
       <method v="2">
@@ -171,7 +176,7 @@
       <workItem from="1789026358209" duration="11627000" />
       <workItem from="1789038023456" duration="1195000" />
       <workItem from="1789047863567" duration="438000" />
-      <workItem from="1789561138754" duration="1375000" />
+      <workItem from="1789561138754" duration="4593000" />
     </task>
     <servers />
   </component>

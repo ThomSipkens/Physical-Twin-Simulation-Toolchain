@@ -21,7 +21,7 @@ fun EmulatorComponent.save(fileName : String) {
 
     JSON_OUTPUT_DIRECTORY.mkdirs()
 
-    File(JSON_OUTPUT_DIRECTORY, fileName).writeText(jsonString)
+    File(JSON_OUTPUT_DIRECTORY, fileName + ".ptem").writeText(jsonString)
     println("Saved the emulator configuration in Json as $fileName in $JSON_OUTPUT_DIRECTORY.")
 }
 
