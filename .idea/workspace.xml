@@ -5,10 +5,12 @@
   </component>
   <component name="ChangeListManager">
     <list default="true" id="3676ba03-3307-46cd-b6c2-bb72465e42ec" name="Changes" comment="">
+      <change afterPath="$PROJECT_DIR$/PTView/build.gradle.kts" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/PTView/src/main/kotlin/com/github/ThomSipkens/Main.kt" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/.idea/gradle.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/gradle.xml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/.idea/misc.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/misc.xml" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/PTDSL/build.gradle.kts" beforeDir="false" afterPath="$PROJECT_DIR$/PTDSL/build.gradle.kts" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/PTDSL/src/main/kotlin/com/github/ThomSipkens/Main.kt" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/PTDSL/src/main/kotlin/com/github/ThomSipkens/emulator/EmulatorComponent.kt" beforeDir="false" afterPath="$PROJECT_DIR$/PTDSL/src/main/kotlin/com/github/ThomSipkens/emulator/EmulatorComponent.kt" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/settings.gradle.kts" beforeDir="false" afterPath="$PROJECT_DIR$/settings.gradle.kts" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -23,12 +25,33 @@
   <component name="ExternalProjectsManager">
     <system id="GRADLE">
       <state>
+        <task path="$PROJECT_DIR$">
+          <activation />
+        </task>
         <projects_view>
           <tree_state>
             <expand>
               <path>
                 <item name="" type="6a2764b6:ExternalProjectsStructure$RootNode" />
                 <item name="PTEmulator" type="f1a62948:ProjectNode" />
+              </path>
+              <path>
+                <item name="" type="6a2764b6:ExternalProjectsStructure$RootNode" />
+                <item name="PTEmulator" type="f1a62948:ProjectNode" />
+                <item name="PTView" type="2d1252cf:ModuleNode" />
+              </path>
+              <path>
+                <item name="" type="6a2764b6:ExternalProjectsStructure$RootNode" />
+                <item name="PTEmulator" type="f1a62948:ProjectNode" />
+                <item name="PTView" type="2d1252cf:ModuleNode" />
+                <item name="Tasks" type="e4a08cd1:TasksNode" />
+              </path>
+              <path>
+                <item name="" type="6a2764b6:ExternalProjectsStructure$RootNode" />
+                <item name="PTEmulator" type="f1a62948:ProjectNode" />
+                <item name="PTView" type="2d1252cf:ModuleNode" />
+                <item name="Tasks" type="e4a08cd1:TasksNode" />
+                <item name="compose hot reload: run" type="c8890929:TasksNode$1" />
               </path>
             </expand>
             <select />
@@ -77,12 +100,18 @@
     "Gradle.DSLPrototype [:com.github.thomSipkens.MainKt.main()].executor": "Run",
     "Gradle.PTEmulator [:PTDSL:com.github.ThomSipkens.MainKt.main()].executor": "Run",
     "Gradle.PTEmulator [:PTEngine:com.github.ThomSipkens.MainKt.main()].executor": "Run",
+    "Gradle.PTEmulator [:PTView:com.github.ThomSipkens.MainKt.main()].executor": "Run",
+    "Gradle.PTEmulator [:PTView:hotRun].executor": "Run",
+    "Gradle.Preview: com.github.ThomSipkens.MainKt.app.executor": "Run",
     "Kotlin.MainKt.executor": "Run",
     "ModuleVcsDetector.initialDetectionPerformed": "true",
     "RunOnceActivity.ShowReadmeOnStart": "true",
     "RunOnceActivity.TerminalTabsStorage.copyFrom.TerminalArrangementManager.252": "true",
+    "RunOnceActivity.cidr.known.project.marker": "true",
     "RunOnceActivity.git.unshallow": "true",
+    "RunOnceActivity.readMode.enableVisualFormatting": "true",
     "RunOnceActivity.typescript.service.memoryLimit.init": "true",
+    "cidr.known.project.marker": "true",
     "codeWithMe.voiceChat.enabledByDefault": "false",
     "git-widget-placeholder": "master",
     "kotlin-language-version-configured": "true",
@@ -92,7 +121,7 @@
     "project.structure.last.edited": "Project",
     "project.structure.proportion": "0.15",
     "project.structure.side.proportion": "0.0",
-    "settings.editor.selected.configurable": "reference.settingsdialog.project.gradle",
+    "settings.editor.selected.configurable": "live.edit.configurable",
     "vue.rearranger.settings.migration": "true"
   }
 }]]></component>
@@ -105,7 +134,32 @@
       <recent name="com.github.ThomSipkens.properties.actuators" />
     </key>
   </component>
-  <component name="RunManager">
+  <component name="RunManager" selected="Gradle.PTEmulator [:PTView:hotRun]">
+    <configuration name="PTEmulator [:PTView:hotRun]" type="GradleRunConfiguration" factoryName="Gradle" temporary="true">
+      <ExternalSystemSettings>
+        <option name="executionName" />
+        <option name="externalProjectPath" value="$PROJECT_DIR$" />
+        <option name="externalSystemIdString" value="GRADLE" />
+        <option name="scriptParameters" />
+        <option name="taskDescriptions">
+          <list />
+        </option>
+        <option name="taskNames">
+          <list>
+            <option value=":PTView:hotRun" />
+          </list>
+        </option>
+        <option name="vmOptions" />
+      </ExternalSystemSettings>
+      <ExternalSystemDebugServerProcess>true</ExternalSystemDebugServerProcess>
+      <ExternalSystemReattachDebugProcess>true</ExternalSystemReattachDebugProcess>
+      <ExternalSystemDebugDisabled>false</ExternalSystemDebugDisabled>
+      <DebugAllEnabled>false</DebugAllEnabled>
+      <RunAsTest>false</RunAsTest>
+      <GradleProfilingDisabled>false</GradleProfilingDisabled>
+      <GradleCoverageDisabled>false</GradleCoverageDisabled>
+      <method v="2" />
+    </configuration>
     <configuration name="MainKt" type="JetRunConfigurationType" temporary="true" nameIsGenerated="true">
       <option name="MAIN_CLASS_NAME" value="com.github.ThomSipkens.MainKt" />
       <module name="PTEmulator.PTEngine.main" />
@@ -118,6 +172,7 @@
     </configuration>
     <recent_temporary>
       <list>
+        <item itemvalue="Gradle.PTEmulator [:PTView:hotRun]" />
         <item itemvalue="Kotlin.MainKt" />
       </list>
     </recent_temporary>
@@ -176,7 +231,10 @@
       <workItem from="1789026358209" duration="11627000" />
       <workItem from="1789038023456" duration="1195000" />
       <workItem from="1789047863567" duration="438000" />
-      <workItem from="1789561138754" duration="4593000" />
+      <workItem from="1789561138754" duration="4694000" />
+      <workItem from="1789647283342" duration="920000" />
+      <workItem from="1789651971928" duration="109000" />
+      <workItem from="1789653139710" duration="5325000" />
     </task>
     <servers />
   </component>
