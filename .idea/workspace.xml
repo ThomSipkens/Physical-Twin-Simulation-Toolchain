@@ -5,23 +5,10 @@
   </component>
   <component name="ChangeListManager">
     <list default="true" id="3676ba03-3307-46cd-b6c2-bb72465e42ec" name="Changes" comment="">
-      <change afterPath="$PROJECT_DIR$/PTEngine/src/main/kotlin/com/github/ThomSipkens/engine/Engine.kt" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/PTEngine/build.gradle.kts" beforeDir="false" afterPath="$PROJECT_DIR$/PTEngine/build.gradle.kts" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/PTEngine/src/main/kotlin/com/github/ThomSipkens/Engine.kt" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/PTEngine/src/main/kotlin/com/github/ThomSipkens/Main.kt" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/PTEngine/src/main/kotlin/com/github/ThomSipkens/Update/ComputeCondition.kt" beforeDir="false" afterPath="$PROJECT_DIR$/PTEngine/src/main/kotlin/com/github/ThomSipkens/engine/Update/ComputeCondition.kt" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/PTEngine/src/main/kotlin/com/github/ThomSipkens/Update/ComputeExpression.kt" beforeDir="false" afterPath="$PROJECT_DIR$/PTEngine/src/main/kotlin/com/github/ThomSipkens/engine/Update/ComputeExpression.kt" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/PTEngine/src/main/kotlin/com/github/ThomSipkens/Update/Evaluate.kt" beforeDir="false" afterPath="$PROJECT_DIR$/PTEngine/src/main/kotlin/com/github/ThomSipkens/engine/Update/Evaluate.kt" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/PTEngine/src/main/kotlin/com/github/ThomSipkens/Update/Helper.kt" beforeDir="false" afterPath="$PROJECT_DIR$/PTEngine/src/main/kotlin/com/github/ThomSipkens/engine/Update/Helper.kt" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/PTEngine/src/main/kotlin/com/github/ThomSipkens/Update/Select.kt" beforeDir="false" afterPath="$PROJECT_DIR$/PTEngine/src/main/kotlin/com/github/ThomSipkens/engine/Update/Select.kt" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/PTEngine/src/main/kotlin/com/github/ThomSipkens/Update/StashedUpdate.kt" beforeDir="false" afterPath="$PROJECT_DIR$/PTEngine/src/main/kotlin/com/github/ThomSipkens/engine/Update/StashedUpdate.kt" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/PTEngine/src/main/kotlin/com/github/ThomSipkens/state/Assignment.kt" beforeDir="false" afterPath="$PROJECT_DIR$/PTEngine/src/main/kotlin/com/github/ThomSipkens/engine/state/Assignment.kt" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/PTEngine/src/main/kotlin/com/github/ThomSipkens/state/State.kt" beforeDir="false" afterPath="$PROJECT_DIR$/PTEngine/src/main/kotlin/com/github/ThomSipkens/engine/state/State.kt" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/PTEngine/src/main/kotlin/com/github/ThomSipkens/util/EngineUtil.kt" beforeDir="false" afterPath="$PROJECT_DIR$/PTEngine/src/main/kotlin/com/github/ThomSipkens/engine/util/EngineUtil.kt" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/PTView/build.gradle.kts" beforeDir="false" afterPath="$PROJECT_DIR$/PTView/build.gradle.kts" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/PTView/src/main/kotlin/com/github/ThomSipkens/control/Controller.kt" beforeDir="false" afterPath="$PROJECT_DIR$/PTView/src/main/kotlin/com/github/ThomSipkens/control/Controller.kt" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/settings.gradle.kts" beforeDir="false" afterPath="$PROJECT_DIR$/settings.gradle.kts" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/PTEngine/src/main/kotlin/com/github/ThomSipkens/Main.kt" beforeDir="false" afterPath="$PROJECT_DIR$/PTEngine/src/main/kotlin/com/github/ThomSipkens/Main.kt" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/PTEngine/src/main/kotlin/com/github/ThomSipkens/engine/Engine.kt" beforeDir="false" afterPath="$PROJECT_DIR$/PTEngine/src/main/kotlin/com/github/ThomSipkens/engine/Engine.kt" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/PTEngine/src/main/kotlin/com/github/ThomSipkens/view/control/Controller.kt" beforeDir="false" afterPath="$PROJECT_DIR$/PTEngine/src/main/kotlin/com/github/ThomSipkens/view/control/Controller.kt" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -45,6 +32,31 @@
               <path>
                 <item name="" type="6a2764b6:ExternalProjectsStructure$RootNode" />
                 <item name="PTEmulator" type="f1a62948:ProjectNode" />
+              </path>
+              <path>
+                <item name="" type="6a2764b6:ExternalProjectsStructure$RootNode" />
+                <item name="PTEmulator" type="f1a62948:ProjectNode" />
+                <item name="PTEngine" type="2d1252cf:ModuleNode" />
+              </path>
+              <path>
+                <item name="" type="6a2764b6:ExternalProjectsStructure$RootNode" />
+                <item name="PTEmulator" type="f1a62948:ProjectNode" />
+                <item name="PTEngine" type="2d1252cf:ModuleNode" />
+                <item name="Tasks" type="e4a08cd1:TasksNode" />
+              </path>
+              <path>
+                <item name="" type="6a2764b6:ExternalProjectsStructure$RootNode" />
+                <item name="PTEmulator" type="f1a62948:ProjectNode" />
+                <item name="PTEngine" type="2d1252cf:ModuleNode" />
+                <item name="Tasks" type="e4a08cd1:TasksNode" />
+                <item name="compose hot reload: other" type="c8890929:TasksNode$1" />
+              </path>
+              <path>
+                <item name="" type="6a2764b6:ExternalProjectsStructure$RootNode" />
+                <item name="PTEmulator" type="f1a62948:ProjectNode" />
+                <item name="PTEngine" type="2d1252cf:ModuleNode" />
+                <item name="Tasks" type="e4a08cd1:TasksNode" />
+                <item name="compose hot reload: run" type="c8890929:TasksNode$1" />
               </path>
               <path>
                 <item name="" type="6a2764b6:ExternalProjectsStructure$RootNode" />
@@ -111,6 +123,7 @@
     "Gradle.DSLPrototype [:com.github.thomSipkens.MainKt.main()].executor": "Run",
     "Gradle.PTEmulator [:PTDSL:com.github.ThomSipkens.MainKt.main()].executor": "Run",
     "Gradle.PTEmulator [:PTEngine:com.github.ThomSipkens.MainKt.main()].executor": "Run",
+    "Gradle.PTEmulator [:PTEngine:hotRun].executor": "Run",
     "Gradle.PTEmulator [:PTView:com.github.ThomSipkens.MainKt.main()].executor": "Run",
     "Gradle.PTEmulator [:PTView:hotRun].executor": "Run",
     "Gradle.Preview: com.github.ThomSipkens.MainKt.app.executor": "Run",
@@ -138,11 +151,11 @@
 }]]></component>
   <component name="RecentsManager">
     <key name="K2MoveDeclarationsDialog.RECENT_PACKAGE_KEY">
+      <recent name="com.github.ThomSipkens" />
+      <recent name="com.github.ThomSipkens.view.modifiers" />
+      <recent name="com.github.ThomSipkens.view.control" />
       <recent name="com.github.ThomSipkens.engine" />
       <recent name="com.github.ThomSipkens.util.serializer" />
-      <recent name="com.github.ThomSipkens.Update" />
-      <recent name="com.github.ThomSipkens.Util" />
-      <recent name="com.github.ThomSipkens.properties.observables" />
     </key>
   </component>
   <component name="RunManager" selected="Gradle.PTEmulator [:PTEngine:hotRun]">
@@ -248,7 +261,7 @@
       <workItem from="1789653139710" duration="5426000" />
       <workItem from="1789722331403" duration="4959000" />
       <workItem from="1789736181915" duration="6282000" />
-      <workItem from="1789750441375" duration="747000" />
+      <workItem from="1789750441375" duration="1693000" />
     </task>
     <servers />
   </component>

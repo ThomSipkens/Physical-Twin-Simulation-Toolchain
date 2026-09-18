@@ -48,7 +48,7 @@ class Engine() {
 
     private var emulator : EmulatorComponent? = null
 
-    private fun readEmulator(filePath : String) {
+    fun readEmulator(filePath : String) {
         val customJson = Json {
             classDiscriminator = "JsonDiscriminatorType"
             ignoreUnknownKeys = true
@@ -58,6 +58,9 @@ class Engine() {
 
         if (file.exists() && file.canRead()) {
             emulator = customJson.decodeFromString<EmulatorComponent>(file.readText())
+            //TODO Remove this line here. It is for testing if the load is successful
+            startEmulator(emulator!!)
+            return
         }
 
         throw Exception("$RED[Deserialization] - Error - Could not load emulator file $filePath. Check if the file exists and that there is permission to access it.$ENDCOLOR")

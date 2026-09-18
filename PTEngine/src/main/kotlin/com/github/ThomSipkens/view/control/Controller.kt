@@ -5,9 +5,7 @@ import com.github.ThomSipkens.engine.Engine
 class Controller {
     private val engine : Engine = Engine()
 
-    private fun loadEmulator() {
-
+    fun loadEmulator(filePath : String) {
+        engine.readEmulator(filePath)
     }
-
-
 }

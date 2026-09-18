@@ -6,15 +6,19 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.*
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Window
 import androidx.compose.ui.window.application
+import com.github.ThomSipkens.view.control.Controller
 import com.github.ThomSipkens.view.modifiers.backgroundColor
 import com.github.ThomSipkens.view.modifiers.buttonColors
 import com.github.ThomSipkens.view.modifiers.titleColor
+import java.awt.FileDialog
+import java.awt.Frame
 
 
 fun main() = application {
@@ -26,6 +30,9 @@ fun main() = application {
 @Preview
 @Composable
 fun bootView() {
+
+    val controller = remember { Controller() }
+
     MaterialTheme {
         Surface(modifier = Modifier.fillMaxSize(), color = backgroundColor){
             Column {
@@ -66,7 +73,23 @@ fun bootView() {
 
                             Button(modifier = Modifier.padding(64.dp).fillMaxSize(), shape = RoundedCornerShape(8.dp),
                                 border = BorderStroke(1.dp, Color.Black), colors = buttonColors,
-                                onClick = { println("Button Clicked!") }) {
+                                onClick = {
+                                    println("Button Clicked!")
+                                    // Open the native desktop file picker
+                                    val dialog = FileDialog(null as Frame?, "Select Emulator File", FileDialog.LOAD)
+                                    dialog.isVisible = true
+
+                                    val folder = dialog.directory
+                                    val fileName = dialog.file
+
+                                    // If the user selected a file (didn't click cancel)
+                                    if (folder != null && fileName != null) {
+                                        val fullPath = folder + fileName
+
+                                        // 3. Pass the path directly to your controller!
+                                        controller.loadEmulator(fullPath)
+                                    }
+                                }) {
                                 Text("Click To Open An Emulator Model", modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp))
                             }
 
