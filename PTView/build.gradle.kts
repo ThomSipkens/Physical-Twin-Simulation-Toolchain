@@ -21,7 +21,7 @@ dependencies {
 
     implementation(compose.desktop.currentOs)
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-swing:1.8.1")
-    implementation(compose.components.uiToolingPreview)
+    implementation("org.jetbrains.compose.ui:ui-tooling-preview:1.12.0")
 }
 
 compose.desktop {

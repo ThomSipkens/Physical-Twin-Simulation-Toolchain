@@ -1,7 +1,7 @@
-package com.github.ThomSipkens.state
+package com.github.ThomSipkens.engine.state
 
-import com.github.ThomSipkens.util.ENDCOLOR
-import com.github.ThomSipkens.util.RED
+import com.github.ThomSipkens.engine.util.ENDCOLOR
+import com.github.ThomSipkens.engine.util.RED
 import com.github.ThomSipkens.properties.ActuateProperty
 import com.github.ThomSipkens.properties.ObserveProperty
 import com.github.ThomSipkens.properties.PropertiesComponent
@@ -11,7 +11,7 @@ import com.github.ThomSipkens.properties.SystemVariable
 import com.github.ThomSipkens.settings.Feedback
 import com.github.ThomSipkens.settings.SettingsComponent
 import com.github.ThomSipkens.system.SystemComponent
-import com.github.ThomSipkens.util.ORANGE
+import com.github.ThomSipkens.engine.util.ORANGE
 
 class State(val properties : PropertiesComponent, val system : SystemComponent, val settings : SettingsComponent) {
     private val environment = mutableMapOf<String, Property>()

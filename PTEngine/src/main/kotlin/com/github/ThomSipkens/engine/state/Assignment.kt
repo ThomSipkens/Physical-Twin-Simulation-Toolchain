@@ -1,12 +1,12 @@
-package com.github.ThomSipkens.state
+package com.github.ThomSipkens.engine.state
 
 import com.github.ThomSipkens.settings.Feedback
-import com.github.ThomSipkens.util.ENDCOLOR
-import com.github.ThomSipkens.util.MAX_DOUBLE_PRECISION
-import com.github.ThomSipkens.util.MAX_FLOAT_PRECISION
-import com.github.ThomSipkens.util.ORANGE
-import com.github.ThomSipkens.util.isAcceptableType
-import com.github.ThomSipkens.util.isUnsigned
+import com.github.ThomSipkens.engine.util.ENDCOLOR
+import com.github.ThomSipkens.engine.util.MAX_DOUBLE_PRECISION
+import com.github.ThomSipkens.engine.util.MAX_FLOAT_PRECISION
+import com.github.ThomSipkens.engine.util.ORANGE
+import com.github.ThomSipkens.engine.util.isAcceptableType
+import com.github.ThomSipkens.engine.util.isUnsigned
 import kotlin.math.abs
 
 // Check if type of var2 is compatible with var1 and returns a compatible value to match the type.

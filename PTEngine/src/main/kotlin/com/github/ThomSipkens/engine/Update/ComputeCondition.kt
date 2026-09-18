@@ -1,7 +1,7 @@
-package com.github.ThomSipkens.Update
+package com.github.ThomSipkens.engine.Update
 
-import com.github.ThomSipkens.util.MAX_DOUBLE_PRECISION
-import com.github.ThomSipkens.util.isUnsigned
+import com.github.ThomSipkens.engine.util.MAX_DOUBLE_PRECISION
+import com.github.ThomSipkens.engine.util.isUnsigned
 
 fun evaluateCondition(value : Any, targetValue : Any, typeSensitive : Boolean, operator : String) : Boolean {
     when (operator) {

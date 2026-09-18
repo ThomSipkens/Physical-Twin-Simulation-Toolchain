@@ -1,4 +1,4 @@
-package com.github.ThomSipkens.Update
+package com.github.ThomSipkens.engine.Update
 
 import com.github.ThomSipkens.system.rules.actions.Action
 import com.github.ThomSipkens.system.rules.actions.selections.SelectionComponent

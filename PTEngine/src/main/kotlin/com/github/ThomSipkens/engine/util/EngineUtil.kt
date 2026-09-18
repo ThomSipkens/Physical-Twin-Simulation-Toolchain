@@ -1,4 +1,4 @@
-package com.github.ThomSipkens.util
+package com.github.ThomSipkens.engine.util
 
 const val MAX_DOUBLE_PRECISION = 2e53
 const val MAX_FLOAT_PRECISION = 2e24

@@ -1,6 +1,6 @@
-package com.github.ThomSipkens.Update
+package com.github.ThomSipkens.engine.Update
 
-import com.github.ThomSipkens.state.State
+import com.github.ThomSipkens.engine.state.State
 import com.github.ThomSipkens.system.rules.actions.ConditionExpressionExpression
 import com.github.ThomSipkens.system.rules.actions.ConditionStringExpression
 import com.github.ThomSipkens.system.rules.actions.ConditionVariableExpression

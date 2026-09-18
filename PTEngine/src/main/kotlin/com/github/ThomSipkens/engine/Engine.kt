@@ -1,15 +1,15 @@
-package com.github.ThomSipkens
+package com.github.ThomSipkens.engine
 
-import com.github.ThomSipkens.Update.StashedUpdate
-import com.github.ThomSipkens.Update.compute
-import com.github.ThomSipkens.Update.select
 import com.github.ThomSipkens.emulator.EmulatorComponent
-import com.github.ThomSipkens.state.State
+import com.github.ThomSipkens.engine.Update.StashedUpdate
+import com.github.ThomSipkens.engine.Update.compute
+import com.github.ThomSipkens.engine.Update.select
+import com.github.ThomSipkens.engine.state.State
+import com.github.ThomSipkens.engine.util.ENDCOLOR
+import com.github.ThomSipkens.engine.util.ORANGE
+import com.github.ThomSipkens.engine.util.RED
 import com.github.ThomSipkens.system.rules.actions.ConditionAction
 import com.github.ThomSipkens.system.rules.actions.ExpressionAction
-import com.github.ThomSipkens.util.ENDCOLOR
-import com.github.ThomSipkens.util.ORANGE
-import com.github.ThomSipkens.util.RED
 
 import io.ktor.server.engine.*
 import io.ktor.server.cio.CIO as ServerCIO

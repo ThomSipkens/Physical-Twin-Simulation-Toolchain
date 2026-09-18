@@ -1,11 +1,11 @@
-package com.github.ThomSipkens.Update
+package com.github.ThomSipkens.engine.Update
 
 import com.github.ThomSipkens.settings.Feedback
-import com.github.ThomSipkens.util.ENDCOLOR
-import com.github.ThomSipkens.util.MAX_DOUBLE_PRECISION
-import com.github.ThomSipkens.util.MAX_FLOAT_PRECISION
-import com.github.ThomSipkens.util.ORANGE
-import com.github.ThomSipkens.util.isUnsigned
+import com.github.ThomSipkens.engine.util.ENDCOLOR
+import com.github.ThomSipkens.engine.util.MAX_DOUBLE_PRECISION
+import com.github.ThomSipkens.engine.util.MAX_FLOAT_PRECISION
+import com.github.ThomSipkens.engine.util.ORANGE
+import com.github.ThomSipkens.engine.util.isUnsigned
 import kotlin.math.abs
 
 fun computeExpression(var1 : Any, var2 : Any, operator : String, overflowSetting: Feedback) : Any {

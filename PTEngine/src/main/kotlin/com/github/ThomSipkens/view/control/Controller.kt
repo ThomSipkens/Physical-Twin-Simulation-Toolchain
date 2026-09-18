@@ -1,6 +1,6 @@
-package com.github.ThomSipkens.control
+package com.github.ThomSipkens.view.control
 
-import com.github.ThomSipkens.Engine
+import com.github.ThomSipkens.engine.Engine
 
 class Controller {
     private val engine : Engine = Engine()

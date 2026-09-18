@@ -4,4 +4,3 @@ plugins {
 rootProject.name = "PTEmulator"
 include("PTDSL")
 include("PTEngine")
-include("PTView")

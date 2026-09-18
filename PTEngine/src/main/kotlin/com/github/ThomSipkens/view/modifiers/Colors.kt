@@ -1,4 +1,4 @@
-package com.github.ThomSipkens.modifiers
+package com.github.ThomSipkens.view.modifiers
 
 import androidx.compose.material.ButtonDefaults
 import androidx.compose.runtime.Composable

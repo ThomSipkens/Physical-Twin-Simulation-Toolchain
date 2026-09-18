@@ -1,60 +1,81 @@
 package com.github.ThomSipkens
 
-import com.github.ThomSipkens.Update.StashedUpdate
-import com.github.ThomSipkens.Update.compute
-import com.github.ThomSipkens.Update.select
-import com.github.ThomSipkens.util.ENDCOLOR
-import com.github.ThomSipkens.util.RED
-import com.github.ThomSipkens.emulator.EmulatorComponent
-import com.github.ThomSipkens.state.State
-import com.github.ThomSipkens.system.rules.actions.ConditionAction
-import com.github.ThomSipkens.system.rules.actions.ExpressionAction
-import com.github.ThomSipkens.util.ORANGE
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.*
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.window.Window
+import androidx.compose.ui.window.application
+import com.github.ThomSipkens.view.modifiers.backgroundColor
+import com.github.ThomSipkens.view.modifiers.buttonColors
+import com.github.ThomSipkens.view.modifiers.titleColor
 
-import io.ktor.server.engine.*
-import io.ktor.server.cio.CIO as ServerCIO
-import io.ktor.server.routing.*
-import io.ktor.server.websocket.webSocket
-import io.ktor.server.websocket.WebSockets as ServerWebSockets
-import io.ktor.server.application.install
-import io.ktor.server.websocket.DefaultWebSocketServerSession
 
-import io.ktor.client.plugins.websocket.WebSockets as ClientWebSockets
-import io.ktor.client.HttpClient
-import io.ktor.client.engine.cio.CIO as ClientCIO
-import io.ktor.client.plugins.websocket.webSocket as clientWebSocket
-
-import io.ktor.websocket.Frame
-import io.ktor.websocket.readText
-
-import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.channels.consumeEach
-import kotlinx.coroutines.delay
-import kotlinx.coroutines.isActive
-import kotlinx.coroutines.joinAll
-import kotlinx.coroutines.launch
-import kotlinx.coroutines.runBlocking
-import kotlinx.coroutines.sync.Mutex
-import kotlinx.coroutines.sync.withLock
-import kotlinx.serialization.json.Json
-import java.io.File
-import java.util.Collections
-import kotlin.collections.forEach
-import kotlin.system.exitProcess
-import kotlin.time.Duration.Companion.milliseconds
-
-fun main(args: Array<String>) {
-    /*require(args.isNotEmpty()) {
-        throw Exception("$RED[Engine] - Error - Could not start the engine. A file path is required as an argument.")
+fun main() = application {
+    Window(onCloseRequest = ::exitApplication, title = "PT Emulator") {
+        bootView()
     }
-    val filePath : String = args[0]
-    println("Starting to read Emulator file")
-    val emulator : EmulatorComponent = readEmulator(args[0])
-    println("Finished reading Emulator file")
-
-    println("Starting Emulator")
-    startEmulator(emulator)*/
 }
 
+@Preview
+@Composable
+fun bootView() {
+    MaterialTheme {
+        Surface(modifier = Modifier.fillMaxSize(), color = backgroundColor){
+            Column {
+                Row(horizontalArrangement = Arrangement.SpaceBetween, modifier = Modifier.fillMaxWidth()) {
+                    Card(modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp), shape = RoundedCornerShape(8.dp),
+                        backgroundColor = titleColor, border = BorderStroke(1.dp, Color.Black), elevation = 4.dp) {
 
+                        Text("Physical Twin Emulator", modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp), style = MaterialTheme.typography.h6)
+                    }
+
+                    Card(modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp), shape = RoundedCornerShape(8.dp),
+                        backgroundColor = backgroundColor, elevation = 0.dp) {
+                        Text("T.K.H. Sipkens, 2026", color = Color(0xFFbabdbf), modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp))
+                    }
+
+                }
+
+                Card(modifier = Modifier.fillMaxSize().padding(bottom = 16.dp, start = 16.dp, end = 16.dp),
+                    shape = RoundedCornerShape(16.dp), border = BorderStroke(1.dp, Color.Black), elevation = 4.dp) {
+
+                    Column {
+                        Row {
+                            Card(modifier = Modifier.padding(8.dp).weight(1f), shape = RoundedCornerShape(8.dp),
+                                border = BorderStroke(1.dp, Color.Black), backgroundColor = backgroundColor, elevation = 2.dp) {
+
+                                Row(verticalAlignment = Alignment.CenterVertically) {
+                                    Text("Menu", modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp))
+
+
+                                    Divider(color = Color.Black, modifier = Modifier.padding(end = 16.dp).height(16.dp).width(1.dp))
+
+
+                                }
+
+                            }
+                        }
+
+
+                            Button(modifier = Modifier.padding(64.dp).fillMaxSize(), shape = RoundedCornerShape(8.dp),
+                                border = BorderStroke(1.dp, Color.Black), colors = buttonColors,
+                                onClick = { println("Button Clicked!") }) {
+                                Text("Click To Open An Emulator Model", modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp))
+                            }
+
+                    }
+
+                }
+            }
+
+        }
+
+    }
+}
