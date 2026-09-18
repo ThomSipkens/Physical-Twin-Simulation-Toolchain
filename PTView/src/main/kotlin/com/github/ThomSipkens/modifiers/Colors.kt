@@ -5,5 +5,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.Color
 
 val backgroundColor = Color(0xffdae2f0)
+val titleColor = Color(0xFF8bc8f7)
 val buttonBackgroundColor = Color(0xFF4287f5)
 val buttonColors @Composable get() = ButtonDefaults.buttonColors(backgroundColor = buttonBackgroundColor)
