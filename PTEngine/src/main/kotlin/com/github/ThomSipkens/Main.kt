@@ -70,29 +70,31 @@ fun bootView() {
                             }
                         }
 
+                            if (controller.loaded) {
+                                Text("You have loaded and started a model! Live info coming soon.", modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp))
+                            } else {
+                                Button(modifier = Modifier.padding(64.dp).fillMaxSize(), shape = RoundedCornerShape(8.dp),
+                                    border = BorderStroke(1.dp, Color.Black), colors = buttonColors,
+                                    onClick = {
+                                        println("Button Clicked!")
+                                        // Open the native desktop file picker
+                                        val dialog = FileDialog(null as Frame?, "Select Emulator File", FileDialog.LOAD)
+                                        dialog.isVisible = true
 
-                            Button(modifier = Modifier.padding(64.dp).fillMaxSize(), shape = RoundedCornerShape(8.dp),
-                                border = BorderStroke(1.dp, Color.Black), colors = buttonColors,
-                                onClick = {
-                                    println("Button Clicked!")
-                                    // Open the native desktop file picker
-                                    val dialog = FileDialog(null as Frame?, "Select Emulator File", FileDialog.LOAD)
-                                    dialog.isVisible = true
+                                        val folder = dialog.directory
+                                        val fileName = dialog.file
 
-                                    val folder = dialog.directory
-                                    val fileName = dialog.file
+                                        // If the user selected a file (didn't click cancel)
+                                        if (folder != null && fileName != null) {
+                                            val fullPath = folder + fileName
 
-                                    // If the user selected a file (didn't click cancel)
-                                    if (folder != null && fileName != null) {
-                                        val fullPath = folder + fileName
-
-                                        // 3. Pass the path directly to your controller!
-                                        controller.loadEmulator(fullPath)
-                                    }
-                                }) {
-                                Text("Click To Open An Emulator Model", modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp))
+                                            // 3. Pass the path directly to your controller!
+                                            controller.loadEmulator(fullPath)
+                                        }
+                                    }) {
+                                    Text("Click To Open An Emulator Model", modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp))
+                                }
                             }
-
                     }
 
                 }

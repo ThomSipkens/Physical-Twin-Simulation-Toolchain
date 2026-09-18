@@ -29,6 +29,7 @@ import io.ktor.websocket.readText
 
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.channels.consumeEach
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.isActive
@@ -90,7 +91,7 @@ class Engine() {
                 //TODO: What if outbound updates happen at the same time as scheduled updates? They might be sent mid-update.
                 // We use the snapshot pattern.
                 // Atomic Swap / Immutable State patterns?
-                val scheduler = CoroutineScope(Dispatchers.Default).launch {
+                val scheduler = CoroutineScope(Dispatchers.Default + SupervisorJob()).launch {
                     // Don't start right away
                     delay(system.cooldown.milliseconds)
 
@@ -158,9 +159,6 @@ class Engine() {
                         }
                         delay(system.cooldown.milliseconds)
                     }
-                }
-                runBlocking {
-                    joinAll(scheduler)
                 }
 
                 /*
