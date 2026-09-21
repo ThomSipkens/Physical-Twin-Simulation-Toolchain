@@ -82,7 +82,16 @@
                 "subSystems": [
                     {
                         "name": "A",
-                        "internalVars": [],
+                        "internalVars": [
+                            {
+                                "name": "m",
+                                "value": {
+                                    "type": "Int",
+                                    "value": "0"
+                                },
+                                "subsystemName": "A"
+                            }
+                        ],
                         "rules": {
                             "rules": [
                                 {

@@ -4,6 +4,7 @@ const val MAX_DOUBLE_PRECISION = 2e53
 const val MAX_FLOAT_PRECISION = 2e24
 const val ORANGE = "\u001b[38;2;255;165;0m"
 const val RED = "\u001B[31m"
+const val BLUE = "\u001B[38;2;139;172;204m"
 const val ENDCOLOR = "\u001b[0m"
 
 // The order can help with efficiency. UInt is put at the front because it's expected to appear most often.

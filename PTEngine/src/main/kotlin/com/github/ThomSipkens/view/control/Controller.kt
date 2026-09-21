@@ -10,6 +10,8 @@ class Controller {
     var loaded by mutableStateOf(false)
         private set
 
+    val currentState get() = engine.currentState
+
     fun loadEmulator(filePath : String) {
         engine.readEmulator(filePath)
         loaded = true

@@ -1,5 +1,8 @@
 package com.github.ThomSipkens.engine.state
 
+import androidx.compose.runtime.mutableStateMapOf
+import com.github.ThomSipkens.engine.log.Log
+import com.github.ThomSipkens.engine.log.LogType
 import com.github.ThomSipkens.engine.util.ENDCOLOR
 import com.github.ThomSipkens.engine.util.RED
 import com.github.ThomSipkens.properties.ActuateProperty
@@ -60,6 +63,10 @@ class State(val properties : PropertiesComponent, val system : SystemComponent, 
         }
     }
 
+    fun getEnvironment() : Map<String, Property> {
+        return environment.toMap()
+    }
+
     fun isInEnvironment(name : String) : Boolean {
         return environment.containsKey(name)
     }
@@ -109,19 +116,19 @@ class State(val properties : PropertiesComponent, val system : SystemComponent, 
         if (currentValue::class == value::class) {
             // This uses a reference and changes the original property.
             property.value = value
-            println("[State] - Info - Variable $varName was set to value $value.")
+            Log.addToLog("[State] - Variable $varName was set to value $value.", LogType.INFO)
         } else {
             // The type of the variable you want to set is different from the type of value you have.
             // We still wish to preserve the type here, so we must adjust it.
             if (preserveType) {
                 val adjustedValue = getTypeCompatibleValue(currentValue, value, getOverflowSetting())
                 property.value = adjustedValue
-                println("[State] - Info - Variable $varName was set to value $adjustedValue.")
+                Log.addToLog("[State] - Variable $varName was set to value $adjustedValue.", LogType.INFO)
             } else {
                 // We do not mind it if the type gets overwritten
                 property.value = value
-                println("[State] - Info - Variable $varName was set to value $value.")
-                println("$ORANGE[State] - Warning - The type of variable $varName has changed from '${currentValue::class}' to '${value::class}'.$ENDCOLOR")
+                Log.addToLog("[State] - Variable $varName was set to value $value.", LogType.INFO)
+                Log.addToLog("[State] - The type of variable $varName has changed from '${currentValue::class}' to '${value::class}'.", LogType.WARNING)
             }
         }
     }

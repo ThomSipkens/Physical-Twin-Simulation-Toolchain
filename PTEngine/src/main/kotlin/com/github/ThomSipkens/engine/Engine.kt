@@ -1,13 +1,18 @@
 package com.github.ThomSipkens.engine
 
+import androidx.compose.runtime.mutableStateMapOf
 import com.github.ThomSipkens.emulator.EmulatorComponent
 import com.github.ThomSipkens.engine.Update.StashedUpdate
 import com.github.ThomSipkens.engine.Update.compute
 import com.github.ThomSipkens.engine.Update.select
+import com.github.ThomSipkens.engine.log.Log
+import com.github.ThomSipkens.engine.log.LogType
 import com.github.ThomSipkens.engine.state.State
 import com.github.ThomSipkens.engine.util.ENDCOLOR
 import com.github.ThomSipkens.engine.util.ORANGE
 import com.github.ThomSipkens.engine.util.RED
+import com.github.ThomSipkens.properties.Property
+import com.github.ThomSipkens.properties.SubsystemVariable
 import com.github.ThomSipkens.system.rules.actions.ConditionAction
 import com.github.ThomSipkens.system.rules.actions.ExpressionAction
 
@@ -48,6 +53,7 @@ import kotlin.time.Duration.Companion.milliseconds
 class Engine() {
 
     private var emulator : EmulatorComponent? = null
+    val currentState = mutableStateMapOf<String, String>()
 
     fun readEmulator(filePath : String) {
         val customJson = Json {
@@ -67,9 +73,23 @@ class Engine() {
         throw Exception("$RED[Deserialization] - Error - Could not load emulator file $filePath. Check if the file exists and that there is permission to access it.$ENDCOLOR")
     }
 
+    // Be sure to clear it when you restart
+    private fun updateCurrentState(state : State) {
+        val snapshot : Map<String, Property> = state.getEnvironment()
 
+        snapshot.forEach {
+            if (it.value is SubsystemVariable) {
+                currentState["(${(it.value as SubsystemVariable).subsystemName}) " + it.key] = it.value.value.toString()
+            } else {
+                currentState[it.key] = it.value.value.toString()
+            }
+        }
+
+    }
 
     private fun startEmulator(emulator : EmulatorComponent) {
+        currentState.clear()
+
         with(emulator) {
             require(useCases.isNotEmpty()) {
                 throw Exception("[Engine] - Error - Could not start the emulator. There is no use-cases defined.")
@@ -92,6 +112,7 @@ class Engine() {
                 // We use the snapshot pattern.
                 // Atomic Swap / Immutable State patterns?
                 val scheduler = CoroutineScope(Dispatchers.Default + SupervisorJob()).launch {
+                    updateCurrentState(state)
                     // Don't start right away
                     delay(system.cooldown.milliseconds)
 
@@ -146,14 +167,15 @@ class Engine() {
                                     state.setValue(update.varname, update.computation, update.scope, update.preserveType)
 
                                     if (updatedVariables.contains(update.varname)) {
-                                        println("$ORANGE[State] - Warning - Variable ${update.varname} was updated more than once in one step.$ENDCOLOR")
+                                        Log.addToLog("[State] - Variable ${update.varname} was updated more than once in one step.", LogType.WARNING)
                                     } else {
                                         updatedVariables.add(update.varname)
                                     }
                                 }
+                                updateCurrentState(state)
                             } catch (e: Exception) {
-                                println("$RED[Scheduler] - Error - An error occurred while performing a step update of the variables.")
-                                e.printStackTrace()
+                                Log.addToLog("[Scheduler] - An error occurred while performing a step update of the variables.", LogType.ERROR)
+                                Log.addToLog("${e.printStackTrace()}", LogType.ERROR)
                                 exitProcess(1)
                             }
                         }
