@@ -1,7 +1,9 @@
 package com.github.ThomSipkens.engine
 
 import androidx.compose.runtime.mutableStateMapOf
+import androidx.compose.runtime.snapshots.SnapshotStateMap
 import com.github.ThomSipkens.emulator.EmulatorComponent
+import com.github.ThomSipkens.emulator.usecase.UseCaseComponent
 import com.github.ThomSipkens.engine.Update.StashedUpdate
 import com.github.ThomSipkens.engine.Update.compute
 import com.github.ThomSipkens.engine.Update.select
@@ -33,8 +35,11 @@ import io.ktor.websocket.Frame
 import io.ktor.websocket.readText
 
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.cancel
 import kotlinx.coroutines.channels.consumeEach
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.isActive
@@ -53,9 +58,20 @@ import kotlin.time.Duration.Companion.milliseconds
 class Engine() {
 
     private var emulator : EmulatorComponent? = null
-    val currentState = mutableStateMapOf<String, String>()
+    private var useCase : UseCaseComponent? = null
+    private var state : State? = null
+    private var job : Job? = null
+    private val mutex = Mutex()
+    var currentState = mutableStateMapOf<String, String>()
+    var read = false;
+
 
     fun readEmulator(filePath : String) {
+        //TODO Stop everything that is currently going on
+        read = false
+
+        clearCurrentLoad()
+
         val customJson = Json {
             classDiscriminator = "JsonDiscriminatorType"
             ignoreUnknownKeys = true
@@ -64,17 +80,74 @@ class Engine() {
         val file : File = File(filePath)
 
         if (file.exists() && file.canRead()) {
-            emulator = customJson.decodeFromString<EmulatorComponent>(file.readText())
-            //TODO Remove this line here. It is for testing if the load is successful
-            startEmulator(emulator!!)
+            var readEmulator : EmulatorComponent? = null
+            try {
+                readEmulator = customJson.decodeFromString<EmulatorComponent>(file.readText())
+            } catch (e : Exception) {
+                Log.addToLog("[Loading] - Could not load emulator file at $filePath. The structure could not be read correctly. Verify that it is an emulator file and that the syntax is correct. You can utilize the DSL to verify this. Error: ${e.message}", LogType.ERROR)
+            }
+            initializeEmulator(readEmulator!!)
             return
         }
 
-        throw Exception("$RED[Deserialization] - Error - Could not load emulator file $filePath. Check if the file exists and that there is permission to access it.$ENDCOLOR")
+        Log.addToLog("[Loading] - Could not load emulator file at $filePath. Check if the file exists and that there is permission to access it.",
+            LogType.ERROR)
+    }
+
+    private fun clearCurrentLoad() {
+        emulator = null
+        useCase = null
+        state = null
+
+        if (job != null && job!!.isActive) {
+            job!!.cancel()
+        }
+    }
+
+    // req: readEmulator != Null
+    private fun initializeEmulator(readEmulator: EmulatorComponent) {
+
+        with(readEmulator) {
+            // No use-cases
+            if (useCases.isEmpty()) {
+                Log.addToLog("[Initialize] - Could not initialize emulator. There are no use-cases defined. Define at least one.",
+                    LogType.ERROR)
+                return
+            }
+
+            // Duplicate use-case names
+            val names = mutableSetOf<String>()
+            useCases.forEach { names.add(it.name)}
+            if (names.size != useCases.size) {
+                Log.addToLog("[Initialize] - Could not initialize emulator. There are use-cases with duplicate names. Change them to be unique and non-empty.",
+                    LogType.ERROR)
+                return
+            }
+            // Empty use-case name
+            (names.forEach { if (it.isEmpty()) {
+                Log.addToLog("[Initialize] - Could not initialize emulator. There is a use-case with an empty name. Ensure every use-case is non-empty.",
+                    LogType.ERROR)
+                return
+            } })
+
+            val readUseCase = useCases.first()
+            val readState = State(readUseCase.properties, readUseCase.system, readUseCase.settings)
+            val readCurrentState = mutableStateMapOf<String, String>()
+            updateCurrentState(readState, readCurrentState)
+            val readJob = generateJob(readUseCase, readState, readCurrentState)
+
+
+            emulator = readEmulator
+            useCase = useCases.first()
+            state = readState
+            job = readJob
+            currentState = readCurrentState
+            read = true
+        }
     }
 
     // Be sure to clear it when you restart
-    private fun updateCurrentState(state : State) {
+    private fun updateCurrentState(state : State, currentState: SnapshotStateMap<String, String>) {
         val snapshot : Map<String, Property> = state.getEnvironment()
 
         snapshot.forEach {
@@ -84,104 +157,113 @@ class Engine() {
                 currentState[it.key] = it.value.value.toString()
             }
         }
-
     }
 
-    private fun startEmulator(emulator : EmulatorComponent) {
-        currentState.clear()
+    private fun generateJob(readUseCase : UseCaseComponent, readState : State, readCurrentState: SnapshotStateMap<String, String>) : Job {
+        with(readUseCase) {
+            val scope = CoroutineScope(Dispatchers.Default + SupervisorJob())
+            return scope.launch(start = CoroutineStart.LAZY) {
+                // We give its own reference so that when we update the global state, this job can still finish
+                val localState = readState
+                val localCurrentState = readCurrentState
 
-        with(emulator) {
-            require(useCases.isNotEmpty()) {
-                throw Exception("[Engine] - Error - Could not start the emulator. There is no use-cases defined.")
-            }
-            with(useCases.first()) {
-                // Topic for MQTT (Temporary)
-                val TOPIC = "sipkens/dsl/test"
-                // List of ObserveProperty
-                val observables = properties.observables
-                // List of ActuateProperty
-                val actuators = properties.actuators
-                val state = State(properties, system, settings)
-                val mutex = Mutex()
+                updateCurrentState(localState, localCurrentState)
 
-                //TODO: What happens if an update is inbound or outbound. This can destroy the functionality of the system,
-                // while at the same time, response time can be vital in DT, so you don't always want to wait for updates.
-                // This is fixed with Mutex. Writing tasks share a "key" that they need to update. If the other has it, it has to wait.
+                while(isActive) {
+                    mutex.withLock {
+                        try {
+                            val updateStash = mutableListOf<StashedUpdate>()
+                            for (syst in system.subSystems) {
+                                for (rule in syst.rules.rules) {
+                                    if (compute(rule.condition.condition, localState)) {
+                                        for (action in rule.action.actions) {
+                                            when (action) {
+                                                is ExpressionAction -> {
+                                                    val computation = compute(action.update, localState)
+                                                    updateStash.add(StashedUpdate(action.varName, computation, syst.name, action.preserveType))
+                                                }
+                                                is ConditionAction -> {
+                                                    val computation = compute(action.update, localState)
+                                                    updateStash.add(StashedUpdate(action.varName, computation, syst.name, action.preserveType))
+                                                }
+                                            }
+                                        }
 
-                //TODO: What if outbound updates happen at the same time as scheduled updates? They might be sent mid-update.
-                // We use the snapshot pattern.
-                // Atomic Swap / Immutable State patterns?
-                val scheduler = CoroutineScope(Dispatchers.Default + SupervisorJob()).launch {
-                    updateCurrentState(state)
-                    // Don't start right away
-                    delay(system.cooldown.milliseconds)
-
-                    while(isActive) {
-                        mutex.withLock {
-                            try {
-                                val updateStash = mutableListOf<StashedUpdate>()
-                                for (syst in system.subSystems) {
-                                    for (rule in syst.rules.rules) {
-                                        if (compute(rule.condition.condition, state)) {
-                                            for (action in rule.action.actions) {
+                                        for (selection in rule.action.selections) {
+                                            val updates = select(selection)
+                                            for (action in updates) {
                                                 when (action) {
                                                     is ExpressionAction -> {
-                                                        val computation = compute(action.update, state)
+                                                        val computation = compute(action.update, localState)
                                                         updateStash.add(StashedUpdate(action.varName, computation, syst.name, action.preserveType))
                                                     }
                                                     is ConditionAction -> {
-                                                        val computation = compute(action.update, state)
+                                                        val computation = compute(action.update, localState)
                                                         updateStash.add(StashedUpdate(action.varName, computation, syst.name, action.preserveType))
-                                                    }
-                                                }
-                                            }
-
-                                            for (selection in rule.action.selections) {
-                                                val updates = select(selection)
-                                                for (action in updates) {
-                                                    when (action) {
-                                                        is ExpressionAction -> {
-                                                            val computation = compute(action.update, state)
-                                                            updateStash.add(StashedUpdate(action.varName, computation, syst.name, action.preserveType))
-                                                        }
-                                                        is ConditionAction -> {
-                                                            val computation = compute(action.update, state)
-                                                            updateStash.add(StashedUpdate(action.varName, computation, syst.name, action.preserveType))
-                                                        }
                                                     }
                                                 }
                                             }
                                         }
                                     }
                                 }
-
-                                // Updates are purely based on the previous state. If two actions both update the same value, they will NOT
-                                // depend on each other. They may overwrite each other. The last action will then determine the value.
-                                // It is up to the user to take this into account, but a warning can be given. Sometimes, such changes are
-                                // actually preferred in a if-else setup.
-                                // "We do this first as a backup and if this other thing can also be done, we do that after because its preferred."
-
-                                val updatedVariables = mutableListOf<String>()
-
-                                for (update in updateStash) {
-                                    state.setValue(update.varname, update.computation, update.scope, update.preserveType)
-
-                                    if (updatedVariables.contains(update.varname)) {
-                                        Log.addToLog("[State] - Variable ${update.varname} was updated more than once in one step.", LogType.WARNING)
-                                    } else {
-                                        updatedVariables.add(update.varname)
-                                    }
-                                }
-                                updateCurrentState(state)
-                            } catch (e: Exception) {
-                                Log.addToLog("[Scheduler] - An error occurred while performing a step update of the variables.", LogType.ERROR)
-                                Log.addToLog("${e.printStackTrace()}", LogType.ERROR)
-                                exitProcess(1)
                             }
+
+                            // Updates are purely based on the previous state. If two actions both update the same value, they will NOT
+                            // depend on each other. They may overwrite each other. The last action will then determine the value.
+                            // It is up to the user to take this into account, but a warning can be given. Sometimes, such changes are
+                            // actually preferred in a if-else setup.
+                            // "We do this first as a backup and if this other thing can also be done, we do that after because its preferred."
+
+                            val updatedVariables = mutableListOf<String>()
+
+                            for (update in updateStash) {
+                                localState.setValue(update.varname, update.computation, update.scope, update.preserveType)
+
+                                if (updatedVariables.contains(update.varname)) {
+                                    Log.addToLog("[State] - Variable ${update.varname} was updated more than once in one step.", LogType.WARNING)
+                                } else {
+                                    updatedVariables.add(update.varname)
+                                }
+                            }
+                            updateCurrentState(localState, localCurrentState)
+                        } catch (e: Exception) {
+                            Log.addToLog("[Scheduler] - An error occurred while performing a step update of the variables.", LogType.ERROR)
+                            Log.addToLog("${e.printStackTrace()}", LogType.ERROR)
+                            exitProcess(1)
                         }
-                        delay(system.cooldown.milliseconds)
                     }
+                    delay(system.cooldown.milliseconds)
                 }
+            }
+        }
+
+    }
+
+
+
+    //val TOPIC = "sipkens/dsl/test"
+
+    fun startEmulator() {
+        //TODO: What happens if an update is inbound or outbound. This can destroy the functionality of the system,
+        // while at the same time, response time can be vital in DT, so you don't always want to wait for updates.
+        // This is fixed with Mutex. Writing tasks share a "key" that they need to update. If the other has it, it has to wait.
+
+        //TODO: What if outbound updates happen at the same time as scheduled updates? They might be sent mid-update.
+        // We use the snapshot pattern.
+        // Atomic Swap / Immutable State patterns?
+        if (!read) {
+            Log.addToLog("[Starter] - Could not start emulator. No emulator has been loaded.", LogType.ERROR)
+            return
+        }
+
+        if (job == null) {
+            Log.addToLog("[Starter] - Could not start emulator. The job for it is null.", LogType.ERROR)
+            return
+        }
+
+        job!!.start()
+
+
 
                 /*
             if (protocol.protocol is MQTTProtocol) {
@@ -253,8 +335,8 @@ class Engine() {
                 }
             }
             */
-            }
-        }
+
+
     }
 
     private fun startWebsocketServer(port: Int) {

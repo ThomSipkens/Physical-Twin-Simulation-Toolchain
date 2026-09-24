@@ -16,4 +16,8 @@ class Controller {
         engine.readEmulator(filePath)
         loaded = true
     }
+
+    fun startEmulator() {
+        engine.startEmulator()
+    }
 }

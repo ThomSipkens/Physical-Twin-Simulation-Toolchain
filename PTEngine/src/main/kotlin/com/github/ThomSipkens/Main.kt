@@ -73,7 +73,14 @@ fun bootView() {
 
                                 Divider(color = Color.Black, modifier = Modifier.padding(end = 16.dp).height(16.dp).width(1.dp))
 
-
+                                Button(modifier = Modifier.padding(8.dp), shape = RoundedCornerShape(8.dp),
+                                    border = BorderStroke(1.dp, Color.Black), colors = buttonColors,
+                                    onClick = {
+                                        println("Start button clicked!")
+                                        controller.startEmulator()
+                                    }) {
+                                    Text("Start", modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp))
+                                }
                             }
 
                         }
@@ -91,18 +98,15 @@ fun bootView() {
                                 border = BorderStroke(1.dp, Color.Black), colors = buttonColors,
                                 onClick = {
                                     println("Button Clicked!")
-                                    // Open the native desktop file picker
+
                                     val dialog = FileDialog(null as Frame?, "Select Emulator File", FileDialog.LOAD)
                                     dialog.isVisible = true
 
                                     val folder = dialog.directory
                                     val fileName = dialog.file
 
-                                    // If the user selected a file (didn't click cancel)
                                     if (folder != null && fileName != null) {
                                         val fullPath = folder + fileName
-
-                                        // 3. Pass the path directly to your controller!
                                         controller.loadEmulator(fullPath)
                                     }
                                 }) {

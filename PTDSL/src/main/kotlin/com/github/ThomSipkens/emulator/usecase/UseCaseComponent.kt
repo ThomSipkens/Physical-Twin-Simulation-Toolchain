@@ -7,4 +7,4 @@ import com.github.ThomSipkens.system.SystemComponent
 import kotlinx.serialization.Serializable
 
 @Serializable
-data class UseCaseComponent(val properties : PropertiesComponent, val protocols : List<ProtocolComponent>, val system : SystemComponent, val settings : SettingsComponent)
+data class UseCaseComponent(val name : String, val properties : PropertiesComponent, val protocols : List<ProtocolComponent>, val system : SystemComponent, val settings : SettingsComponent)

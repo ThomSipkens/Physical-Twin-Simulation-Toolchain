@@ -1,0 +1,243 @@
+{
+    "useCases": [
+        {
+            "name": "1",
+            "properties": {
+                "observables": [
+                    {
+                        "name": "sensor1",
+                        "value": {
+                            "type": "Double",
+                            "value": "1.5"
+                        }
+                    },
+                    {
+                        "name": "sensor2",
+                        "value": {
+                            "type": "Boolean",
+                            "value": "true"
+                        }
+                    }
+                ],
+                "actuators": [
+                    {
+                        "name": "actuator1",
+                        "value": {
+                            "type": "Int",
+                            "value": "0"
+                        }
+                    },
+                    {
+                        "name": "actuator2",
+                        "value": {
+                            "type": "Boolean",
+                            "value": "false"
+                        }
+                    }
+                ]
+            },
+            "protocols": [
+                {
+                    "JsonDiscriminatorType": "com.github.ThomSipkens.protocols.MQTTComponent",
+                    "broker": {
+                        "host": "broker.hivemq.com",
+                        "port": 1883
+                    },
+                    "payload": {
+                        "type": "PLAINTEXT",
+                        "cooldown": 5000
+                    }
+                }
+            ],
+            "system": {
+                "sharedInternalVars": [
+                    {
+                        "name": "i",
+                        "value": {
+                            "type": "Int",
+                            "value": "0"
+                        }
+                    },
+                    {
+                        "name": "j",
+                        "value": {
+                            "type": "Int",
+                            "value": "0"
+                        }
+                    },
+                    {
+                        "name": "k",
+                        "value": {
+                            "type": "Int",
+                            "value": "0"
+                        }
+                    },
+                    {
+                        "name": "l",
+                        "value": {
+                            "type": "Int",
+                            "value": "0"
+                        }
+                    }
+                ],
+                "subSystems": [
+                    {
+                        "name": "A",
+                        "internalVars": [
+                            {
+                                "name": "m",
+                                "value": {
+                                    "type": "Int",
+                                    "value": "0"
+                                },
+                                "subsystemName": "A"
+                            }
+                        ],
+                        "rules": {
+                            "rules": [
+                                {
+                                    "condition": {
+                                        "condition": {
+                                            "JsonDiscriminatorType": "com.github.ThomSipkens.system.rules.conditions.VariableBasicCondition",
+                                            "varName": "i",
+                                            "targetValue": {
+                                                "type": "Double",
+                                                "value": "0.0"
+                                            },
+                                            "subsystemName": "A",
+                                            "operator": "eq"
+                                        }
+                                    },
+                                    "action": {
+                                        "actions": [],
+                                        "selections": [
+                                            {
+                                                "range": "1..1",
+                                                "seed": null,
+                                                "options": [
+                                                    {
+                                                        "JsonDiscriminatorType": "com.github.ThomSipkens.system.rules.actions.ExpressionAction",
+                                                        "varName": "j",
+                                                        "update": {
+                                                            "JsonDiscriminatorType": "com.github.ThomSipkens.system.rules.actions.VariableBasicExpression",
+                                                            "varName": "j",
+                                                            "value": {
+                                                                "type": "Int",
+                                                                "value": "1"
+                                                            },
+                                                            "operator": "+",
+                                                            "subsystemName": "A"
+                                                        },
+                                                        "preserveType": true,
+                                                        "weight": 3.0
+                                                    },
+                                                    {
+                                                        "JsonDiscriminatorType": "com.github.ThomSipkens.system.rules.actions.ExpressionAction",
+                                                        "varName": "k",
+                                                        "update": {
+                                                            "JsonDiscriminatorType": "com.github.ThomSipkens.system.rules.actions.VariableBasicExpression",
+                                                            "varName": "k",
+                                                            "value": {
+                                                                "type": "Int",
+                                                                "value": "1"
+                                                            },
+                                                            "operator": "+",
+                                                            "subsystemName": "A"
+                                                        },
+                                                        "preserveType": true,
+                                                        "weight": 2.0
+                                                    },
+                                                    {
+                                                        "JsonDiscriminatorType": "com.github.ThomSipkens.system.rules.actions.ExpressionAction",
+                                                        "varName": "l",
+                                                        "update": {
+                                                            "JsonDiscriminatorType": "com.github.ThomSipkens.system.rules.actions.VariableBasicExpression",
+                                                            "varName": "l",
+                                                            "value": {
+                                                                "type": "Int",
+                                                                "value": "1"
+                                                            },
+                                                            "operator": "+",
+                                                            "subsystemName": "A"
+                                                        },
+                                                        "preserveType": true
+                                                    }
+                                                ]
+                                            }
+                                        ]
+                                    }
+                                },
+                                {
+                                    "condition": {
+                                        "condition": {
+                                            "JsonDiscriminatorType": "com.github.ThomSipkens.system.rules.conditions.VariableBasicCondition",
+                                            "varName": "l",
+                                            "targetValue": {
+                                                "type": "Double",
+                                                "value": "2.0"
+                                            },
+                                            "subsystemName": "A",
+                                            "operator": "eq"
+                                        }
+                                    },
+                                    "action": {
+                                        "actions": [
+                                            {
+                                                "JsonDiscriminatorType": "com.github.ThomSipkens.system.rules.actions.ExpressionAction",
+                                                "varName": "j",
+                                                "update": {
+                                                    "JsonDiscriminatorType": "com.github.ThomSipkens.system.rules.actions.DefaultExpression",
+                                                    "v": {
+                                                        "type": "Double",
+                                                        "value": "0.0"
+                                                    }
+                                                },
+                                                "preserveType": true
+                                            },
+                                            {
+                                                "JsonDiscriminatorType": "com.github.ThomSipkens.system.rules.actions.ExpressionAction",
+                                                "varName": "k",
+                                                "update": {
+                                                    "JsonDiscriminatorType": "com.github.ThomSipkens.system.rules.actions.DefaultExpression",
+                                                    "v": {
+                                                        "type": "Double",
+                                                        "value": "0.0"
+                                                    }
+                                                },
+                                                "preserveType": true
+                                            },
+                                            {
+                                                "JsonDiscriminatorType": "com.github.ThomSipkens.system.rules.actions.ExpressionAction",
+                                                "varName": "l",
+                                                "update": {
+                                                    "JsonDiscriminatorType": "com.github.ThomSipkens.system.rules.actions.DefaultExpression",
+                                                    "v": {
+                                                        "type": "Double",
+                                                        "value": "0.0"
+                                                    }
+                                                },
+                                                "preserveType": false
+                                            }
+                                        ],
+                                        "selections": []
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    {
+                        "name": "B",
+                        "internalVars": [],
+                        "rules": {
+                            "rules": []
+                        }
+                    }
+                ],
+                "cooldown": 1000
+            },
+            "settings": {
+                "overflowSettings": "WARNINGS"
+            }
+        }
+    ]
+}

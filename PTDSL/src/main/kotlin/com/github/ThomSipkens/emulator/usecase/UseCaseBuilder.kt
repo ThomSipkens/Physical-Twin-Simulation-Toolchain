@@ -9,6 +9,7 @@ import com.github.ThomSipkens.settings.Settings
 import com.github.ThomSipkens.settings.SettingsBuilder
 import com.github.ThomSipkens.system.System
 import com.github.ThomSipkens.system.SystemBuilder
+import com.github.ThomSipkens.util.RED
 
 @DSLTag
 sealed interface UseCase {
@@ -42,6 +43,9 @@ internal class UseCaseBuilder(val name : String) : UseCase {
     }
 
     fun build() : UseCaseComponent {
-        return UseCaseComponent(propertiesBuilder.build(), protocolBuilder.build(), systemBuilder.build(), settingsBuilder.build())
+        require(name.isNotEmpty()) {
+            "$RED[UseCase] - Error - Use-case name should not be empty. Please provide a name."
+        }
+        return UseCaseComponent(name, propertiesBuilder.build(), protocolBuilder.build(), systemBuilder.build(), settingsBuilder.build())
     }
 }
