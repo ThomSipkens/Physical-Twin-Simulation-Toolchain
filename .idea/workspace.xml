@@ -5,12 +5,9 @@
   </component>
   <component name="ChangeListManager">
     <list default="true" id="3676ba03-3307-46cd-b6c2-bb72465e42ec" name="Changes" comment="">
+      <change afterPath="$PROJECT_DIR$/TODO.txt" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/PTDSL/src/main/kotlin/com/github/ThomSipkens/emulator/usecase/UseCaseBuilder.kt" beforeDir="false" afterPath="$PROJECT_DIR$/PTDSL/src/main/kotlin/com/github/ThomSipkens/emulator/usecase/UseCaseBuilder.kt" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/PTDSL/src/main/kotlin/com/github/ThomSipkens/emulator/usecase/UseCaseComponent.kt" beforeDir="false" afterPath="$PROJECT_DIR$/PTDSL/src/main/kotlin/com/github/ThomSipkens/emulator/usecase/UseCaseComponent.kt" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/PTEngine/src/main/kotlin/com/github/ThomSipkens/Main.kt" beforeDir="false" afterPath="$PROJECT_DIR$/PTEngine/src/main/kotlin/com/github/ThomSipkens/Main.kt" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/PTEngine/src/main/kotlin/com/github/ThomSipkens/engine/Engine.kt" beforeDir="false" afterPath="$PROJECT_DIR$/PTEngine/src/main/kotlin/com/github/ThomSipkens/engine/Engine.kt" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/PTEngine/src/main/kotlin/com/github/ThomSipkens/view/control/Controller.kt" beforeDir="false" afterPath="$PROJECT_DIR$/PTEngine/src/main/kotlin/com/github/ThomSipkens/view/control/Controller.kt" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/PTView/build.gradle.kts" beforeDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -267,7 +264,8 @@
       <workItem from="1789916887994" duration="2189000" />
       <workItem from="1789978812405" duration="9429000" />
       <workItem from="1789991561611" duration="1322000" />
-      <workItem from="1790253861148" duration="9045000" />
+      <workItem from="1790253861148" duration="9149000" />
+      <workItem from="1790685903826" duration="2711000" />
     </task>
     <servers />
   </component>
