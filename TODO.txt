@@ -31,7 +31,10 @@ protocol requests a change. However, make no mistake, protocols can only change 
 should be able to change all of them live.
 
 Implement MQTT sending and receiving during running of the engine. Items that are received while the engine is not running
-should not be used. MQTT can only change actuate variables. It can only listen to actuate and sensor variables.
+should not be used. MQTT can only change actuate variables. It can only listen to actuate and sensor variables. Perhaps this
+should require a separate box that allows editing of variables like the path. Printing everything in the print box may be
+too overwhelming to understand all protocol incoming and outgoings. The communication can be tested by running another
+emulator or running another simple script.
 
 Evaluate if the current threading setup is sufficient. Will threads not lock up and will they not mess with shared variables
 and influence other threads at the same time.

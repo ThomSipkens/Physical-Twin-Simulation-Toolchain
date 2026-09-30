@@ -1,6 +1,5 @@
 package com.github.ThomSipkens
 
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
@@ -20,11 +19,15 @@ import androidx.compose.ui.window.Window
 import androidx.compose.ui.window.application
 import com.github.ThomSipkens.engine.log.Log
 import com.github.ThomSipkens.view.control.Controller
-import com.github.ThomSipkens.view.modifiers.backgroundColor
-import com.github.ThomSipkens.view.modifiers.buttonColors
+import com.github.ThomSipkens.view.modifiers.canvasColor
+import com.github.ThomSipkens.view.modifiers.buttonComposable
+import com.github.ThomSipkens.view.modifiers.cardComposable
+import com.github.ThomSipkens.view.modifiers.colCardModifier
 import com.github.ThomSipkens.view.modifiers.errorColor
 import com.github.ThomSipkens.view.modifiers.infoColor
-import com.github.ThomSipkens.view.modifiers.titleColor
+import com.github.ThomSipkens.view.modifiers.largeModifier
+import com.github.ThomSipkens.view.modifiers.standardModifier
+import com.github.ThomSipkens.view.modifiers.textComposable
 import com.github.ThomSipkens.view.modifiers.warningColor
 import io.ktor.utils.io.CancellationException
 import java.awt.FileDialog
@@ -32,7 +35,7 @@ import java.awt.Frame
 
 
 fun main() = application {
-    Window(onCloseRequest = ::exitApplication, title = "PT Emulator") {
+    Window(onCloseRequest = ::exitApplication, title = "Physical Twin Emulator") {
         bootView()
     }
 }
@@ -43,48 +46,42 @@ fun bootView() {
 
     val controller = remember { Controller() }
 
-    Surface(modifier = Modifier.fillMaxSize(), color = backgroundColor){
+    Surface(modifier = Modifier.fillMaxSize(), color = canvasColor){
         Column {
             Row(horizontalArrangement = Arrangement.SpaceBetween, modifier = Modifier.fillMaxWidth()) {
-                Card(modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp), shape = RoundedCornerShape(8.dp),
-                    backgroundColor = titleColor, border = BorderStroke(1.dp, Color.Black), elevation = 4.dp) {
+                cardComposable(modifier = standardModifier.padding(start = 8.dp, top = 8.dp), elevation = 0.dp, border = null) {
 
-                    Text("Physical Twin Emulator", modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp), style = MaterialTheme.typography.h6)
+                    textComposable("Physical Twin Emulator", style = MaterialTheme.typography.h6)
                 }
 
-                Card(modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp), shape = RoundedCornerShape(8.dp),
-                    backgroundColor = backgroundColor, elevation = 0.dp) {
-                    Text("T.K.H. Sipkens, 2026", color = Color(0xFFbabdbf), modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp))
+                cardComposable(modifier = standardModifier.padding(end = 8.dp, top = 8.dp), elevation = 0.dp, border = null) {
+                    textComposable("T.K.H. Sipkens, 2026", color = Color(0xFFbabdbf))
                 }
 
             }
 
-            Card(modifier = Modifier.fillMaxSize().padding(bottom = 16.dp, start = 16.dp, end = 16.dp),
-                shape = RoundedCornerShape(16.dp), border = BorderStroke(1.dp, Color.Black), elevation = 4.dp) {
+            cardComposable(modifier = largeModifier.fillMaxSize(), shape = RoundedCornerShape(16.dp)) {
 
                 Column {
-                    Row {
-                        Card(modifier = Modifier.padding(8.dp).weight(1f), shape = RoundedCornerShape(8.dp),
-                            border = BorderStroke(1.dp, Color.Black), backgroundColor = backgroundColor, elevation = 2.dp) {
+
+                        cardComposable(modifier = colCardModifier, elevation = 2.dp) {
 
                             Row(verticalAlignment = Alignment.CenterVertically) {
-                                Text("Menu", modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp))
+                                textComposable("Menu")
 
+                                Divider(color = Color.Black, modifier = largeModifier.height(16.dp).width(1.dp))
 
-                                Divider(color = Color.Black, modifier = Modifier.padding(end = 16.dp).height(16.dp).width(1.dp))
-
-                                Button(modifier = Modifier.padding(8.dp), shape = RoundedCornerShape(8.dp),
-                                    border = BorderStroke(1.dp, Color.Black), colors = buttonColors,
+                                buttonComposable(
                                     onClick = {
                                         println("Start button clicked!")
                                         controller.startEmulator()
                                     }) {
-                                    Text("Start", modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp))
+                                    textComposable("Start")
                                 }
                             }
 
                         }
-                    }
+
 
                         if (controller.loaded) {
                             Row(modifier = Modifier.fillMaxSize()) {
@@ -94,8 +91,7 @@ fun bootView() {
                             }
 
                         } else {
-                            Button(modifier = Modifier.padding(64.dp).fillMaxSize(), shape = RoundedCornerShape(8.dp),
-                                border = BorderStroke(1.dp, Color.Black), colors = buttonColors,
+                            buttonComposable(modifier = Modifier.padding(64.dp).fillMaxSize(),
                                 onClick = {
                                     println("Button Clicked!")
 
@@ -110,7 +106,7 @@ fun bootView() {
                                         controller.loadEmulator(fullPath)
                                     }
                                 }) {
-                                Text("Click To Open An Emulator Model", modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp))
+                                textComposable("Click To Open An Emulator Model")
                             }
                         }
                 }
