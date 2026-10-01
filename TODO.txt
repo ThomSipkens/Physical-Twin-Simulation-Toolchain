@@ -1,5 +1,5 @@
-Pick a proper scheme for the app. This includes proper coloring and design of buttons, text and boxes. Make sure it works
-for both light and dark mode. Design custom objects or functions that you can use for each of those components to steamline it.
+    Pick a proper scheme for the app. This includes proper coloring and design of buttons, text and boxes. Make sure it works
+    for both light and dark mode. Design custom objects or functions that you can use for each of those components to steamline it.
 
 Ensure that the app does not fail because users attempt to resize the window. Make sure it is responsive and that everything
 adjusts correctly to what the user wants. There should always be enough space for the boxes. This can possibly be achieved

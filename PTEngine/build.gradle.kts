@@ -29,6 +29,8 @@ dependencies {
     implementation("io.ktor:ktor-client-cio:3.5.0")
 
     implementation(compose.desktop.currentOs)
+    implementation("org.jetbrains.compose.material:material-icons-extended:1.7.3")
+
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-swing:1.8.1")
     implementation("org.jetbrains.compose.ui:ui-tooling-preview:1.12.0")
 }
