@@ -25,6 +25,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.TextUnit
 
@@ -39,8 +40,8 @@ val rowCardModifier = standardModifier.fillMaxHeight()
 val colCardModifier = standardModifier.fillMaxWidth()
 
 @Composable
-fun textComposable(text : String, modifier : Modifier = textModifier, color : Color = textColor, style : TextStyle = LocalTextStyle.current) =
-    Text(text = text, modifier = modifier, color = color, style = style)
+fun textComposable(text : String, modifier : Modifier = textModifier, color : Color = textColor, style : TextStyle = LocalTextStyle.current, textAlign : TextAlign? = null) =
+    Text(text = text, modifier = modifier, color = color, style = style, textAlign = textAlign)
 
 @Composable
 fun cardComposable(modifier : Modifier = standardModifier, shape : Shape = RoundedCornerShape(8.dp), backgroundColor : Color = com.github.ThomSipkens.view.modifiers.backgroundColor, border : BorderStroke? = BorderStroke(1.dp, Color.Gray), elevation : Dp = 4.dp, content: @Composable () -> Unit) =

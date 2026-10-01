@@ -28,4 +28,9 @@ object Log {
             }
         }
     }
+
+    fun addEmptyLineToLog() {
+        println("")
+        privateFlow.tryEmit(" ")
+    }
 }

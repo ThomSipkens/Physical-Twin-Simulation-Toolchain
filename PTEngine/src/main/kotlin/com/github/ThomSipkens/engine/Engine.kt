@@ -1,6 +1,9 @@
 package com.github.ThomSipkens.engine
 
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateMapOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshots.SnapshotStateMap
 import com.github.ThomSipkens.emulator.EmulatorComponent
 import com.github.ThomSipkens.emulator.usecase.UseCaseComponent
@@ -63,14 +66,10 @@ class Engine() {
     private var job : Job? = null
     private val mutex = Mutex()
     var currentState = mutableStateMapOf<String, String>()
-    var read = false;
+    var read by mutableStateOf(false)
 
 
     fun readEmulator(filePath : String) {
-        //TODO Stop everything that is currently going on
-        read = false
-
-        clearCurrentLoad()
 
         val customJson = Json {
             classDiscriminator = "JsonDiscriminatorType"
@@ -85,8 +84,13 @@ class Engine() {
                 readEmulator = customJson.decodeFromString<EmulatorComponent>(file.readText())
             } catch (e : Exception) {
                 Log.addToLog("[Loading] - Could not load emulator file at $filePath. The structure could not be read correctly. Verify that it is an emulator file and that the syntax is correct. You can utilize the DSL to verify this. Error: ${e.message}", LogType.ERROR)
+                return
             }
-            initializeEmulator(readEmulator!!)
+
+            read = false
+            clearCurrentLoad()
+
+            initializeEmulator(readEmulator)
             return
         }
 
@@ -102,6 +106,7 @@ class Engine() {
         if (job != null && job!!.isActive) {
             job!!.cancel()
         }
+        currentState.clear()
     }
 
     // req: readEmulator != Null

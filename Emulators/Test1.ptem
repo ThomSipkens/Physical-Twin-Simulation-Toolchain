@@ -1,17 +1,18 @@
 {
     "useCases": [
         {
+            "name": "1",
             "properties": {
                 "observables": [
                     {
-                        "name": "sensor1",
+                        "name": "sensor3",
                         "value": {
                             "type": "Double",
                             "value": "1.5"
                         }
                     },
                     {
-                        "name": "sensor2",
+                        "name": "sensor4",
                         "value": {
                             "type": "Boolean",
                             "value": "true"
@@ -20,14 +21,14 @@
                 ],
                 "actuators": [
                     {
-                        "name": "actuator1",
+                        "name": "actuator3",
                         "value": {
                             "type": "Int",
                             "value": "0"
                         }
                     },
                     {
-                        "name": "actuator2",
+                        "name": "actuator4",
                         "value": {
                             "type": "Boolean",
                             "value": "false"
