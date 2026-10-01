@@ -12,6 +12,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.Icon
 import androidx.compose.material.MaterialTheme
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Pause
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.Stop
 import androidx.compose.material.icons.outlined.FileOpen
@@ -68,9 +69,17 @@ fun taskBarComposable(controller : Controller, modifier : Modifier = Modifier) {
 
                 TooltipArea(tooltip = { tooltipComposable("Stop Emulator") }) {
                     iconButtonComposable(modifier = standardModifier.size(28.dp).background(Color(0xFFe65050), shape = CircleShape), onClick = {
-                        println("Stop")
+                        controller.stopEmulator()
                     }) {
                         Icon(Icons.Default.Stop, contentDescription = "Stop", tint = canvasColor)
+                    }
+                }
+
+                TooltipArea(tooltip = { tooltipComposable("Pause Emulator") }) {
+                    iconButtonComposable(modifier = standardModifier.size(28.dp).background(Color(0xFFcfa742), shape = CircleShape), onClick = {
+                        controller.pauseEmulator()
+                    }) {
+                        Icon(Icons.Default.Pause, contentDescription = "Pause", tint = canvasColor)
                     }
                 }
 

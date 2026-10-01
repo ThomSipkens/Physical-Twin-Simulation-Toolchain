@@ -12,10 +12,8 @@ import com.github.ThomSipkens.engine.Update.compute
 import com.github.ThomSipkens.engine.Update.select
 import com.github.ThomSipkens.engine.log.Log
 import com.github.ThomSipkens.engine.log.LogType
+import com.github.ThomSipkens.engine.session.Session
 import com.github.ThomSipkens.engine.state.State
-import com.github.ThomSipkens.engine.util.ENDCOLOR
-import com.github.ThomSipkens.engine.util.ORANGE
-import com.github.ThomSipkens.engine.util.RED
 import com.github.ThomSipkens.properties.Property
 import com.github.ThomSipkens.properties.SubsystemVariable
 import com.github.ThomSipkens.system.rules.actions.ConditionAction
@@ -60,16 +58,18 @@ import kotlin.time.Duration.Companion.milliseconds
 
 class Engine() {
 
-    private var emulator : EmulatorComponent? = null
-    private var useCase : UseCaseComponent? = null
-    private var state : State? = null
-    private var job : Job? = null
+    private var currentSession by mutableStateOf<Session?>(null)
+    val read get() = currentSession != null
     private val mutex = Mutex()
     var currentState = mutableStateMapOf<String, String>()
-    var read by mutableStateOf(false)
 
 
     fun readEmulator(filePath : String) {
+        val session = currentSession
+
+        if (session != null) {
+            stopEmulator()
+        }
 
         val customJson = Json {
             classDiscriminator = "JsonDiscriminatorType"
@@ -87,7 +87,6 @@ class Engine() {
                 return
             }
 
-            read = false
             clearCurrentLoad()
 
             initializeEmulator(readEmulator)
@@ -98,14 +97,29 @@ class Engine() {
             LogType.ERROR)
     }
 
-    private fun clearCurrentLoad() {
-        emulator = null
-        useCase = null
-        state = null
+    // Does not clear the values yet to provide them to the user while stopped.
+    fun stopEmulator() {
+        pauseEmulator()
+        clearCurrentLoad()
+    }
 
-        if (job != null && job!!.isActive) {
-            job!!.cancel()
+
+    fun pauseEmulator() {
+        val session = currentSession
+
+        // If it is null, you don't have to stop anything
+        if (session != null) {
+            val job = session.job
+            if (job.isActive) {
+                job.cancel()
+            }
         }
+    }
+
+
+    // The only place that makes items null
+    private fun clearCurrentLoad() {
+        currentSession = null
         currentState.clear()
     }
 
@@ -135,19 +149,16 @@ class Engine() {
                 return
             } })
 
+            // Figure out all information of the Emulator
             val readUseCase = useCases.first()
             val readState = State(readUseCase.properties, readUseCase.system, readUseCase.settings)
             val readCurrentState = mutableStateMapOf<String, String>()
             updateCurrentState(readState, readCurrentState)
             val readJob = generateJob(readUseCase, readState, readCurrentState)
 
-
-            emulator = readEmulator
-            useCase = useCases.first()
-            state = readState
-            job = readJob
+            // Storing the information of the Emulator
+            currentSession = Session(readEmulator, readUseCase, readState, readJob)
             currentState = readCurrentState
-            read = true
         }
     }
 
@@ -168,6 +179,7 @@ class Engine() {
         with(readUseCase) {
             val scope = CoroutineScope(Dispatchers.Default + SupervisorJob())
             return scope.launch(start = CoroutineStart.LAZY) {
+
                 // We give its own reference so that when we update the global state, this job can still finish
                 val localState = readState
                 val localCurrentState = readCurrentState
@@ -216,7 +228,7 @@ class Engine() {
                             // Updates are purely based on the previous state. If two actions both update the same value, they will NOT
                             // depend on each other. They may overwrite each other. The last action will then determine the value.
                             // It is up to the user to take this into account, but a warning can be given. Sometimes, such changes are
-                            // actually preferred in a if-else setup.
+                            // actually preferred in an if-else setup.
                             // "We do this first as a backup and if this other thing can also be done, we do that after because its preferred."
 
                             val updatedVariables = mutableListOf<String>()
@@ -256,17 +268,28 @@ class Engine() {
         //TODO: What if outbound updates happen at the same time as scheduled updates? They might be sent mid-update.
         // We use the snapshot pattern.
         // Atomic Swap / Immutable State patterns?
-        if (!read) {
+
+        val session = currentSession
+
+        if (session == null) {
             Log.addToLog("[Starter] - Could not start emulator. No emulator has been loaded.", LogType.ERROR)
             return
         }
 
-        if (job == null) {
-            Log.addToLog("[Starter] - Could not start emulator. The job for it is null.", LogType.ERROR)
+        if (session.job.isActive) {
+            Log.addToLog("[Starter] - Could not start emulator. Emulator is already running.", LogType.WARNING)
             return
         }
 
-        job!!.start()
+        if (session.job.isCancelled) {
+            Log.addToLog("[Starter] - Continuing session...", LogType.INFO)
+            val job = generateJob(session.usecase, session.state, currentState)
+            currentSession = Session(session.emulator, session.usecase, session.state, job)
+            job.start()
+            return
+        }
+
+        session.job.start()
 
 
 

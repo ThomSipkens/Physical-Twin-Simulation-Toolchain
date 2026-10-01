@@ -15,4 +15,12 @@ class Controller {
     fun startEmulator() {
         engine.startEmulator()
     }
+
+    fun stopEmulator() {
+        engine.stopEmulator()
+    }
+
+    fun pauseEmulator() {
+        engine.pauseEmulator()
+    }
 }
