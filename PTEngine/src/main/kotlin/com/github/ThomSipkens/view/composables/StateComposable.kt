@@ -37,12 +37,17 @@ fun stateComposable(controller: Controller, modifier: Modifier = Modifier) {
             }
 
             LazyColumn(modifier = modifier.padding(16.dp).fillMaxHeight()) {
-                items(controller.currentState.toList()) {
-                    Row(modifier = Modifier.fillMaxWidth()) {
-                        Text(it.first + ": ", color = infoColor)
-                        Text(it.second + ": ", color = infoColor)
+                val currentState = controller.currentState
+
+                if (currentState != null) {
+                    items(currentState.toList()) {
+                        Row(modifier = Modifier.fillMaxWidth()) {
+                            Text(it.first + ": ", color = infoColor)
+                            Text(it.second + ": ", color = infoColor)
+                        }
                     }
                 }
+
             }
         }
     }

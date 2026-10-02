@@ -23,7 +23,7 @@ class State(val properties : PropertiesComponent, val system : SystemComponent, 
     init {
         for (property in properties.observables) {
             if (!isInEnvironment(property.name)) {
-                environment[property.name] = property
+                environment[property.name] = property.copy()
             } else {
                 throw Exception("$RED[Properties] - Error - Could not add Observable Property into environment. A duplicate property name was detected (${property.name}). " +
                         "There are no duplicate names allowed across any scope.$ENDCOLOR")
@@ -32,7 +32,7 @@ class State(val properties : PropertiesComponent, val system : SystemComponent, 
 
         for (property in properties.actuators) {
             if (!isInEnvironment(property.name)) {
-                environment[property.name] = property
+                environment[property.name] = property.copy()
             } else {
                 throw Exception("$RED[Properties] - Error - Could not add Actuator Property into environment. A duplicate property name was detected (${property.name}). " +
                         "There are no duplicate names allowed across any scope.$ENDCOLOR")
@@ -41,7 +41,7 @@ class State(val properties : PropertiesComponent, val system : SystemComponent, 
 
         for (property in system.sharedInternalVars) {
             if (!isInEnvironment(property.name)) {
-                environment[property.name] = property
+                environment[property.name] = property.copy()
             } else {
                 throw Exception("$RED[System] - Error - Could not add Shared System Variable into environment. A duplicate variable name was detected (${property.name}). " +
                         "There are no duplicate names allowed across any scope.$ENDCOLOR")
@@ -51,7 +51,7 @@ class State(val properties : PropertiesComponent, val system : SystemComponent, 
         for (subsystem in system.subSystems) {
             for (property in subsystem.internalVars) {
                 if (!isInEnvironment(property.name)) {
-                    environment[property.name] = property
+                    environment[property.name] = property.copy()
                 } else {
                     throw Exception("$RED[System] - Error - Could not add Internal Subsystem Variable into environment. A duplicate variable name was detected (${property.name}). " +
                             "There are no duplicate names allowed across any scope.$ENDCOLOR")

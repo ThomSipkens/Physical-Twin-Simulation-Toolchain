@@ -59,8 +59,8 @@ class Engine() {
     val read get() = currentSession != null
     val currentUsecase get() = currentSession?.usecase?.name
     val useCases get() = currentSession?.emulator?.useCases
+    val currentState get() = currentSession?.currentState
     private val mutex = Mutex()
-    var currentState = mutableStateMapOf<String, String>()
 
 
     fun readEmulator(filePath : String) {
@@ -129,7 +129,6 @@ class Engine() {
     // The only place that makes items null
     private fun clearCurrentLoad() {
         currentSession = null
-        currentState.clear()
     }
 
     // req: readEmulator != Null
@@ -166,8 +165,7 @@ class Engine() {
             val readJob = generateJob(readUsecase, readState, readCurrentState)
 
             // Storing the information of the Emulator
-            currentSession = Session(readEmulator, readUsecase, readState, readJob)
-            currentState = readCurrentState
+            currentSession = Session(readEmulator, readUsecase, readState, readJob, readCurrentState)
         }
     }
 
@@ -190,11 +188,11 @@ class Engine() {
         }
 
         val readState = State(readUsecase.properties, readUsecase.system, readUsecase.settings)
+        val readCurrentState = mutableStateMapOf<String, String>()
+        updateCurrentState(readState, readCurrentState)
+        val readJob = generateJob(readUsecase, readState, readCurrentState)
 
-        updateCurrentState(readState, currentState)
-        val readJob = generateJob(readUsecase, readState, currentState)
-
-        currentSession = Session(session.emulator, readUsecase, readState, readJob)
+        currentSession = Session(session.emulator, readUsecase, readState, readJob, readCurrentState)
 
         Log.addToLog("[Use-case] - Swapped to use-case to $name.", LogType.INFO)
     }
@@ -218,8 +216,6 @@ class Engine() {
     // Be sure to clear it when you restart
     private fun updateCurrentState(state : State, currentState: SnapshotStateMap<String, String>) {
         val snapshot : Map<String, Property> = state.getEnvironment()
-
-        currentState.clear()
 
         snapshot.forEach {
             if (it.value is SubsystemVariable) {
@@ -338,8 +334,8 @@ class Engine() {
 
         if (session.job.isCancelled) {
             Log.addToLog("[Play] - Continuing session...", LogType.INFO)
-            val job = generateJob(session.usecase, session.state, currentState)
-            currentSession = Session(session.emulator, session.usecase, session.state, job)
+            val job = generateJob(session.usecase, session.state, session.currentState)
+            currentSession = Session(session.emulator, session.usecase, session.state, job, session.currentState)
             job.start()
             return
         }
