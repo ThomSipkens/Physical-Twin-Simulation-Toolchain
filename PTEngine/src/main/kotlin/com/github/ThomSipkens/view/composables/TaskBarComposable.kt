@@ -26,6 +26,7 @@ import com.github.ThomSipkens.view.modifiers.canvasColor
 import com.github.ThomSipkens.view.modifiers.cardComposable
 import com.github.ThomSipkens.view.modifiers.iconButtonComposable
 import com.github.ThomSipkens.view.modifiers.standardModifier
+import com.github.ThomSipkens.view.modifiers.stopColor
 import com.github.ThomSipkens.view.modifiers.textComposable
 import com.github.ThomSipkens.view.modifiers.tooltipComposable
 import java.awt.FileDialog
@@ -68,7 +69,7 @@ fun taskBarComposable(controller : Controller, modifier : Modifier = Modifier) {
                 }
 
                 TooltipArea(tooltip = { tooltipComposable("Stop Emulator") }) {
-                    iconButtonComposable(modifier = standardModifier.size(28.dp).background(Color(0xFFe65050), shape = CircleShape), onClick = {
+                    iconButtonComposable(modifier = standardModifier.size(28.dp).background(stopColor, shape = CircleShape), onClick = {
                         controller.stopEmulator()
                     }) {
                         Icon(Icons.Default.Stop, contentDescription = "Stop", tint = canvasColor)

@@ -1,5 +1,8 @@
 package com.github.ThomSipkens.view.control
 
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import com.github.ThomSipkens.engine.Engine
 
 class Controller {
@@ -7,6 +10,7 @@ class Controller {
 
     val read get() = engine.read
     val currentState get() = engine.currentState
+    var refresh by mutableStateOf(false)
 
     fun loadEmulator(filePath : String) {
         engine.readEmulator(filePath)
@@ -22,5 +26,9 @@ class Controller {
 
     fun pauseEmulator() {
         engine.pauseEmulator()
+    }
+
+    fun clearConsoleView() {
+        refresh = !refresh
     }
 }

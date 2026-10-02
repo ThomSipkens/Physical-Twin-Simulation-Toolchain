@@ -40,13 +40,10 @@ import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
-import kotlinx.coroutines.cancel
 import kotlinx.coroutines.channels.consumeEach
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.isActive
-import kotlinx.coroutines.joinAll
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.serialization.json.Json
@@ -99,12 +96,12 @@ class Engine() {
 
     // Does not clear the values yet to provide them to the user while stopped.
     fun stopEmulator() {
-        pauseEmulator()
+        pauseEmulator(stopping = true)
         clearCurrentLoad()
     }
 
 
-    fun pauseEmulator() {
+    fun pauseEmulator(stopping : Boolean = false) {
         val session = currentSession
 
         // If it is null, you don't have to stop anything
@@ -112,6 +109,16 @@ class Engine() {
             val job = session.job
             if (job.isActive) {
                 job.cancel()
+            } else {
+                if (!stopping) {
+                    Log.addToLog("[Play] - Could not pause the emulator. Emulator is not running.", LogType.WARNING)
+                }
+            }
+        } else {
+            if (stopping) {
+                Log.addToLog("[Play] - Could not stop the emulator. No emulator has been loaded.", LogType.WARNING)
+            } else {
+                Log.addToLog("[Play] - Could not pause the emulator. No emulator has been loaded.", LogType.WARNING)
             }
         }
     }
@@ -272,17 +279,17 @@ class Engine() {
         val session = currentSession
 
         if (session == null) {
-            Log.addToLog("[Starter] - Could not start emulator. No emulator has been loaded.", LogType.ERROR)
+            Log.addToLog("[Play] - Could not start emulator. No emulator has been loaded.", LogType.WARNING)
             return
         }
 
         if (session.job.isActive) {
-            Log.addToLog("[Starter] - Could not start emulator. Emulator is already running.", LogType.WARNING)
+            Log.addToLog("[Play] - Could not start emulator. Emulator is already running.", LogType.WARNING)
             return
         }
 
         if (session.job.isCancelled) {
-            Log.addToLog("[Starter] - Continuing session...", LogType.INFO)
+            Log.addToLog("[Play] - Continuing session...", LogType.INFO)
             val job = generateJob(session.usecase, session.state, currentState)
             currentSession = Session(session.emulator, session.usecase, session.state, job)
             job.start()

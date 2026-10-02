@@ -28,23 +28,22 @@ import org.intellij.lang.annotations.JdkConstants
 
 @Composable
 fun panelComposable(controller : Controller, modifier: Modifier = Modifier) {
-
-    if (controller.read) {
-        Row {
-            consoleComposable(modifier = Modifier.padding(start = 12.dp, top = 8.dp, bottom = 8.dp, end = 4.dp).fillMaxHeight().weight(1f))
-            stateComposable(controller, modifier = Modifier.padding(start = 4.dp, top = 8.dp, bottom = 8.dp, end = 12.dp).fillMaxHeight().weight(1f))
+    Row {
+        if (controller.refresh) {
+            consoleComposable(modifier = Modifier.padding(start = 12.dp, top = 8.dp, bottom = 8.dp, end = 4.dp).fillMaxHeight().weight(1f), controller)
+        } else {
+            consoleComposable(modifier = Modifier.padding(start = 12.dp, top = 8.dp, bottom = 8.dp, end = 4.dp).fillMaxHeight().weight(1f), controller)
         }
-    } else {
-        Row {
-            consoleComposable(modifier = Modifier.padding(start = 12.dp, top = 8.dp, bottom = 8.dp, end = 4.dp).fillMaxHeight().weight(1f))
 
+        if (controller.read) {
+            stateComposable(controller, modifier = Modifier.padding(start = 4.dp, top = 8.dp, bottom = 8.dp, end = 12.dp).fillMaxHeight().weight(1f))
+        } else {
             cardComposable(modifier = Modifier.padding(start = 4.dp, top = 8.dp, bottom = 8.dp, end = 12.dp).fillMaxHeight().weight(1f), shape = RoundedCornerShape(8.dp)) {
                 Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
                     textComposable("Open an emulator to start...", style = MaterialTheme.typography.h5, textAlign = TextAlign.Center)
                 }
 
             }
-
         }
     }
 }
