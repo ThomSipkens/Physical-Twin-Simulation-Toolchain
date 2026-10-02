@@ -3,12 +3,16 @@ package com.github.ThomSipkens.view.composables
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.TooltipArea
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material.DropdownMenu
+import androidx.compose.material.DropdownMenuItem
 import androidx.compose.material.Icon
 import androidx.compose.material.MaterialTheme
 import androidx.compose.material.icons.Icons
@@ -16,11 +20,19 @@ import androidx.compose.material.icons.filled.Pause
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.Stop
 import androidx.compose.material.icons.outlined.FileOpen
+import androidx.compose.material.icons.outlined.SwapHoriz
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
+import com.github.ThomSipkens.engine.log.Log
+import com.github.ThomSipkens.engine.log.LogType
 import com.github.ThomSipkens.view.control.Controller
 import com.github.ThomSipkens.view.modifiers.canvasColor
 import com.github.ThomSipkens.view.modifiers.cardComposable
@@ -31,6 +43,7 @@ import com.github.ThomSipkens.view.modifiers.textComposable
 import com.github.ThomSipkens.view.modifiers.tooltipComposable
 import java.awt.FileDialog
 import java.awt.Frame
+import kotlin.math.exp
 
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
@@ -42,7 +55,7 @@ fun taskBarComposable(controller : Controller, modifier : Modifier = Modifier) {
                 textComposable("Physical Twin Emulator", style = MaterialTheme.typography.subtitle1)
 
                 TooltipArea(tooltip = { tooltipComposable("Open Emulator") }) {
-                    iconButtonComposable(modifier = standardModifier.size(28.dp), onClick = {
+                    iconButtonComposable(modifier = standardModifier.size(28.dp).background(canvasColor, shape = CircleShape).border(0.5.dp, Color.Gray, shape = CircleShape), onClick = {
                         val dialog = FileDialog(null as Frame?, "Select Emulator File", FileDialog.LOAD)
                         dialog.isVisible = true
 
@@ -58,9 +71,46 @@ fun taskBarComposable(controller : Controller, modifier : Modifier = Modifier) {
                     }
                 }
 
+                var expanded by remember { mutableStateOf(false) }
+
+                Box {
+                    TooltipArea(tooltip = { tooltipComposable("Swap Use-case") }) {
+                        iconButtonComposable(modifier = standardModifier.size(28.dp).background(canvasColor, shape = CircleShape).border(0.5.dp, Color.Gray, shape = CircleShape), onClick = {
+                            if (controller.useCases != null) {
+                                expanded = true
+                            } else {
+                                Log.addToLog("[Use-case] - No use-case found. No emulator has been loaded.", LogType.WARNING)
+                            }
+                        }) {
+                            Icon(Icons.Outlined.SwapHoriz, contentDescription = "Swap Use-case", tint = Color.Gray)
+                        }
+                    }
+
+                    DropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
+
+                        textComposable("Select Use-case")
+
+                        val useCases = controller.useCases
+                        if (useCases != null) {
+                            useCases.forEach {
+                                DropdownMenuItem(onClick = {
+                                    controller.swapUsecase(it.name)
+                                    expanded = false
+                                }, modifier = if (it.name == controller.currentUseCase) Modifier.background(canvasColor) else Modifier) {
+                                    textComposable(it.name)
+                                }
+                            }
+                        } else {
+                            expanded = false
+                        }
+
+                    }
+                }
+
+
                 TooltipArea(tooltip = { tooltipComposable("Start Emulator") }) {
                     iconButtonComposable(
-                        modifier = standardModifier.size(28.dp).background(Color(0xFF60c466), shape = CircleShape),
+                        modifier = standardModifier.size(28.dp).background(Color(0xFF60c466), shape = CircleShape).border(0.5.dp, Color.Gray, shape = CircleShape),
                         onClick = {
                             controller.startEmulator()
                         }) {
@@ -69,7 +119,7 @@ fun taskBarComposable(controller : Controller, modifier : Modifier = Modifier) {
                 }
 
                 TooltipArea(tooltip = { tooltipComposable("Stop Emulator") }) {
-                    iconButtonComposable(modifier = standardModifier.size(28.dp).background(stopColor, shape = CircleShape), onClick = {
+                    iconButtonComposable(modifier = standardModifier.size(28.dp).background(stopColor, shape = CircleShape).border(0.5.dp, Color.Gray, shape = CircleShape), onClick = {
                         controller.stopEmulator()
                     }) {
                         Icon(Icons.Default.Stop, contentDescription = "Stop", tint = canvasColor)
@@ -77,13 +127,12 @@ fun taskBarComposable(controller : Controller, modifier : Modifier = Modifier) {
                 }
 
                 TooltipArea(tooltip = { tooltipComposable("Pause Emulator") }) {
-                    iconButtonComposable(modifier = standardModifier.size(28.dp).background(Color(0xFFcfa742), shape = CircleShape), onClick = {
+                    iconButtonComposable(modifier = standardModifier.size(28.dp).background(Color(0xFFcfa742), shape = CircleShape).border(0.5.dp, Color.Gray, shape = CircleShape), onClick = {
                         controller.pauseEmulator()
                     }) {
                         Icon(Icons.Default.Pause, contentDescription = "Pause", tint = canvasColor)
                     }
                 }
-
             }
         }
 

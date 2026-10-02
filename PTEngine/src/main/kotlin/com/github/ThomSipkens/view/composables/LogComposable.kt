@@ -5,12 +5,10 @@ import androidx.compose.foundation.TooltipArea
 import androidx.compose.foundation.TooltipPlacement
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -24,8 +22,6 @@ import androidx.compose.material.MaterialTheme
 import androidx.compose.material.Text
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Clear
-import androidx.compose.material.icons.filled.ClearAll
-import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.mutableStateListOf
@@ -33,7 +29,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.layout.HorizontalAlignmentLine
 import androidx.compose.ui.unit.DpOffset
 import androidx.compose.ui.unit.dp
 import com.github.ThomSipkens.engine.log.Log
@@ -47,7 +42,6 @@ import com.github.ThomSipkens.view.modifiers.infoColor
 import com.github.ThomSipkens.view.modifiers.standardModifier
 import com.github.ThomSipkens.view.modifiers.stopColor
 import com.github.ThomSipkens.view.modifiers.textComposable
-import com.github.ThomSipkens.view.modifiers.textModifier
 import com.github.ThomSipkens.view.modifiers.tooltipComposable
 import com.github.ThomSipkens.view.modifiers.warningColor
 import io.ktor.utils.io.CancellationException
@@ -77,7 +71,7 @@ fun consoleComposable(modifier : Modifier = Modifier, controller: Controller) {
 
             Column {
                 Box(modifier = standardModifier.background(color = buttonColor, shape = RoundedCornerShape(16.dp)).fillMaxWidth().border(1.dp, Color.Gray, shape = RoundedCornerShape(16.dp)), contentAlignment = Alignment.Center) {
-                    textComposable("Console", style = MaterialTheme.typography.subtitle1)
+                    textComposable("Log", style = MaterialTheme.typography.subtitle1)
                 }
 
 
@@ -101,12 +95,12 @@ fun consoleComposable(modifier : Modifier = Modifier, controller: Controller) {
                 }
 
                 Row(horizontalArrangement = Arrangement.End) {
-                    TooltipArea(tooltip = { tooltipComposable("Clear Console") },
+                    TooltipArea(tooltip = { tooltipComposable("Clear Log") },
                         tooltipPlacement = TooltipPlacement.CursorPoint(DpOffset(16.dp, 16.dp))) {
                         iconButtonComposable(
                             modifier = standardModifier.size(28.dp).background(stopColor, shape = CircleShape),
                             onClick = {
-                                controller.clearConsoleView()
+                                controller.clearLogView()
                             }) {
                             Icon(Icons.Default.Clear, contentDescription = "Clear", tint = canvasColor)
                         }

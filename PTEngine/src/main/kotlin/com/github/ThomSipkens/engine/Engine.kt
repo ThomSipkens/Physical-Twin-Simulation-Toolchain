@@ -57,6 +57,8 @@ class Engine() {
 
     private var currentSession by mutableStateOf<Session?>(null)
     val read get() = currentSession != null
+    val currentUsecase get() = currentSession?.usecase?.name
+    val useCases get() = currentSession?.emulator?.useCases
     private val mutex = Mutex()
     var currentState = mutableStateMapOf<String, String>()
 
@@ -157,21 +159,67 @@ class Engine() {
             } })
 
             // Figure out all information of the Emulator
-            val readUseCase = useCases.first()
-            val readState = State(readUseCase.properties, readUseCase.system, readUseCase.settings)
+            val readUsecase = useCases.first()
+            val readState = State(readUsecase.properties, readUsecase.system, readUsecase.settings)
             val readCurrentState = mutableStateMapOf<String, String>()
             updateCurrentState(readState, readCurrentState)
-            val readJob = generateJob(readUseCase, readState, readCurrentState)
+            val readJob = generateJob(readUsecase, readState, readCurrentState)
 
             // Storing the information of the Emulator
-            currentSession = Session(readEmulator, readUseCase, readState, readJob)
+            currentSession = Session(readEmulator, readUsecase, readState, readJob)
             currentState = readCurrentState
         }
+    }
+
+    fun swapUsecase(name : String) {
+
+        val session = currentSession
+
+        if (session == null) {
+            Log.addToLog("[Use-case] - Could not swap use-case. No emulator has been loaded.", LogType.ERROR)
+            return
+        }
+
+        stopEmulator()
+
+        val readUsecase = getUsecase(name, session)
+
+        if (readUsecase == null) {
+            Log.addToLog("[Use-case] - Could not swap use-case. Could not obtain the use-case.", LogType.ERROR)
+            return
+        }
+
+        val readState = State(readUsecase.properties, readUsecase.system, readUsecase.settings)
+
+        updateCurrentState(readState, currentState)
+        val readJob = generateJob(readUsecase, readState, currentState)
+
+        currentSession = Session(session.emulator, readUsecase, readState, readJob)
+
+        Log.addToLog("[Use-case] - Swapped to use-case to $name.", LogType.INFO)
+    }
+
+    fun getUsecase(name : String, runningSession : Session? = currentSession) : UseCaseComponent? {
+        val session = runningSession
+        if (session == null) {
+            Log.addToLog("[Use-case] - Could not obtain the use-case. No emulator has been loaded.", LogType.ERROR)
+            return null
+        }
+
+        for (case in session.emulator.useCases) {
+            if (case.name == name) {
+                return case
+            }
+        }
+        Log.addToLog("[Use-case] - Could not obtain the use-case. A request was made for a use-case that does not exist.", LogType.ERROR)
+        return null
     }
 
     // Be sure to clear it when you restart
     private fun updateCurrentState(state : State, currentState: SnapshotStateMap<String, String>) {
         val snapshot : Map<String, Property> = state.getEnvironment()
+
+        currentState.clear()
 
         snapshot.forEach {
             if (it.value is SubsystemVariable) {

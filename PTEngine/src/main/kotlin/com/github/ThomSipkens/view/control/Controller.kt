@@ -9,6 +9,8 @@ class Controller {
     private val engine : Engine = Engine()
 
     val read get() = engine.read
+    val currentUseCase get() = engine.currentUsecase
+    val useCases get() = engine.useCases
     val currentState get() = engine.currentState
     var refresh by mutableStateOf(false)
 
@@ -28,7 +30,11 @@ class Controller {
         engine.pauseEmulator()
     }
 
-    fun clearConsoleView() {
+    fun swapUsecase(name : String) {
+        engine.swapUsecase(name)
+    }
+
+    fun clearLogView() {
         refresh = !refresh
     }
 }
