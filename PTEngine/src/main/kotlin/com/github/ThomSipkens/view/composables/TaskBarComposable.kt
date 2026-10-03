@@ -30,7 +30,10 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.window.Popup
+import androidx.compose.ui.window.PopupProperties
 import com.github.ThomSipkens.engine.log.Log
 import com.github.ThomSipkens.engine.log.LogType
 import com.github.ThomSipkens.view.control.Controller
@@ -43,8 +46,8 @@ import com.github.ThomSipkens.view.modifiers.textComposable
 import com.github.ThomSipkens.view.modifiers.tooltipComposable
 import java.awt.FileDialog
 import java.awt.Frame
-import kotlin.math.exp
 
+// TODO The ToolTipArea composable is experimental, so we need to accept that it may break in future Kotlin versions!
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
 fun taskBarComposable(controller : Controller, modifier : Modifier = Modifier) {
@@ -94,7 +97,11 @@ fun taskBarComposable(controller : Controller, modifier : Modifier = Modifier) {
                         if (useCases != null) {
                             useCases.forEach {
                                 DropdownMenuItem(onClick = {
-                                    controller.swapUsecase(it.name)
+                                    if (it.name == controller.currentUseCase) {
+                                        Log.addToLog("[Use-case] - Could not swap use-case. Use-case was already selected.", LogType.WARNING)
+                                    } else {
+                                        controller.swapUsecase(it.name)
+                                    }
                                     expanded = false
                                 }, modifier = if (it.name == controller.currentUseCase) Modifier.background(canvasColor) else Modifier) {
                                     textComposable(it.name)
@@ -104,6 +111,21 @@ fun taskBarComposable(controller : Controller, modifier : Modifier = Modifier) {
                             expanded = false
                         }
 
+                    }
+                }
+
+                TooltipArea(tooltip = { tooltipComposable("View Model") }) {
+                    iconButtonComposable(
+                        modifier = standardModifier.size(28.dp).background(canvasColor, shape = CircleShape).border(0.5.dp, Color.Gray, shape = CircleShape),
+                        onClick = {
+                            if (controller.read) {
+                                controller.toggleModel()
+                            } else {
+                                Log.addToLog("[View] - Could not show model. No emulator has been loaded.", LogType.WARNING)
+                            }
+                        }) {
+                        // Note that painterResource is depricated and may break in the future.
+                        Icon(painter = painterResource("vscode-codicons_eye.svg"), contentDescription = "View", tint = Color.Gray)
                     }
                 }
 

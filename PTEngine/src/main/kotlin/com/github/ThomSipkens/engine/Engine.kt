@@ -60,6 +60,7 @@ class Engine() {
     val currentUsecase get() = currentSession?.usecase?.name
     val useCases get() = currentSession?.emulator?.useCases
     val currentState get() = currentSession?.currentState
+    val currentFileName get() = currentSession?.fileName
     private val mutex = Mutex()
 
 
@@ -88,7 +89,7 @@ class Engine() {
 
             clearCurrentLoad()
 
-            initializeEmulator(readEmulator)
+            initializeEmulator(file.nameWithoutExtension, readEmulator)
             return
         }
 
@@ -132,7 +133,7 @@ class Engine() {
     }
 
     // req: readEmulator != Null
-    private fun initializeEmulator(readEmulator: EmulatorComponent) {
+    private fun initializeEmulator(fileName : String, readEmulator: EmulatorComponent) {
 
         with(readEmulator) {
             // No use-cases
@@ -165,7 +166,7 @@ class Engine() {
             val readJob = generateJob(readUsecase, readState, readCurrentState)
 
             // Storing the information of the Emulator
-            currentSession = Session(readEmulator, readUsecase, readState, readJob, readCurrentState)
+            currentSession = Session(fileName, readEmulator, readUsecase, readState, readJob, readCurrentState)
         }
     }
 
@@ -192,7 +193,7 @@ class Engine() {
         updateCurrentState(readState, readCurrentState)
         val readJob = generateJob(readUsecase, readState, readCurrentState)
 
-        currentSession = Session(session.emulator, readUsecase, readState, readJob, readCurrentState)
+        currentSession = Session(session.fileName, session.emulator, readUsecase, readState, readJob, readCurrentState)
 
         Log.addToLog("[Use-case] - Swapped to use-case to $name.", LogType.INFO)
     }
@@ -335,7 +336,7 @@ class Engine() {
         if (session.job.isCancelled) {
             Log.addToLog("[Play] - Continuing session...", LogType.INFO)
             val job = generateJob(session.usecase, session.state, session.currentState)
-            currentSession = Session(session.emulator, session.usecase, session.state, job, session.currentState)
+            currentSession = Session(session.fileName, session.emulator, session.usecase, session.state, job, session.currentState)
             job.start()
             return
         }

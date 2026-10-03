@@ -12,7 +12,9 @@ class Controller {
     val currentUseCase get() = engine.currentUsecase
     val useCases get() = engine.useCases
     val currentState get() = engine.currentState
+    val currentFileName get() = engine.currentFileName
     var refresh by mutableStateOf(false)
+    var showModel by mutableStateOf(false)
 
     fun loadEmulator(filePath : String) {
         engine.readEmulator(filePath)
@@ -32,6 +34,10 @@ class Controller {
 
     fun swapUsecase(name : String) {
         engine.swapUsecase(name)
+    }
+
+    fun toggleModel() {
+        showModel = !showModel
     }
 
     fun clearLogView() {

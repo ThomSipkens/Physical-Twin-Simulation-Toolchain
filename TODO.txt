@@ -5,19 +5,19 @@ Ensure that the app does not fail because users attempt to resize the window. Ma
 adjusts correctly to what the user wants. There should always be enough space for the boxes. This can possibly be achieved
 by making a standard layout with boxes that can be filled with any component. Perhaps allow swapping of boxes through the GUI.
 
-Add starting, stopping, pausing of models. Then, make sure the GUI has a component for it that changes based on the state.
-When stopped, ensure the model is still correctly loaded as if you are about to start. This includes showing a list of
-variables with their starting values.
+    Add starting, stopping, pausing of models. Then, make sure the GUI has a component for it that changes based on the state.
+    When stopped, ensure the model is still correctly loaded as if you are about to start. This includes showing a list of
+    variables with their starting values.
 
-Add a GUI component that is used to load a model. After selecting a model, run the stop pipeline to ensure nothing
-continues running. Then reset all windows.
+    Add a GUI component that is used to load a model. After selecting a model, run the stop pipeline to ensure nothing
+    continues running. Then reset all windows.
 
 Add an option to view the model inside the GUI. This will likely require a box that is formatted for easy viewing. Make it
 read only at first. Ensure that the layout of the app is still sized correctly and that enough can be seen at once.
 
-Add an option to switch use-cases. Add tabs to the model view component to quickly see the difference. It could be a
-menu that shows all options for all use-cases that were registered. When you attempt to swap a use-case, you will once
-again run the stop pipeline.
+    Add an option to switch use-cases. Add tabs to the model view component to quickly see the difference. It could be a
+    menu that shows all options for all use-cases that were registered. When you attempt to swap a use-case, you will once
+    again run the stop pipeline.
 
 Add an option to change variable values in the GUI while paused or stopped. These are going to be live variables.
 This means that you can change the current state. You should be able to change every type of variable. This should happen
