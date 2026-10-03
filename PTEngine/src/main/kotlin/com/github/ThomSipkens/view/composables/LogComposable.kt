@@ -17,6 +17,7 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.material.Icon
 import androidx.compose.material.MaterialTheme
 import androidx.compose.material.Text
@@ -74,25 +75,27 @@ fun consoleComposable(modifier : Modifier = Modifier, controller: Controller) {
                     textComposable("Log", style = MaterialTheme.typography.subtitle1)
                 }
 
-
-                LazyColumn(modifier = Modifier.padding(16.dp).weight(1f), state = listState) {
-                    items(logs) {
-                        when {
-                            it.startsWith("[INFO] ") -> {
-                                Text(it, color = infoColor)
-                            }
-                            it.startsWith("[WARNING] ") -> {
-                                Text(it, color = warningColor)
-                            }
-                            it.startsWith("[ERROR] ") -> {
-                                Text(it, color = errorColor)
-                            }
-                            else -> {
-                                Text(it, color = infoColor)
+                SelectionContainer(modifier = Modifier.padding(16.dp).weight(1f)) {
+                    LazyColumn(state = listState) {
+                        items(logs) {
+                            when {
+                                it.startsWith("[INFO] ") -> {
+                                    Text(it, color = infoColor)
+                                }
+                                it.startsWith("[WARNING] ") -> {
+                                    Text(it, color = warningColor)
+                                }
+                                it.startsWith("[ERROR] ") -> {
+                                    Text(it, color = errorColor)
+                                }
+                                else -> {
+                                    Text(it, color = infoColor)
+                                }
                             }
                         }
                     }
                 }
+
 
                 Row(horizontalArrangement = Arrangement.End) {
                     TooltipArea(tooltip = { tooltipComposable("Clear Log") },

@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.material.MaterialTheme
 import androidx.compose.material.Text
 import androidx.compose.runtime.Composable
@@ -36,18 +37,19 @@ fun stateComposable(controller: Controller, modifier: Modifier = Modifier) {
                 textComposable("State", style = MaterialTheme.typography.subtitle1)
             }
 
-            LazyColumn(modifier = modifier.padding(16.dp).fillMaxHeight()) {
-                val currentState = controller.currentState
+            SelectionContainer(modifier = modifier.padding(16.dp).fillMaxHeight()) {
+                LazyColumn {
+                    val currentState = controller.currentState
 
-                if (currentState != null) {
-                    items(currentState.toList()) {
-                        Row(modifier = Modifier.fillMaxWidth()) {
-                            Text(it.first + ": ", color = infoColor)
-                            Text(it.second + ": ", color = infoColor)
+                    if (currentState != null) {
+                        items(currentState.toList()) {
+                            Row(modifier = Modifier.fillMaxWidth()) {
+                                Text(it.first + ": ")
+                                Text(it.second + ": ")
+                            }
                         }
                     }
                 }
-
             }
         }
     }

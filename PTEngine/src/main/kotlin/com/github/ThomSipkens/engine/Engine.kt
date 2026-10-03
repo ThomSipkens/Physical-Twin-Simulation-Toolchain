@@ -61,6 +61,7 @@ class Engine() {
     val useCases get() = currentSession?.emulator?.useCases
     val currentState get() = currentSession?.currentState
     val currentFileName get() = currentSession?.fileName
+    val currentEmulator get() = currentSession?.emulator
     private val mutex = Mutex()
 
 

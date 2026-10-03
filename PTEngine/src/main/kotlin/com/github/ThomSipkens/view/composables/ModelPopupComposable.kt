@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.material.MaterialTheme
@@ -23,6 +24,8 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.PopupProperties
+import com.github.ThomSipkens.engine.log.Log
+import com.github.ThomSipkens.engine.log.LogType
 import com.github.ThomSipkens.view.control.Controller
 import com.github.ThomSipkens.view.modifiers.buttonColor
 import com.github.ThomSipkens.view.modifiers.cardComposable
@@ -31,13 +34,13 @@ import com.github.ThomSipkens.view.modifiers.textComposable
 
 @Composable
 fun modelPopupComposable(modifier : Modifier, controller : Controller) {
-    Popup(alignment = Alignment.Center, onDismissRequest = { controller.toggleModel() }, properties = PopupProperties(
+    Popup(alignment = Alignment.Center, onDismissRequest = { controller.closeModel() }, properties = PopupProperties(
         focusable = true
     )
     ) {
         // We specifically make the box clickable so that we can click in the padding and still close the popup.
         Box(modifier = Modifier.clickable(interactionSource = remember { MutableInteractionSource() },
-            indication = null) { controller.toggleModel() }) {
+            indication = null) { controller.closeModel() }) {
             cardComposable(modifier = modifier.padding(bottom = 16.dp, top = 60.dp).clickable(interactionSource = remember { MutableInteractionSource() },
                 indication = null) {}, elevation = 16.dp) {
                 Column {
@@ -47,20 +50,32 @@ fun modelPopupComposable(modifier : Modifier, controller : Controller) {
                     ) {
                         SelectionContainer {
                             Column {
-                                textComposable("Model: ${controller.currentFileName}", style = MaterialTheme.typography.subtitle1, modifier = Modifier.padding(start = 8.dp, end = 8.dp, top = 4.dp, bottom = 4.dp))
-                                Text("Use-case: ${controller.currentUseCase}", style = MaterialTheme.typography.subtitle1, modifier = Modifier.padding(start = 8.dp, end = 8.dp, bottom = 8.dp))
+                                val currentFileName = controller.currentFileName
+                                val currentUseCase = controller.currentUseCase
+
+                                if (currentFileName != null) {
+                                    textComposable("Model: $currentFileName", style = MaterialTheme.typography.subtitle1, modifier = Modifier.padding(start = 8.dp, end = 8.dp, top = 4.dp, bottom = 4.dp))
+                                } else {
+                                    Log.addToLog("[Model] - Model could not be shown. The file name is unknown. Please try again.",
+                                        LogType.ERROR)
+                                    controller.closeModel()
+                                }
+
+                                if (currentUseCase != null) {
+                                    Text("Use-case: ${controller.currentUseCase}", style = MaterialTheme.typography.subtitle1, modifier = Modifier.padding(start = 8.dp, end = 8.dp, bottom = 8.dp))
+                                } else {
+                                    Log.addToLog("[Model] - Model could not be shown. The use-case is unknown. Please try again.",
+                                        LogType.ERROR)
+                                    controller.closeModel()
+                                }
                             }
                         }
                     }
 
                     SelectionContainer {
                         LazyColumn(modifier = modifier.padding(16.dp).fillMaxHeight()) {
-
-                            item {
-                                textComposable("Hello")
-                            }
-                            item {
-                                textComposable("World")
+                            items(controller.getFormattedModel()) {
+                                Text(it)
                             }
                         }
                     }
