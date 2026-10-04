@@ -47,6 +47,7 @@ class Controller {
     val currentFileName get() = engine.currentFileName
     val currentEmulator get() = engine.currentEmulator
     var refresh by mutableStateOf(false)
+    var refreshProtocol by mutableStateOf(false)
     var showModel by mutableStateOf(false)
 
     fun loadEmulator(filePath : String) {
@@ -79,6 +80,10 @@ class Controller {
 
     fun clearLogView() {
         refresh = !refresh
+    }
+
+    fun clearProtocolLogView() {
+        refreshProtocol = !refreshProtocol
     }
 
     fun getFormattedModel() : List<String> {

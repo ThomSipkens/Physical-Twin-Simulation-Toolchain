@@ -9,6 +9,7 @@ val backgroundColor = Color(0xFFf5efeb)
 val buttonColor = Color(0xFFa1b2c4)
 val textColor = Color.Black
 val stopColor = Color(0xFFe65050)
+val startColor = Color(0xFF60c466)
 
 val buttonColors @Composable get() = ButtonDefaults.buttonColors(backgroundColor = buttonColor)
 

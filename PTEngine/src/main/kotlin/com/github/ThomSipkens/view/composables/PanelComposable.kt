@@ -41,7 +41,12 @@ fun panelComposable(controller : Controller, modifier: Modifier = Modifier) {
         }
 
         if (controller.read) {
-            stateComposable(controller, modifier = modifier.padding(start = 4.dp, top = 8.dp, bottom = 8.dp, end = 12.dp).fillMaxHeight().weight(1f))
+            stateComposable(controller, modifier = modifier.padding(start = 4.dp, top = 8.dp, bottom = 8.dp, end = 4.dp).fillMaxHeight().weight(1f))
+            if (controller.refreshProtocol) {
+                protocolComposable(controller, modifier = modifier.padding(start = 4.dp, top = 8.dp, bottom = 8.dp, end = 12.dp).fillMaxHeight().weight(1f))
+            } else {
+                protocolComposable(controller, modifier = modifier.padding(start = 4.dp, top = 8.dp, bottom = 8.dp, end = 12.dp).fillMaxHeight().weight(1f))
+            }
         } else {
             cardComposable(modifier = modifier.padding(start = 4.dp, top = 8.dp, bottom = 8.dp, end = 12.dp).fillMaxHeight().weight(1f), shape = RoundedCornerShape(8.dp)) {
                 Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {

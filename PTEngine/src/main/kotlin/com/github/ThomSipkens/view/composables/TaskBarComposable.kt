@@ -41,6 +41,7 @@ import com.github.ThomSipkens.view.modifiers.canvasColor
 import com.github.ThomSipkens.view.modifiers.cardComposable
 import com.github.ThomSipkens.view.modifiers.iconButtonComposable
 import com.github.ThomSipkens.view.modifiers.standardModifier
+import com.github.ThomSipkens.view.modifiers.startColor
 import com.github.ThomSipkens.view.modifiers.stopColor
 import com.github.ThomSipkens.view.modifiers.textComposable
 import com.github.ThomSipkens.view.modifiers.tooltipComposable
@@ -132,7 +133,7 @@ fun taskBarComposable(controller : Controller, modifier : Modifier = Modifier) {
 
                 TooltipArea(tooltip = { tooltipComposable("Start Emulator") }) {
                     iconButtonComposable(
-                        modifier = standardModifier.size(28.dp).background(Color(0xFF60c466), shape = CircleShape).border(0.5.dp, Color.Gray, shape = CircleShape),
+                        modifier = standardModifier.size(28.dp).background(startColor, shape = CircleShape).border(0.5.dp, Color.Gray, shape = CircleShape),
                         onClick = {
                             controller.startEmulator()
                         }) {

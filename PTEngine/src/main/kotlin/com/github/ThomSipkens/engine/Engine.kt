@@ -19,8 +19,6 @@ import com.github.ThomSipkens.properties.Property
 import com.github.ThomSipkens.properties.SubsystemVariable
 import com.github.ThomSipkens.protocols.MQTTComponent
 import com.github.ThomSipkens.protocols.WebSocketComponent
-import com.github.ThomSipkens.protocols.mqtt.MQTTProtocol
-import com.github.ThomSipkens.protocols.websockets.WebsocketProtocol
 import com.github.ThomSipkens.system.rules.actions.ConditionAction
 import com.github.ThomSipkens.system.rules.actions.ExpressionAction
 import com.hivemq.client.mqtt.mqtt3.Mqtt3Client
@@ -46,7 +44,6 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
-import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.channels.consumeEach
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.isActive
@@ -57,8 +54,6 @@ import kotlinx.serialization.json.Json
 import java.io.File
 import java.nio.charset.StandardCharsets
 import java.util.Collections
-import java.util.concurrent.Executors
-import java.util.concurrent.TimeUnit
 import kotlin.collections.forEach
 import kotlin.system.exitProcess
 import kotlin.time.Duration.Companion.milliseconds
@@ -473,7 +468,7 @@ class Engine() {
 
             session.job.invokeOnCompletion {
                 client.disconnect()
-                println("client disconnect")
+                Log.addToLog("[Client] - Client disconnected", LogType.MQTT)
             }
 
             val TOPIC = "sipkens/dsl/test"
@@ -484,17 +479,17 @@ class Engine() {
                     .topicFilter(topic)
                     .callback { publish: Mqtt3Publish ->
                         val msg = String(publish.payloadAsBytes, StandardCharsets.UTF_8)
-                        println("Received on $topic: $msg")
+                        Log.addToLog("[Client-Receive] - Received on $topic: $msg", LogType.MQTT)
 
                         CoroutineScope(Dispatchers.Default).launch {
                             mutex.withLock {
                                 actuator.value = when (actuator.value) {
                                     is Int -> msg.toIntOrNull() ?: run {
-                                        println("failed to update on $topic because $msg was of a wrong type.")
+                                        Log.addToLog("[Client-Receive] - Failed to update on $topic because $msg was of a wrong type.", LogType.MQTT)
                                         actuator.value
                                     }
                                     is Boolean -> msg.toBooleanStrictOrNull() ?: run {
-                                        println("failed to update on $topic because $msg was of a wrong type.")
+                                        Log.addToLog("[Client-Receive] - Failed to update on $topic because $msg was of a wrong type.", LogType.MQTT)
                                         actuator.value
                                     }
                                     else -> actuator.value
@@ -505,7 +500,7 @@ class Engine() {
                     }
                     .send()
 
-                println("Subscribed to $topic")
+                Log.addToLog("[Client-Receive] - Subscribed to $topic", LogType.MQTT)
             }
 
             launch(Dispatchers.Default) {
@@ -526,8 +521,7 @@ class Engine() {
                             .topic(topic)
                             .payload(observe.value.toByteArray())
                             .send()
-
-                        println("Updated to $topic: ${observe.value}")
+                        Log.addToLog("[Client-Send] - Sent on $topic: ${observe.value}", LogType.MQTT)
                     }
                     delay(protocol.payload.cooldown.milliseconds)
                 }
