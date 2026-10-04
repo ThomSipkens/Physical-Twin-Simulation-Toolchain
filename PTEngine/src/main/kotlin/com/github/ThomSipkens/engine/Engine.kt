@@ -14,10 +14,17 @@ import com.github.ThomSipkens.engine.log.Log
 import com.github.ThomSipkens.engine.log.LogType
 import com.github.ThomSipkens.engine.session.Session
 import com.github.ThomSipkens.engine.state.State
+import com.github.ThomSipkens.properties.PropertiesComponent
 import com.github.ThomSipkens.properties.Property
 import com.github.ThomSipkens.properties.SubsystemVariable
+import com.github.ThomSipkens.protocols.MQTTComponent
+import com.github.ThomSipkens.protocols.WebSocketComponent
+import com.github.ThomSipkens.protocols.mqtt.MQTTProtocol
+import com.github.ThomSipkens.protocols.websockets.WebsocketProtocol
 import com.github.ThomSipkens.system.rules.actions.ConditionAction
 import com.github.ThomSipkens.system.rules.actions.ExpressionAction
+import com.hivemq.client.mqtt.mqtt3.Mqtt3Client
+import com.hivemq.client.mqtt.mqtt3.message.publish.Mqtt3Publish
 
 import io.ktor.server.engine.*
 import io.ktor.server.cio.CIO as ServerCIO
@@ -48,7 +55,10 @@ import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.serialization.json.Json
 import java.io.File
+import java.nio.charset.StandardCharsets
 import java.util.Collections
+import java.util.concurrent.Executors
+import java.util.concurrent.TimeUnit
 import kotlin.collections.forEach
 import kotlin.system.exitProcess
 import kotlin.time.Duration.Companion.milliseconds
@@ -230,7 +240,7 @@ class Engine() {
 
     private fun generateJob(readUseCase : UseCaseComponent, readState : State, readCurrentState: SnapshotStateMap<String, String>) : Job {
         with(readUseCase) {
-            val scope = CoroutineScope(Dispatchers.Default + SupervisorJob())
+            val scope = CoroutineScope(Dispatchers.Default)
             return scope.launch(start = CoroutineStart.LAZY) {
 
                 // We give its own reference so that when we update the global state, this job can still finish
@@ -299,6 +309,7 @@ class Engine() {
                         } catch (e: Exception) {
                             Log.addToLog("[Scheduler] - An error occurred while performing a step update of the variables.", LogType.ERROR)
                             Log.addToLog("${e.printStackTrace()}", LogType.ERROR)
+                            // TODO When evaluating crashes, ensure you change this piece as well.
                             exitProcess(1)
                         }
                     }
@@ -308,10 +319,6 @@ class Engine() {
         }
 
     }
-
-
-
-    //val TOPIC = "sipkens/dsl/test"
 
     fun startEmulator() {
         //TODO: What happens if an update is inbound or outbound. This can destroy the functionality of the system,
@@ -334,15 +341,49 @@ class Engine() {
             return
         }
 
+        // We paused and now we want to continue
         if (session.job.isCancelled) {
             Log.addToLog("[Play] - Continuing session...", LogType.INFO)
             val job = generateJob(session.usecase, session.state, session.currentState)
-            currentSession = Session(session.fileName, session.emulator, session.usecase, session.state, job, session.currentState)
+            val readSession = Session(session.fileName, session.emulator, session.usecase, session.state, job, session.currentState)
+            val protocols = readSession.usecase.protocols
+            val properties = readSession.usecase.properties
+            currentSession = readSession
             job.start()
-            return
+
+            protocols.forEach {
+                when (it) {
+                    is MQTTComponent -> {
+                        startMQTTClient(it, properties, readSession)
+                    }
+                    is WebSocketComponent -> {
+
+                    }
+                }
+            }
+        }
+        // We want to start fresh
+        else {
+            val protocols = session.usecase.protocols
+            val properties = session.usecase.properties
+            session.job.start()
+
+            protocols.forEach {
+                when (it) {
+                    is MQTTComponent -> {
+                        startMQTTClient(it, properties, session)
+                    }
+                    is WebSocketComponent -> {
+
+                    }
+                }
+            }
         }
 
-        session.job.start()
+
+
+
+
 
 
 
@@ -418,6 +459,80 @@ class Engine() {
             */
 
 
+    }
+
+    private fun startMQTTClient(protocol: MQTTComponent, properties : PropertiesComponent, session : Session) {
+        CoroutineScope(Dispatchers.IO + session.job).launch {
+            val client = Mqtt3Client.builder()
+                .identifier("tester-${java.util.UUID.randomUUID()}")
+                .serverHost(protocol.broker.host)
+                .serverPort(protocol.broker.port)
+                .buildBlocking()
+
+            client.connect()
+
+            session.job.invokeOnCompletion {
+                client.disconnect()
+                println("client disconnect")
+            }
+
+            val TOPIC = "sipkens/dsl/test"
+
+            for (actuator in properties.actuators) {
+                val topic = TOPIC + "/in/" + actuator.name
+                client.toAsync().subscribeWith()
+                    .topicFilter(topic)
+                    .callback { publish: Mqtt3Publish ->
+                        val msg = String(publish.payloadAsBytes, StandardCharsets.UTF_8)
+                        println("Received on $topic: $msg")
+
+                        CoroutineScope(Dispatchers.Default).launch {
+                            mutex.withLock {
+                                actuator.value = when (actuator.value) {
+                                    is Int -> msg.toIntOrNull() ?: run {
+                                        println("failed to update on $topic because $msg was of a wrong type.")
+                                        actuator.value
+                                    }
+                                    is Boolean -> msg.toBooleanStrictOrNull() ?: run {
+                                        println("failed to update on $topic because $msg was of a wrong type.")
+                                        actuator.value
+                                    }
+                                    else -> actuator.value
+                                }
+                            }
+                        }
+
+                    }
+                    .send()
+
+                println("Subscribed to $topic")
+            }
+
+            launch(Dispatchers.Default) {
+                delay(protocol.payload.cooldown.milliseconds)
+
+                while(isActive) {
+                    val snapshot = mutableMapOf<String, String>()
+                    // We ensure the mutex takes only the time it needs.
+                    mutex.withLock {
+                        for (observe in properties.actuators + properties.observables) {
+                            snapshot[observe.name] = observe.value.toString()
+                        }
+                    }
+
+                    for (observe in snapshot) {
+                        val topic = TOPIC + "/out/" + observe.key
+                        client.publishWith()
+                            .topic(topic)
+                            .payload(observe.value.toByteArray())
+                            .send()
+
+                        println("Updated to $topic: ${observe.value}")
+                    }
+                    delay(protocol.payload.cooldown.milliseconds)
+                }
+            }
+        }
     }
 
     private fun startWebsocketServer(port: Int) {
