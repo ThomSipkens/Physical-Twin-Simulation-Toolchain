@@ -10,6 +10,7 @@ val buttonColor = Color(0xFFa1b2c4)
 val textColor = Color.Black
 val stopColor = Color(0xFFe65050)
 val startColor = Color(0xFF60c466)
+val websocketColor = Color(0xFFa044c7)
 
 val buttonColors @Composable get() = ButtonDefaults.buttonColors(backgroundColor = buttonColor)
 

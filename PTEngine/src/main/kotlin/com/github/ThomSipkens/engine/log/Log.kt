@@ -4,6 +4,7 @@ import com.github.ThomSipkens.engine.util.BLUE
 import com.github.ThomSipkens.engine.util.ENDCOLOR
 import com.github.ThomSipkens.engine.util.GREEN
 import com.github.ThomSipkens.engine.util.ORANGE
+import com.github.ThomSipkens.engine.util.PURPLE
 import com.github.ThomSipkens.engine.util.RED
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.asSharedFlow
@@ -32,6 +33,10 @@ object Log {
             LogType.MQTT -> {
                 println("$GREEN[MQTT] $message$ENDCOLOR")
                 privateFlowProtocol.tryEmit("[MQTT] $message")
+            }
+            LogType.WEBSOCKET -> {
+                println("$PURPLE[WEBSOCKET] $message$ENDCOLOR]")
+                privateFlowProtocol.tryEmit("[WEBSOCKET] $message")
             }
         }
     }

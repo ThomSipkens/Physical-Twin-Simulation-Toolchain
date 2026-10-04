@@ -6,6 +6,7 @@ const val ORANGE = "\u001b[38;2;255;165;0m"
 const val RED = "\u001B[31m"
 const val BLUE = "\u001B[38;2;139;172;204m"
 const val GREEN = "\u001B[38;2;96;196;102m"
+const val PURPLE = "\u001B[38;2;160;68;199m"
 const val ENDCOLOR = "\u001b[0m"
 
 // The order can help with efficiency. UInt is put at the front because it's expected to appear most often.

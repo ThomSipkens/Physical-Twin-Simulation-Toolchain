@@ -18,6 +18,7 @@ import com.github.ThomSipkens.properties.PropertiesComponent
 import com.github.ThomSipkens.properties.Property
 import com.github.ThomSipkens.properties.SubsystemVariable
 import com.github.ThomSipkens.protocols.MQTTComponent
+import com.github.ThomSipkens.protocols.ProtocolComponent
 import com.github.ThomSipkens.protocols.WebSocketComponent
 import com.github.ThomSipkens.system.rules.actions.ConditionAction
 import com.github.ThomSipkens.system.rules.actions.ExpressionAction
@@ -54,6 +55,7 @@ import kotlinx.serialization.json.Json
 import java.io.File
 import java.nio.charset.StandardCharsets
 import java.util.Collections
+import java.util.concurrent.ConcurrentHashMap
 import kotlin.collections.forEach
 import kotlin.system.exitProcess
 import kotlin.time.Duration.Companion.milliseconds
@@ -352,7 +354,8 @@ class Engine() {
                         startMQTTClient(it, properties, readSession)
                     }
                     is WebSocketComponent -> {
-
+                        startWebsocketServer(it, readSession)
+                        startWebsocketClient(it, properties, readSession)
                     }
                 }
             }
@@ -369,91 +372,12 @@ class Engine() {
                         startMQTTClient(it, properties, session)
                     }
                     is WebSocketComponent -> {
-
+                        startWebsocketServer(it, session)
+                        startWebsocketClient(it, properties, session)
                     }
                 }
             }
         }
-
-
-
-
-
-
-
-
-                /*
-            if (protocol.protocol is MQTTProtocol) {
-                with(protocol.protocol) {
-                    println("Broker and payload: $broker $payload")
-
-                    val client = Mqtt3Client.builder()
-                        .identifier("tester-${java.util.UUID.randomUUID()}")
-                        .serverHost(broker.host)
-                        .serverPort(broker.port)
-                        .buildBlocking()
-
-                    println("Connecting to broker...")
-                    client.connect()
-                    println("Connected!")
-
-                    for (actuator in actuators) {
-                        val topic = TOPIC + "/in/" + actuator.name
-                        client.toAsync().subscribeWith()
-                            .topicFilter(topic)
-                            .callback { publish: Mqtt3Publish ->
-                                val msg = String(publish.payloadAsBytes, StandardCharsets.UTF_8)
-                                println("Received on $topic: $msg")
-
-                                actuator.value = when (actuator.value) {
-                                    is Int -> msg.toIntOrNull() ?: {
-                                        actuator.value
-                                        println("failed to update on $topic because $msg was of a wrong type.")
-                                    }
-                                    is Boolean -> msg.toBooleanStrictOrNull() ?: {
-                                        actuator.value
-                                        println("failed to update on $topic because $msg was of a wrong type.")
-                                    }
-                                    else -> actuator.value
-                                }
-                            }
-                            .send()
-
-                        println("Subscribed to $topic")
-                    }
-
-                    val scheduler = Executors.newSingleThreadScheduledExecutor()
-
-                    scheduler.scheduleAtFixedRate({
-                        for (observe in actuators + observables) {
-                            val topic = TOPIC + "/out/" + observe.name
-                            client.publishWith()
-                                .topic(topic)
-                                .payload(observe.value.toString().toByteArray())
-                                .send()
-
-                            println("Updated to $topic: ${observe.value}")
-                        }
-                    }, 5000L, payload.cooldown, TimeUnit.MILLISECONDS)
-                }
-            } else if (protocol.protocol is WebSocketProtocol) {
-                coroutineScope {
-                    launch(Dispatchers.IO) {
-                        println("[SYSTEM]: Starting WebServer...")
-                        startWebsocketServer(port = protocol.protocol.port)
-                    }
-
-                    delay(1000)
-
-                    launch(Dispatchers.IO) {
-                        println("[SYSTEM]: Starting WebClient...")
-                        startWebsocketClient(url = protocol.protocol.url, cooldown = protocol.protocol.cooldown)
-                    }
-                }
-            }
-            */
-
-
     }
 
     private fun startMQTTClient(protocol: MQTTComponent, properties : PropertiesComponent, session : Session) {
@@ -529,80 +453,97 @@ class Engine() {
         }
     }
 
-    private fun startWebsocketServer(port: Int) {
-        embeddedServer(ServerCIO, port = port) {
-            val connectedClients: MutableSet<DefaultWebSocketServerSession> = Collections.synchronizedSet(LinkedHashSet())
+    private fun startWebsocketServer(protocol : WebSocketComponent, session : Session) {
+        CoroutineScope(Dispatchers.IO + session.job).launch {
+            val connectedClients = ConcurrentHashMap.newKeySet<DefaultWebSocketServerSession>()
 
-            install(ServerWebSockets)
+            val server = embeddedServer(ServerCIO, port = protocol.port) {
+                //val connectedClients: MutableSet<DefaultWebSocketServerSession> = Collections.synchronizedSet(LinkedHashSet())
+                install(ServerWebSockets)
 
-            routing {
-                webSocket("/test") {
-                    connectedClients.add(this)
-                    println("[SERVER]: A new client connected! Total clients: ${connectedClients.size}")
+                routing {
+                    webSocket("/test") {
+                        connectedClients.add(this)
+                        Log.addToLog("[Server] - A new client connected. Total clients: ${connectedClients.size}", LogType.WEBSOCKET)
 
-                    try {
-                        incoming.consumeEach { frame ->
-                            if (frame is Frame.Text) {
-                                val textReceived = frame.readText()
-                                println("[SERVER] Broadcast: $textReceived")
+                        try {
+                            incoming.consumeEach { frame ->
+                                if (frame is Frame.Text) {
+                                    val textReceived = frame.readText()
+                                    Log.addToLog("[Server] - Broadcasting to all clients: $textReceived", LogType.WEBSOCKET)
 
-                                val currentSession = this
-                                connectedClients.forEach { client ->
-                                    if (client != currentSession) {
-                                        client.send(Frame.Text(textReceived))
+                                    val currentSession = this
+                                    connectedClients.forEach { client ->
+                                        if (client != currentSession) {
+                                            client.send(Frame.Text(textReceived))
+                                        }
                                     }
                                 }
                             }
+                        } catch (e: Exception) {
+                            Log.addToLog("[Server] - Connection lost with a client.", LogType.WEBSOCKET)
+                        } finally {
+                            connectedClients.remove(this)
+                            Log.addToLog("[Server] - Client left. Total remaining: ${connectedClients.size}", LogType.WEBSOCKET)
                         }
-                    } catch (e: Exception) {
-                        println("[SERVER]: Connection lost with a client.")
-                    } finally {
-                        connectedClients.remove(this)
-                        println("[SERVER]: Client left. Total remaining: ${connectedClients.size}")
                     }
                 }
+            }.start(wait = false)
+            Log.addToLog("[Server] - Server is listening on port ${protocol.port}.", LogType.WEBSOCKET)
+
+            session.job.invokeOnCompletion {
+                server.stop(1000, 2000)
+                Log.addToLog("[Server] - Server closed on port ${protocol.port}.", LogType.WEBSOCKET)
             }
-        }.start(wait = false)
-        println("[SERVER]: Broadcast Engine is listening on port $port...")
+        }
     }
 
-    private suspend fun startWebsocketClient(url: String, cooldown: Long) {
-        // Fixed: Properly installed the client plugin inside the block!
-        val client = HttpClient(ClientCIO) {
-            install(ClientWebSockets)
-        }
-
-        try {
-            client.clientWebSocket(url) {
-                println("[CLIENT]: Connected successfully to -> $url")
-
-                // Parallel background pipeline for active sending
-                launch {
-                    var count = 0
-                    while (true) {
-                        val payload = "{\"internal\": \"value\": ${20 - count}}"
-                        send(Frame.Text(payload))
-                        println("[CLIENT] Sending update #$count")
-
-                        count++
-                        delay(cooldown)
-                    }
-                }
-
-                send(Frame.Text("{\"event\": \"engine_started\"}"))
-
-                // Continuous message consumer loop
-                incoming.consumeEach { frame ->
-                    if (frame is Frame.Text) {
-                        val message = frame.readText()
-                        println("[CLIENT] Received from Server: $message")
-                    }
-                }
+    private fun startWebsocketClient(protocol : WebSocketComponent, properties : PropertiesComponent, session : Session) {
+        CoroutineScope(Dispatchers.IO + session.job).launch {
+            // Small delay so the server can boot up
+            delay(1000.milliseconds)
+            val client = HttpClient(ClientCIO) {
+                install(ClientWebSockets)
             }
-        } catch (e: Exception) {
-            println("[CLIENT CRITICAL ERROR]: ${e.localizedMessage}")
-        } finally {
-            client.close()
+
+            try {
+                client.clientWebSocket(protocol.url) {
+                    Log.addToLog("[Client] - Connected successfully to ${protocol.url}.", LogType.WEBSOCKET)
+
+                    launch(Dispatchers.Default) {
+                        while (isActive) {
+                            val snapshot = mutableMapOf<String, String>()
+
+                            mutex.withLock {
+                                for (observe in properties.actuators + properties.observables) {
+                                    snapshot[observe.name] = observe.value.toString()
+                                }
+                            }
+
+                            for (observe in snapshot) {
+                                val payload = "[${observe.value::class.simpleName}] ${observe.key} : ${observe.value}"
+                                send(Frame.Text(payload))
+                                Log.addToLog("[Client-Send] - Sent on ${protocol.url} : $payload", LogType.WEBSOCKET)
+                            }
+
+                            delay(protocol.cooldown.milliseconds)
+                        }
+                    }
+
+                    // Continuous message consumer loop
+                    incoming.consumeEach { frame ->
+                        if (frame is Frame.Text) {
+                            val message = frame.readText()
+                            Log.addToLog("[Client-Receive] - Received from Server: $message", LogType.WEBSOCKET)
+                        }
+                    }
+                }
+            } catch (e: Exception) {
+                Log.addToLog("[Client] - Critical Error : ${e.localizedMessage}", LogType.WEBSOCKET)
+            } finally {
+                client.close()
+                Log.addToLog("[Client] - Disconnected.", LogType.WEBSOCKET)
+            }
         }
     }
 }
