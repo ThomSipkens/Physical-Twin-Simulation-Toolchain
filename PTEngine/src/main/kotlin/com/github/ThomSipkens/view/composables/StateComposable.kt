@@ -22,7 +22,6 @@ import androidx.compose.ui.unit.dp
 import com.github.ThomSipkens.view.control.Controller
 import com.github.ThomSipkens.view.modifiers.buttonColor
 import com.github.ThomSipkens.view.modifiers.cardComposable
-import com.github.ThomSipkens.view.modifiers.infoColor
 import com.github.ThomSipkens.view.modifiers.standardModifier
 import com.github.ThomSipkens.view.modifiers.textComposable
 
