@@ -46,6 +46,7 @@ import com.github.ThomSipkens.view.modifiers.stopColor
 import com.github.ThomSipkens.view.modifiers.textComposable
 import com.github.ThomSipkens.view.modifiers.tooltipComposable
 import com.github.ThomSipkens.view.modifiers.warningColor
+import com.github.ThomSipkens.view.modifiers.websocketColor
 import io.ktor.utils.io.CancellationException
 
 @OptIn(ExperimentalFoundationApi::class)
@@ -84,13 +85,12 @@ fun protocolComposable(controller: Controller, modifier: Modifier = Modifier) {
                                 Text(it, color = startColor)
                             }
                             else -> {
-                                Text(it, color = startColor)
+                                Text(it, color = websocketColor)
                             }
                         }
                     }
                 }
             }
-
 
             Row(horizontalArrangement = Arrangement.End) {
                 TooltipArea(tooltip = { tooltipComposable("Clear Protocol Log") },

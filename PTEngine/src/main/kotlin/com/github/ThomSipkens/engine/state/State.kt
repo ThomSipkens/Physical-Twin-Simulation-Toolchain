@@ -91,7 +91,14 @@ class State(val properties : PropertiesComponent, val system : SystemComponent, 
     }
 
     // This function also checks if there should be access to the property, if not, it should return an error.
-    fun getValue(varName : String, scope : String) : Any {
+    fun getValue(varName : String, scope : String, ignoreScope: Boolean = false) : Any {
+        if (ignoreScope) {
+            if (isInEnvironment(varName)) {
+                return environment.getValue(varName).value
+            } else {
+                throw Exception("$RED[State-Edit] - Error - Could not retrieve value of variable $varName. It is unknown in the environment.$ENDCOLOR")
+            }
+        }
         if (scope in subsystemNames) {
             if (isInScopedEnvironment(varName, scope)) {
                 return environment.getValue(varName).value
@@ -105,10 +112,10 @@ class State(val properties : PropertiesComponent, val system : SystemComponent, 
     }
 
     // This function also checks if the types match and should be maintained.
-    fun setValue(varName : String, value : Any, scope : String, preserveType: Boolean) {
+    fun setValue(varName : String, value : Any, scope : String, preserveType: Boolean, ignoreScope : Boolean = false) {
         // This will take care of checking if we can access it in our scope. You cannot access internal variables from
         // other subsystems.
-        val currentValue = getValue(varName, scope)
+        val currentValue = getValue(varName, scope, ignoreScope)
 
         // We know this exist due to the request above, so we assume not null.
         val property = environment[varName]!!

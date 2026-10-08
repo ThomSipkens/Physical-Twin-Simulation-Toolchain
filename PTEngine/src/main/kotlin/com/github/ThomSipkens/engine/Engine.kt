@@ -14,6 +14,8 @@ import com.github.ThomSipkens.engine.log.Log
 import com.github.ThomSipkens.engine.log.LogType
 import com.github.ThomSipkens.engine.session.Session
 import com.github.ThomSipkens.engine.state.State
+import com.github.ThomSipkens.engine.state.convertNumberTypes
+import com.github.ThomSipkens.engine.util.isUnsigned
 import com.github.ThomSipkens.properties.PropertiesComponent
 import com.github.ThomSipkens.properties.Property
 import com.github.ThomSipkens.properties.SubsystemVariable
@@ -55,6 +57,8 @@ import kotlinx.serialization.json.Json
 import java.io.File
 import java.nio.charset.StandardCharsets
 import java.util.Collections
+import java.util.Locale
+import java.util.Locale.getDefault
 import java.util.concurrent.ConcurrentHashMap
 import kotlin.collections.forEach
 import kotlin.system.exitProcess
@@ -312,6 +316,89 @@ class Engine() {
                     }
                     delay(system.cooldown.milliseconds)
                 }
+            }
+        }
+
+    }
+
+    fun updateVariable(varName : String, value : String) {
+        val session = currentSession
+
+        if (session == null) {
+            Log.addToLog("[State-Edit] - Could not update state. No emulator has been loaded.", LogType.ERROR)
+            return
+        }
+
+        CoroutineScope(Dispatchers.Default).launch {
+            mutex.withLock {
+                val currentValue = session.state.getValue(varName, "", true)
+
+                if (isUnsigned(currentValue) || (currentValue is Number && currentValue !is Double && currentValue !is Float)) {
+                    val longValue = value.toLongOrNull() ?: value.toDoubleOrNull()
+
+                    if (longValue == null) {
+                        Log.addToLog("[State-Edit] - Could not update state. The inserted value exceeds the range of type Long or was empty. ", LogType.ERROR)
+                        // TODO refresh state
+                        return@withLock
+                    }
+                    val newValue = convertNumberTypes(currentValue, longValue, false, session.usecase.settings.overflowSettings)
+                    session.state.setValue(varName, newValue, "", preserveType = true, ignoreScope = true)
+                }
+
+                if (currentValue is Double) {
+                    val doubleValue = value.toDoubleOrNull()
+
+                    if (doubleValue == null) {
+                        Log.addToLog("[State-Edit] - Could not update state. The inserted value exceeds the maximum or minimum value of Double OR the value was empty.", LogType.ERROR)
+                        // TODO refresh state
+                        return@withLock
+                    }
+                    val newValue = convertNumberTypes(currentValue, doubleValue, false, session.usecase.settings.overflowSettings)
+                    session.state.setValue(varName, newValue, "", preserveType = true, ignoreScope = true)
+                }
+
+                if (currentValue is Float) {
+                    val floatValue = value.toFloatOrNull()
+
+                    if (floatValue == null) {
+                        Log.addToLog("[State-Edit] - Could not update state. The inserted value exceeds the maximum or minimum value of Float OR the value was empty.", LogType.ERROR)
+                        // TODO refresh state
+                        return@withLock
+                    }
+                    val newValue = convertNumberTypes(currentValue, floatValue, false, session.usecase.settings.overflowSettings)
+                    session.state.setValue(varName, newValue, "", preserveType = true, ignoreScope = true)
+                }
+
+                if (currentValue is Boolean) {
+                    val boolValue = value.lowercase(getDefault()).toBooleanStrictOrNull()
+                    if (boolValue == null) {
+                        Log.addToLog("[State-Edit] - Could not update state. The inserted value should be of type Boolean.", LogType.ERROR)
+                        // TODO refresh state
+                        return@withLock
+                    }
+                    session.state.setValue(varName, boolValue, "", preserveType = true, ignoreScope = true)
+
+                }
+
+                if (currentValue is String) {
+                    session.state.setValue(varName, value, "", preserveType = true, ignoreScope = true)
+                }
+
+                if (currentValue is Char) {
+                    val charValue = value.toCharArray()
+                    if (charValue.isEmpty()) {
+                        Log.addToLog("[State-Edit] - Could not update state. The inserted value could not be converted into type Char because it was empty.", LogType.ERROR)
+                        // TODO refresh state
+                        return@withLock
+                    }
+                    session.state.setValue(varName, charValue[0], "", preserveType = true, ignoreScope = true)
+                    if (charValue.size > 1) {
+                        Log.addToLog("[State-Edit] - Variable $varName was updated to a Char, but the inserted value was greater than one character. Only the first character was captured.",
+                            LogType.WARNING)
+                    }
+                }
+
+                updateCurrentState(session.state, session.currentState)
             }
         }
 

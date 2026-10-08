@@ -86,6 +86,10 @@ class Controller {
         refreshProtocol = !refreshProtocol
     }
 
+    fun setVariable(varName : String, value : String) {
+        engine.updateVariable(varName, value)
+    }
+
     fun getFormattedModel() : List<String> {
         val emulator = currentEmulator
         val useCaseName = currentUseCase
