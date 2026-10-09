@@ -4,6 +4,7 @@ import androidx.compose.runtime.mutableStateMapOf
 import com.github.ThomSipkens.engine.log.Log
 import com.github.ThomSipkens.engine.log.LogType
 import com.github.ThomSipkens.engine.util.ENDCOLOR
+import com.github.ThomSipkens.engine.util.ErrorObject
 import com.github.ThomSipkens.engine.util.RED
 import com.github.ThomSipkens.properties.ActuateProperty
 import com.github.ThomSipkens.properties.ObserveProperty
@@ -129,6 +130,11 @@ class State(val properties : PropertiesComponent, val system : SystemComponent, 
             // We still wish to preserve the type here, so we must adjust it.
             if (preserveType) {
                 val adjustedValue = getTypeCompatibleValue(currentValue, value, getOverflowSetting())
+
+                if (adjustedValue is ErrorObject) {
+                    return
+                }
+                
                 property.value = adjustedValue
                 Log.addToLog("[State] - Variable $varName was set to value $adjustedValue.", LogType.INFO)
             } else {

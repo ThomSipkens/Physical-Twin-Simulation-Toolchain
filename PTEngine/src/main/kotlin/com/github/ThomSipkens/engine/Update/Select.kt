@@ -1,5 +1,7 @@
 package com.github.ThomSipkens.engine.Update
 
+import com.github.ThomSipkens.engine.log.Log
+import com.github.ThomSipkens.engine.log.LogType
 import com.github.ThomSipkens.system.rules.actions.Action
 import com.github.ThomSipkens.system.rules.actions.selections.SelectionComponent
 import kotlin.random.Random
@@ -13,12 +15,16 @@ fun select(selection : SelectionComponent) : MutableList<Action> {
                 Random(seed!!)
             }
 
-        require(range.last <= options.size) {
-            "[System] - Error - Could not parse selection. The range/amount given (${range}) exceeds the amount of given updates."
+        // Should not happen if the proper DSL is used. A check is still performed for robustness.
+        if (range.last > options.size) {
+            Log.addToLog("[System] - Could not parse selection. The range/amount given (${range}) exceeds the amount of given updates (${options.size}).", LogType.ERROR)
+            return mutableListOf()
         }
 
-        require(range.first >= 0) {
-            "[System] - Error - Could not parse selection. The range/amount given was less than 0."
+        // Should not happen if the proper DSL is used. A check is still performed for robustness.
+        if (range.first < 0) {
+            Log.addToLog("[System] - Could not parse selection. The range given was less than 0 (${range.first}).", LogType.ERROR)
+            return mutableListOf()
         }
 
         val actions = mutableListOf<Action>()

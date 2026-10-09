@@ -15,12 +15,12 @@ import com.github.ThomSipkens.engine.log.LogType
 import com.github.ThomSipkens.engine.session.Session
 import com.github.ThomSipkens.engine.state.State
 import com.github.ThomSipkens.engine.state.convertNumberTypes
+import com.github.ThomSipkens.engine.util.ErrorObject
 import com.github.ThomSipkens.engine.util.isUnsigned
 import com.github.ThomSipkens.properties.PropertiesComponent
 import com.github.ThomSipkens.properties.Property
 import com.github.ThomSipkens.properties.SubsystemVariable
 import com.github.ThomSipkens.protocols.MQTTComponent
-import com.github.ThomSipkens.protocols.ProtocolComponent
 import com.github.ThomSipkens.protocols.WebSocketComponent
 import com.github.ThomSipkens.system.rules.actions.ConditionAction
 import com.github.ThomSipkens.system.rules.actions.ExpressionAction
@@ -256,15 +256,15 @@ class Engine() {
                             val updateStash = mutableListOf<StashedUpdate>()
                             for (syst in system.subSystems) {
                                 for (rule in syst.rules.rules) {
-                                    if (compute(rule.condition.condition, localState)) {
+                                    if (compute(rule.condition.condition, localState) == true) {
                                         for (action in rule.action.actions) {
                                             when (action) {
                                                 is ExpressionAction -> {
-                                                    val computation = compute(action.update, localState)
+                                                    val computation = compute(action.update, localState) ?: continue
                                                     updateStash.add(StashedUpdate(action.varName, computation, syst.name, action.preserveType))
                                                 }
                                                 is ConditionAction -> {
-                                                    val computation = compute(action.update, localState)
+                                                    val computation = compute(action.update, localState) ?: continue
                                                     updateStash.add(StashedUpdate(action.varName, computation, syst.name, action.preserveType))
                                                 }
                                             }
@@ -272,14 +272,15 @@ class Engine() {
 
                                         for (selection in rule.action.selections) {
                                             val updates = select(selection)
+
                                             for (action in updates) {
                                                 when (action) {
                                                     is ExpressionAction -> {
-                                                        val computation = compute(action.update, localState)
+                                                        val computation = compute(action.update, localState) ?: continue
                                                         updateStash.add(StashedUpdate(action.varName, computation, syst.name, action.preserveType))
                                                     }
                                                     is ConditionAction -> {
-                                                        val computation = compute(action.update, localState)
+                                                        val computation = compute(action.update, localState) ?: continue
                                                         updateStash.add(StashedUpdate(action.varName, computation, syst.name, action.preserveType))
                                                     }
                                                 }
@@ -349,6 +350,9 @@ class Engine() {
                         }
 
                         newValue = convertNumberTypes(currentValue, longValue, false, session.usecase.settings.overflowSettings)
+                        if (newValue is ErrorObject) {
+                            return@withLock
+                        }
 
                     } else if (currentValue is Boolean) {
                         // We make sure that it does not matter how the user types it.

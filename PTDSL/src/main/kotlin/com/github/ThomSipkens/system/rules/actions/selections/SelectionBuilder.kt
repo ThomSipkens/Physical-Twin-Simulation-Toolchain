@@ -76,6 +76,9 @@ internal class SelectionBuilder(val range : IntRange, val seed : Long?, override
     }
 
     fun build() : SelectionComponent {
+        if (options.size < range.last) {
+            throw Exception("[Selection] - Error - Could not construct SelectionComponent because the range/amount exceeds the amount of options.")
+        }
         return SelectionComponent(range, seed, options.toList())
     }
 }

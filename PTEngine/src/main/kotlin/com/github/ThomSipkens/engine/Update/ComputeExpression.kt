@@ -8,7 +8,7 @@ import com.github.ThomSipkens.engine.util.ORANGE
 import com.github.ThomSipkens.engine.util.isUnsigned
 import kotlin.math.abs
 
-fun computeExpression(var1 : Any, var2 : Any, operator : String, overflowSetting: Feedback) : Any {
+fun computeExpression(var1 : Any, var2 : Any, operator : String, overflowSetting: Feedback) : Any? {
 
     // We have to make use of smart casting, otherwise the operations won't work as the compiler isn't sure which method to pick
     // We use the same widening of types as Kotlin uses to significantly reduce the number of checks.
@@ -81,14 +81,14 @@ fun computeExpression(var1 : Any, var2 : Any, operator : String, overflowSetting
     // and turn it back. This follows the types that normal artihmatic in Kotlin would do. (UByte + UByte = UInt)
     if (isUnsigned(var1) && isUnsigned(var2)) {
         if (var1 is ULong || var2 is ULong) {
-            val v1 = toLong(var1, overflowSetting)
-            val v2 = toLong(var2, overflowSetting)
+            val v1 = toLong(var1, overflowSetting) ?: return null
+            val v2 = toLong(var2, overflowSetting) ?: return null
             // The safe function allows us to assume that the transfer back to ULong is possible.
             val result = safeComputeLong(v1, v2, operator, true, overflowSetting)
             return result.toULong()
         } else {
-            val v1 = toInt(var1, overflowSetting)
-            val v2 = toInt(var2, overflowSetting)
+            val v1 = toInt(var1, overflowSetting) ?: return null
+            val v2 = toInt(var2, overflowSetting) ?: return null
             // The safe function allows us to assume that the transfer back to UInt is possible.
             val result = safeComputeInt(v1, v2, operator, true, overflowSetting)
             return result.toUInt()

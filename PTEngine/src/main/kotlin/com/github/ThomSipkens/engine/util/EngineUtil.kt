@@ -18,3 +18,6 @@ fun isUnsigned(var1 : Any) : Boolean {
 fun isAcceptableType(var2 : Any) : Boolean {
     return (var2 is Number || var2 is Boolean || var2 is UInt || var2 is ULong || var2 is UByte || var2 is UShort || var2 is String || var2 is Char)
 }
+
+// To let a receiving function know it could not be performed. This is used when the return value must be preserved.
+object ErrorObject

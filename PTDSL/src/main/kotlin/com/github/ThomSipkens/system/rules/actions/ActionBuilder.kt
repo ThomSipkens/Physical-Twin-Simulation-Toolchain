@@ -73,12 +73,18 @@ internal class ActionBuilder(val subsystemName : String) : RuleAction {
     }
 
     override fun select(range : IntRange, seed : Long?, init : Selection.() -> Unit) {
+        if (range.first <= 0) {
+            throw Exception("[Selection] - Error - Could not register selection because the range starts at less than or equal to 0.")
+        }
         val selectBuilder = SelectionBuilder(range, seed, subsystemName)
         selectBuilder.init()
         selectionBuilders.add(selectBuilder)
     }
 
     override fun select(amount : Int, seed : Long?, init : Selection.() -> Unit) {
+        if (amount <= 0) {
+            throw Exception("[Selection] - Error - Could not register selection because the amount is less than or equal to 0.")
+        }
         val selectBuilder = SelectionBuilder(amount..amount, seed, subsystemName)
         selectBuilder.init()
         selectionBuilders.add(selectBuilder)
