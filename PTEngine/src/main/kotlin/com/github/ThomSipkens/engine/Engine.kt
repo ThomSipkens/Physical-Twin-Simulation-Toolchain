@@ -16,6 +16,7 @@ import com.github.ThomSipkens.engine.session.Session
 import com.github.ThomSipkens.engine.state.State
 import com.github.ThomSipkens.engine.state.convertNumberTypes
 import com.github.ThomSipkens.engine.util.ErrorObject
+import com.github.ThomSipkens.engine.util.PTException
 import com.github.ThomSipkens.engine.util.isUnsigned
 import com.github.ThomSipkens.properties.PropertiesComponent
 import com.github.ThomSipkens.properties.Property
@@ -172,13 +173,20 @@ class Engine() {
 
             // Figure out all information of the Emulator
             val readUsecase = useCases.first()
-            val readState = State(readUsecase.properties, readUsecase.system, readUsecase.settings)
-            val readCurrentState = mutableStateMapOf<String, String>()
-            updateCurrentState(readState, readCurrentState)
-            val readJob = generateJob(readUsecase, readState, readCurrentState)
+            try {
+                val readState = State(readUsecase.properties, readUsecase.system, readUsecase.settings)
+                val readCurrentState = mutableStateMapOf<String, String>()
+                updateCurrentState(readState, readCurrentState)
+                val readJob = generateJob(readUsecase, readState, readCurrentState)
 
-            // Storing the information of the Emulator
-            currentSession = Session(fileName, readEmulator, readUsecase, readState, readJob, readCurrentState)
+                // Storing the information of the Emulator
+                currentSession = Session(fileName, readEmulator, readUsecase, readState, readJob, readCurrentState)
+            } catch (e : PTException) {
+                clearCurrentLoad()
+                Log.addToLog("[Initialize] - Could not initialize emulator.", LogType.WARNING)
+                return
+            }
+
         }
     }
 
@@ -200,12 +208,18 @@ class Engine() {
             return
         }
 
-        val readState = State(readUsecase.properties, readUsecase.system, readUsecase.settings)
-        val readCurrentState = mutableStateMapOf<String, String>()
-        updateCurrentState(readState, readCurrentState)
-        val readJob = generateJob(readUsecase, readState, readCurrentState)
+        try {
+            val readState = State(readUsecase.properties, readUsecase.system, readUsecase.settings)
+            val readCurrentState = mutableStateMapOf<String, String>()
+            updateCurrentState(readState, readCurrentState)
+            val readJob = generateJob(readUsecase, readState, readCurrentState)
 
-        currentSession = Session(session.fileName, session.emulator, readUsecase, readState, readJob, readCurrentState)
+            currentSession = Session(session.fileName, session.emulator, readUsecase, readState, readJob, readCurrentState)
+        } catch (e : PTException) {
+            clearCurrentLoad()
+            Log.addToLog("[Use-Case] - Could not swap use-case. Closed the current emulator.", LogType.WARNING)
+        }
+
 
         Log.addToLog("[Use-case] - Swapped to use-case to $name.", LogType.INFO)
     }
@@ -256,16 +270,30 @@ class Engine() {
                             val updateStash = mutableListOf<StashedUpdate>()
                             for (syst in system.subSystems) {
                                 for (rule in syst.rules.rules) {
-                                    if (compute(rule.condition.condition, localState) == true) {
+                                    val ruleCond = compute(rule.condition.condition, localState)
+                                    if (ruleCond == null) {
+                                        Log.addToLog("[Update Rule] - Skipped a Rule because of an error.", LogType.WARNING)
+                                        continue
+                                    }
+
+                                    if (ruleCond) {
                                         for (action in rule.action.actions) {
                                             when (action) {
                                                 is ExpressionAction -> {
-                                                    val computation = compute(action.update, localState) ?: continue
-                                                    updateStash.add(StashedUpdate(action.varName, computation, syst.name, action.preserveType))
+                                                    val computation = compute(action.update, localState)
+                                                    if (computation != null) {
+                                                        updateStash.add(StashedUpdate(action.varName, computation, syst.name, action.preserveType))
+                                                    } else {
+                                                        Log.addToLog("[Update Action] - Skipped an Action because of an error.", LogType.WARNING)
+                                                    }
                                                 }
                                                 is ConditionAction -> {
-                                                    val computation = compute(action.update, localState) ?: continue
-                                                    updateStash.add(StashedUpdate(action.varName, computation, syst.name, action.preserveType))
+                                                    val computation = compute(action.update, localState)
+                                                    if (computation != null) {
+                                                        updateStash.add(StashedUpdate(action.varName, computation, syst.name, action.preserveType))
+                                                    } else {
+                                                        Log.addToLog("[Update Action] - Skipped an Action because of an error.", LogType.WARNING)
+                                                    }
                                                 }
                                             }
                                         }
@@ -276,12 +304,20 @@ class Engine() {
                                             for (action in updates) {
                                                 when (action) {
                                                     is ExpressionAction -> {
-                                                        val computation = compute(action.update, localState) ?: continue
-                                                        updateStash.add(StashedUpdate(action.varName, computation, syst.name, action.preserveType))
+                                                        val computation = compute(action.update, localState)
+                                                        if (computation != null) {
+                                                            updateStash.add(StashedUpdate(action.varName, computation, syst.name, action.preserveType))
+                                                        } else {
+                                                            Log.addToLog("[Update Action] - Skipped an Action because of an error.", LogType.WARNING)
+                                                        }
                                                     }
                                                     is ConditionAction -> {
-                                                        val computation = compute(action.update, localState) ?: continue
-                                                        updateStash.add(StashedUpdate(action.varName, computation, syst.name, action.preserveType))
+                                                        val computation = compute(action.update, localState)
+                                                        if (computation != null) {
+                                                            updateStash.add(StashedUpdate(action.varName, computation, syst.name, action.preserveType))
+                                                        } else {
+                                                            Log.addToLog("[Update Action] - Skipped an Action because of an error.", LogType.WARNING)
+                                                        }
                                                     }
                                                 }
                                             }
@@ -299,11 +335,11 @@ class Engine() {
                             val updatedVariables = mutableListOf<String>()
 
                             for (update in updateStash) {
-                                localState.setValue(update.varname, update.computation, update.scope, update.preserveType)
+                                val result = localState.setValue(update.varname, update.computation, update.scope, update.preserveType)
 
-                                if (updatedVariables.contains(update.varname)) {
+                                if (updatedVariables.contains(update.varname) && result == 0) {
                                     Log.addToLog("[State] - Variable ${update.varname} was updated more than once in one step.", LogType.WARNING)
-                                } else {
+                                } else if (result == 0) {
                                     updatedVariables.add(update.varname)
                                 }
                             }
@@ -339,6 +375,11 @@ class Engine() {
             try {
                 mutex.withLock {
                     val currentValue = session.state.getValue(varName, "", true)
+                    if (currentValue == null) {
+                        Log.addToLog("[State-Edit] - Could not update state.", LogType.WARNING)
+                        return@withLock
+                    }
+
                     var newValue : Any? = null
 
                     if (isUnsigned(currentValue) || currentValue is Number) {

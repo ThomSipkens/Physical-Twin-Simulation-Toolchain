@@ -1,5 +1,7 @@
 package com.github.ThomSipkens.engine.Update
 
+import com.github.ThomSipkens.engine.log.Log
+import com.github.ThomSipkens.engine.log.LogType
 import com.github.ThomSipkens.settings.Feedback
 import com.github.ThomSipkens.engine.util.ENDCOLOR
 import com.github.ThomSipkens.engine.util.MAX_DOUBLE_PRECISION
@@ -23,21 +25,20 @@ fun computeExpression(var1 : Any, var2 : Any, operator : String, overflowSetting
                     "*" -> var1.toDouble() * var2.toDouble()
                     "/" -> var1.toDouble() / var2.toDouble()
                     else -> {
-                        throw Exception("[System] - Error - Could not compute action update expression. The operator '$operator' is unsupported for Double.")
+                        Log.addToLog("[System] - Could not compute action update expression. The operator '$operator' is unsupported for Double.", LogType.ERROR)
+                        return null
                     }
                 }
                 if (result.isInfinite() || result.isNaN()) {
-                    throw Exception("[System] - Error - Could not compute action update expression. The operation 'Double $operator Double' resulted in an overflow or invalid result. " +
-                            "This can not be disabled as the result cannot be used anymore.")
+                    Log.addToLog("[System] - Could not compute action update expression. The operation 'Double $operator Double' resulted in an overflow or invalid result. This can not be disabled as the result cannot be used anymore.", LogType.ERROR)
+                    return null
                 }
                 if (abs(result) > MAX_DOUBLE_PRECISION && overflowSetting != Feedback.NONE) {
                     if (overflowSetting == Feedback.ERRORS) {
-                        throw Exception("[System] - Error - Could not compute action update expression. Operation '$var1 (${var1::class}) $operator $var2 (${var2::class})' resulted in a loss of precision. " +
-                                "The maximum precision of 2e53 was reached (DOUBLE). " +
-                                "This can be avoided by disabling overflow errors, or making the value fit.")
+                        Log.addToLog("[System] - Could not compute action update expression. Operation '$var1 (${var1::class}) $operator $var2 (${var2::class})' resulted in a loss of precision. The maximum precision of 2e53 was reached (DOUBLE). This can be avoided by disabling overflow errors, or making the value fit.", LogType.ERROR)
+                        return null
                     } else {
-                        println("$ORANGE[System] - Warning - Operation '$var1 (${var1::class}) $operator $var2 (${var2::class})' resulted in a loss of precision. " +
-                                "The maximum precision of 2e53 was reached (DOUBLE). New operations on these values may not be represented correctly.$ENDCOLOR")
+                        Log.addToLog("[System] - Operation '$var1 (${var1::class}) $operator $var2 (${var2::class})' resulted in a loss of precision. The maximum precision of 2e53 was reached (DOUBLE). New operations on these values may not be represented correctly.", LogType.WARNING)
                     }
                 }
                 return result
@@ -49,21 +50,20 @@ fun computeExpression(var1 : Any, var2 : Any, operator : String, overflowSetting
                     "*" -> var1.toFloat() * var2.toFloat()
                     "/" -> var1.toFloat() / var2.toFloat()
                     else -> {
-                        throw Exception("[System] - Error - Could not compute action update expression. The operator '$operator' is unsupported for Float.")
+                        Log.addToLog("[System] - Could not compute action update expression. The operator '$operator' is unsupported for Float.", LogType.ERROR)
+                        return null
                     }
                 }
                 if (result.isInfinite() || result.isNaN()) {
-                    throw Exception("[System] - Error - Could not compute action update expression. The operation 'Float $operator Float' resulted in an overflow or invalid result. " +
-                            "This can not be disabled as the result cannot be used anymore.")
+                    Log.addToLog("[System] - Could not compute action update expression. The operation 'Float $operator Float' resulted in an overflow or invalid result. This can not be disabled as the result cannot be used anymore.", LogType.ERROR)
+                    return null
                 }
                 if (abs(result) > MAX_FLOAT_PRECISION && overflowSetting != Feedback.NONE) {
                     if (overflowSetting == Feedback.ERRORS) {
-                        throw Exception("[System] - Error - Could not compute action update expression. Operation '$var1 (${var1::class}) $operator $var2 (${var2::class})' resulted in a loss of precision. " +
-                                "The maximum precision of 2e24 was reached (FLOAT). " +
-                                "This can be avoided by disabling overflow errors, or making the value fit.")
+                        Log.addToLog("[System] - Could not compute action update expression. Operation '$var1 (${var1::class}) $operator $var2 (${var2::class})' resulted in a loss of precision. The maximum precision of 2e24 was reached (FLOAT). This can be avoided by disabling overflow errors, or making the value fit.", LogType.ERROR)
+                        return null
                     } else {
-                        println("$ORANGE[System] - Warning - Operation '$var1 (${var1::class}) $operator $var2 (${var2::class})' resulted in a loss of precision. " +
-                                "The maximum precision of 2e24 was reached (FLOAT). New operations on these values may not be represented correctly.$ENDCOLOR")
+                        Log.addToLog("[System] - Operation '$var1 (${var1::class}) $operator $var2 (${var2::class})' resulted in a loss of precision. The maximum precision of 2e24 was reached (FLOAT). New operations on these values may not be represented correctly.", LogType.WARNING)
                     }
                 }
                 return result
@@ -85,13 +85,19 @@ fun computeExpression(var1 : Any, var2 : Any, operator : String, overflowSetting
             val v2 = toLong(var2, overflowSetting) ?: return null
             // The safe function allows us to assume that the transfer back to ULong is possible.
             val result = safeComputeLong(v1, v2, operator, true, overflowSetting)
-            return result.toULong()
+            if (result != null) {
+                return result.toULong()
+            }
+            return result
         } else {
             val v1 = toInt(var1, overflowSetting) ?: return null
             val v2 = toInt(var2, overflowSetting) ?: return null
             // The safe function allows us to assume that the transfer back to UInt is possible.
             val result = safeComputeInt(v1, v2, operator, true, overflowSetting)
-            return result.toUInt()
+            if (result != null) {
+                return result.toUInt()
+            }
+            return result
         }
     }
 
@@ -112,22 +118,22 @@ fun computeExpression(var1 : Any, var2 : Any, operator : String, overflowSetting
         return var1 + var2
     }
 
-    throw Exception("[System] - Error - Could not compute action update expression. The operation '${var1::class} $operator ${var2::class}' is not supported.'")
+    Log.addToLog("[System] - Could not compute action update expression. The operation '${var1::class} $operator ${var2::class}' is not supported.", LogType.ERROR)
+    return null
 }
 
 // Checks for overflows in Signed and Unsigned Long operations and performs them.
-private fun safeComputeLong(var1 : Long, var2 : Long, operator : String, isUnsigned : Boolean, overflowSetting: Feedback) : Long {
+private fun safeComputeLong(var1 : Long, var2 : Long, operator : String, isUnsigned : Boolean, overflowSetting: Feedback) : Long? {
     if (overflowSetting != Feedback.NONE) {
         when (operator) {
             "+" -> try {
                 return Math.addExact(var1, var2)
             } catch (e : ArithmeticException) {
                 if (overflowSetting == Feedback.ERRORS) {
-                    throw Exception("[System] - Error - Could not compute action update expression. Operation '$var1 (${var1::class}) $operator $var2 (${var2::class})' resulted in an overflow. " +
-                            "This can be avoided by disabling overflow errors, or making the value fit.", e)
+                    Log.addToLog("[System] - Could not compute action update expression. Operation '$var1 (${var1::class}) $operator $var2 (${var2::class})' resulted in an overflow. This can be avoided by disabling overflow errors, or making the value fit.", LogType.ERROR)
+                    return null
                 } else {
-                    println("$ORANGE[System] - Warning - Operation '$var1 (${var1::class}) $operator $var2 (${var2::class})' resulted in an overflow. " +
-                            "The value likely lost accuracy or wrapped around.$ENDCOLOR")
+                    Log.addToLog("[System] - Operation '$var1 (${var1::class}) $operator $var2 (${var2::class})' resulted in an overflow. The value likely lost accuracy or wrapped around.", LogType.WARNING)
                     return var1 + var2
                 }
             }
@@ -136,24 +142,20 @@ private fun safeComputeLong(var1 : Long, var2 : Long, operator : String, isUnsig
                 val result = Math.subtractExact(var1, var2)
                 if (isUnsigned && result < 0L) {
                     if (overflowSetting == Feedback.ERRORS) {
-                        throw Exception("[System] - Error - Could not compute action update expression. Operation '$var1 (${var1::class}) $operator $var2 (${var2::class})' resulted in an overflow " +
-                                "because the result has to be converted to an Unsigned Number. " +
-                                "This can be avoided by disabling overflow errors, or making the value fit.")
+                        Log.addToLog("[System] - Could not compute action update expression. Operation '$var1 (${var1::class}) $operator $var2 (${var2::class})' resulted in an overflow because the result has to be converted to an Unsigned Number. This can be avoided by disabling overflow errors, or making the value fit.", LogType.ERROR)
+                        return null
                     } else {
-                        println("$ORANGE[System] - Warning - Operation '$var1 (${var1::class}) $operator $var2 (${var2::class})' resulted in an overflow " +
-                                "because the result has to be converted to an Unsigned Number. " +
-                                "The value likely lost accuracy or wrapped around.$ENDCOLOR")
+                        Log.addToLog("[System] - Operation '$var1 (${var1::class}) $operator $var2 (${var2::class})' resulted in an overflow because the result has to be converted to an Unsigned Number. The value likely lost accuracy or wrapped around.", LogType.WARNING)
                         return result
                     }
                 }
                 return result
             } catch (e : ArithmeticException) {
                 if (overflowSetting == Feedback.ERRORS) {
-                    throw Exception("[System] - Error - Could not compute action update expression. Operation '$var1 (${var1::class}) $operator $var2 (${var2::class})' resulted in an overflow. " +
-                            "This can be avoided by disabling overflow errors, or making the value fit.", e)
+                    Log.addToLog("[System] - Could not compute action update expression. Operation '$var1 (${var1::class}) $operator $var2 (${var2::class})' resulted in an overflow. This can be avoided by disabling overflow errors, or making the value fit.", LogType.ERROR)
+                    return null
                 } else {
-                    println("$ORANGE[System] - Warning - Operation '$var1 (${var1::class}) $operator $var2 (${var2::class})' resulted in an overflow. " +
-                            "The value likely lost accuracy or wrapped around.$ENDCOLOR")
+                    Log.addToLog("[System] - Operation '$var1 (${var1::class}) $operator $var2 (${var2::class})' resulted in an overflow. The value likely lost accuracy or wrapped around.", LogType.WARNING)
                     return var1 - var2
                 }
             }
@@ -161,31 +163,33 @@ private fun safeComputeLong(var1 : Long, var2 : Long, operator : String, isUnsig
                 return Math.multiplyExact(var1, var2)
             } catch (e : ArithmeticException) {
                 if (overflowSetting == Feedback.ERRORS) {
-                    throw Exception("[System] - Error - Could not compute action update expression. Operation '$var1 (${var1::class}) $operator $var2 (${var2::class})' resulted in an overflow. " +
-                            "This can be avoided by disabling overflow errors, or making the value fit.", e)
+                    Log.addToLog("[System] - Could not compute action update expression. Operation '$var1 (${var1::class}) $operator $var2 (${var2::class})' resulted in an overflow. This can be avoided by disabling overflow errors, or making the value fit.", LogType.ERROR)
+                    return null
                 } else {
-                    println("$ORANGE[System] - Warning - Operation '$var1 (${var1::class}) $operator $var2 (${var2::class})' resulted in an overflow. " +
-                            "The value likely lost accuracy or wrapped around.$ENDCOLOR")
+                    Log.addToLog("[System] - Operation '$var1 (${var1::class}) $operator $var2 (${var2::class})' resulted in an overflow. The value likely lost accuracy or wrapped around.", LogType.WARNING)
                     return var1 * var2
                 }
             }
             "/" -> {
                 if (var1 == Long.MIN_VALUE && var2 == -1L) {
                     if (overflowSetting == Feedback.ERRORS) {
-                        throw Exception("[System] - Error - Could not compute action update expression. Operation '$var1 (${var1::class}) $operator $var2 (${var2::class})' resulted in an overflow. " +
-                                "This can be avoided by disabling overflow errors, or making the value fit.")
+                        Log.addToLog("[System] - Could not compute action update expression. Operation '$var1 (${var1::class}) $operator $var2 (${var2::class})' resulted in an overflow. This can be avoided by disabling overflow errors, or making the value fit.", LogType.ERROR)
+                        return null
                     } else {
-                        println("$ORANGE[System] - Warning - Operation '$var1 (${var1::class}) $operator $var2 (${var2::class})' resulted in an overflow. " +
-                                "The value likely lost accuracy or wrapped around.$ENDCOLOR")
+                        Log.addToLog("[System] - Operation '$var1 (${var1::class}) $operator $var2 (${var2::class})' resulted in an overflow. The value likely lost accuracy or wrapped around.", LogType.WARNING)
                         return var1 / var2
                     }
                 } else if (var2 == 0L){
-                    throw Exception("[System] - Error - Could not compute action update expression. Operation '$var1 (${var1::class}) $operator (${var2::class})' contains a division by 0.")
+                    Log.addToLog("[System] - Could not compute action update expression. Operation '$var1 (${var1::class}) $operator (${var2::class})' contains a division by 0.", LogType.ERROR)
+                    return null
                 } else {
                     return var1 / var2
                 }
             }
-            else -> throw Exception("[System] - Error - Could not compute action update expression. Operation '$var1 (${var1::class}) $operator (${var2::class})' is not supported.")
+            else -> {
+                Log.addToLog("[System] - Could not compute action update expression. Operation '$var1 (${var1::class}) $operator (${var2::class})' is not supported.", LogType.ERROR)
+                return null
+            }
         }
     } else {
         // We do not want warnings for overflows.
@@ -194,24 +198,26 @@ private fun safeComputeLong(var1 : Long, var2 : Long, operator : String, isUnsig
             "-" -> var1 - var2
             "*" -> var1 * var2
             "/" -> var1 / var2
-            else -> throw Exception("[System] - Error - Could not compute action update expression. Operation '$var1 (${var1::class}) $operator $var2 (${var2::class})' is not supported.")
+            else -> {
+                Log.addToLog("[System] - Could not compute action update expression. Operation '$var1 (${var1::class}) $operator $var2 (${var2::class})' is not supported.", LogType.ERROR)
+                null
+            }
         }
     }
 }
 
 // Checks for overflows in Signed and Unsigned Integer operations and performs them.
-fun safeComputeInt(var1 : Int, var2 : Int, operator : String, isUnsigned : Boolean, overflowSetting: Feedback) : Int {
+fun safeComputeInt(var1 : Int, var2 : Int, operator : String, isUnsigned : Boolean, overflowSetting: Feedback) : Int? {
     if (overflowSetting != Feedback.NONE) {
         when (operator) {
             "+" -> try {
                 return Math.addExact(var1, var2)
             } catch (e : ArithmeticException) {
                 if (overflowSetting == Feedback.ERRORS) {
-                    throw Exception("[System] - Error - Could not compute action update expression. Operation '$var1 (${var1::class}) $operator $var2 (${var2::class})' resulted in an overflow. " +
-                            "This can be avoided by disabling overflow errors, or making the value fit.", e)
+                    Log.addToLog("[System] - Could not compute action update expression. Operation '$var1 (${var1::class}) $operator $var2 (${var2::class})' resulted in an overflow. This can be avoided by disabling overflow errors, or making the value fit.", LogType.ERROR)
+                    return null
                 } else {
-                    println("$ORANGE[System] - Warning - Operation '$var1 (${var1::class}) $operator $var2 (${var2::class})' resulted in an overflow. " +
-                            "The value likely lost accuracy or wrapped around.$ENDCOLOR")
+                    Log.addToLog("[System] - Operation '$var1 (${var1::class}) $operator $var2 (${var2::class})' resulted in an overflow. The value likely lost accuracy or wrapped around.", LogType.WARNING)
                     return var1 + var2
                 }
             }
@@ -220,24 +226,20 @@ fun safeComputeInt(var1 : Int, var2 : Int, operator : String, isUnsigned : Boole
                 val result = Math.subtractExact(var1, var2)
                 if (isUnsigned && result < 0) {
                     if (overflowSetting == Feedback.ERRORS) {
-                        throw Exception("[System] - Error - Could not compute action update expression. Operation '$var1 (${var1::class}) $operator $var2 (${var2::class})' resulted in an overflow " +
-                                "because the result has to be converted to an Unsigned Number. " +
-                                "This can be avoided by disabling overflow errors, or making the value fit.")
+                        Log.addToLog("[System] - Could not compute action update expression. Operation '$var1 (${var1::class}) $operator $var2 (${var2::class})' resulted in an overflow because the result has to be converted to an Unsigned Number. This can be avoided by disabling overflow errors, or making the value fit.", LogType.ERROR)
+                        return null
                     } else {
-                        println("$ORANGE[System] - Warning - Operation '$var1 (${var1::class}) $operator $var2 (${var2::class})' resulted in an overflow " +
-                                "because the result has to be converted to an Unsigned Number. " +
-                                "The value likely lost accuracy or wrapped around.$ENDCOLOR")
+                        Log.addToLog("[System] - Operation '$var1 (${var1::class}) $operator $var2 (${var2::class})' resulted in an overflow because the result has to be converted to an Unsigned Number. The value likely lost accuracy or wrapped around.", LogType.WARNING)
                         return result
                     }
                 }
                 return result
             } catch (e : ArithmeticException) {
                 if (overflowSetting == Feedback.ERRORS) {
-                    throw Exception("[System] - Error - Could not compute action update expression. Operation '$var1 (${var1::class}) $operator $var2 (${var2::class})' resulted in an overflow. " +
-                            "This can be avoided by disabling overflow errors, or making the value fit.", e)
+                    Log.addToLog("[System] - Could not compute action update expression. Operation '$var1 (${var1::class}) $operator $var2 (${var2::class})' resulted in an overflow. This can be avoided by disabling overflow errors, or making the value fit.", LogType.ERROR)
+                    return null
                 } else {
-                    println("$ORANGE[System] - Warning - Operation '$var1 (${var1::class}) $operator $var2 (${var2::class})' resulted in an overflow. " +
-                            "The value likely lost accuracy or wrapped around.$ENDCOLOR")
+                    Log.addToLog("[System] - Operation '$var1 (${var1::class}) $operator $var2 (${var2::class})' resulted in an overflow. The value likely lost accuracy or wrapped around.", LogType.WARNING)
                     return var1 - var2
                 }
             }
@@ -245,31 +247,33 @@ fun safeComputeInt(var1 : Int, var2 : Int, operator : String, isUnsigned : Boole
                 return Math.multiplyExact(var1, var2)
             } catch (e : ArithmeticException) {
                 if (overflowSetting == Feedback.ERRORS) {
-                    throw Exception("[System] - Error - Could not compute action update expression. Operation '$var1 (${var1::class}) $operator $var2 (${var2::class})' resulted in an overflow. " +
-                            "This can be avoided by disabling overflow errors, or making the value fit.", e)
+                    Log.addToLog("[System] - Could not compute action update expression. Operation '$var1 (${var1::class}) $operator $var2 (${var2::class})' resulted in an overflow. This can be avoided by disabling overflow errors, or making the value fit.", LogType.ERROR)
+                    return null
                 } else {
-                    println("$ORANGE[System] - Warning - Operation '$var1 (${var1::class}) $operator $var2 (${var2::class})' resulted in an overflow. " +
-                            "The value likely lost accuracy or wrapped around.$ENDCOLOR")
+                    Log.addToLog("[System] - Operation '$var1 (${var1::class}) $operator $var2 (${var2::class})' resulted in an overflow. The value likely lost accuracy or wrapped around.", LogType.WARNING)
                     return var1 * var2
                 }
             }
             "/" -> {
                 if (var1 == Int.MIN_VALUE && var2 == -1) {
                     if (overflowSetting == Feedback.ERRORS) {
-                        throw Exception("[System] - Error - Could not compute action update expression. Operation '$var1 (${var1::class}) $operator $var2 (${var2::class})' resulted in an overflow. " +
-                                "This can be avoided by disabling overflow errors, or making the value fit.")
+                        Log.addToLog("[System] - Could not compute action update expression. Operation '$var1 (${var1::class}) $operator $var2 (${var2::class})' resulted in an overflow. This can be avoided by disabling overflow errors, or making the value fit.", LogType.ERROR)
+                        return null
                     } else {
-                        println("$ORANGE[System] - Warning - Operation '$var1 (${var1::class}) $operator $var2 (${var2::class})' resulted in an overflow. " +
-                                "The value likely lost accuracy or wrapped around.$ENDCOLOR")
+                        Log.addToLog("[System] - Operation '$var1 (${var1::class}) $operator $var2 (${var2::class})' resulted in an overflow. The value likely lost accuracy or wrapped around.", LogType.WARNING)
                         return var1 / var2
                     }
                 } else if (var2 == 0){
-                    throw Exception("[System] - Error - Could not compute action update expression. Operation '$var1 (${var1::class}) $operator (${var2::class})' contains a division by 0.")
+                    Log.addToLog("[System] - Could not compute action update expression. Operation '$var1 (${var1::class}) $operator (${var2::class})' contains a division by 0.", LogType.ERROR)
+                    return null
                 } else {
                     return var1 / var2
                 }
             }
-            else -> throw Exception("[System] - Error - Could not compute action update expression. Operation '$var1 (${var1::class}) $operator (${var2::class})' is not supported.")
+            else -> {
+                Log.addToLog("[System] - Could not compute action update expression. Operation '$var1 (${var1::class}) $operator (${var2::class})' is not supported.", LogType.ERROR)
+                return null
+            }
         }
     } else {
         return when (operator) {
@@ -277,7 +281,10 @@ fun safeComputeInt(var1 : Int, var2 : Int, operator : String, isUnsigned : Boole
             "-" -> var1 - var2
             "*" -> var1 * var2
             "/" -> var1 / var2
-            else -> throw Exception("[System] - Error - Could not compute action update expression. Operation '$var1 (${var1::class}) $operator $var2 (${var2::class})' is not supported.")
+            else -> {
+                Log.addToLog("[System] - Could not compute action update expression. Operation '$var1 (${var1::class}) $operator $var2 (${var2::class})' is not supported.", LogType.ERROR)
+                null
+            }
         }
     }
 }

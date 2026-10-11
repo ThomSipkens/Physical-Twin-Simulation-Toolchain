@@ -16,6 +16,8 @@ import com.github.ThomSipkens.settings.Feedback
 import com.github.ThomSipkens.settings.SettingsComponent
 import com.github.ThomSipkens.system.SystemComponent
 import com.github.ThomSipkens.engine.util.ORANGE
+import com.github.ThomSipkens.engine.util.PTException
+import kotlin.time.measureTimedValue
 
 class State(val properties : PropertiesComponent, val system : SystemComponent, val settings : SettingsComponent) {
     private val environment = mutableMapOf<String, Property>()
@@ -26,8 +28,8 @@ class State(val properties : PropertiesComponent, val system : SystemComponent, 
             if (!isInEnvironment(property.name)) {
                 environment[property.name] = property.copy()
             } else {
-                throw Exception("$RED[Properties] - Error - Could not add Observable Property into environment. A duplicate property name was detected (${property.name}). " +
-                        "There are no duplicate names allowed across any scope.$ENDCOLOR")
+                Log.addToLog("[Properties] - Could not add Observable Property into environment. A duplicate property name was detected (${property.name}). There are no duplicate names allowed across any scope.", LogType.ERROR)
+                throw PTException()
             }
         }
 
@@ -35,8 +37,8 @@ class State(val properties : PropertiesComponent, val system : SystemComponent, 
             if (!isInEnvironment(property.name)) {
                 environment[property.name] = property.copy()
             } else {
-                throw Exception("$RED[Properties] - Error - Could not add Actuator Property into environment. A duplicate property name was detected (${property.name}). " +
-                        "There are no duplicate names allowed across any scope.$ENDCOLOR")
+                Log.addToLog("[Properties] - Could not add Actuator Property into environment. A duplicate property name was detected (${property.name}). There are no duplicate names allowed across any scope.", LogType.ERROR)
+                throw PTException()
             }
         }
 
@@ -44,8 +46,8 @@ class State(val properties : PropertiesComponent, val system : SystemComponent, 
             if (!isInEnvironment(property.name)) {
                 environment[property.name] = property.copy()
             } else {
-                throw Exception("$RED[System] - Error - Could not add Shared System Variable into environment. A duplicate variable name was detected (${property.name}). " +
-                        "There are no duplicate names allowed across any scope.$ENDCOLOR")
+                Log.addToLog("[System] - Could not add Shared System Variable into environment. A duplicate variable name was detected (${property.name}). There are no duplicate names allowed across any scope.", LogType.ERROR)
+                throw PTException()
             }
         }
 
@@ -54,8 +56,8 @@ class State(val properties : PropertiesComponent, val system : SystemComponent, 
                 if (!isInEnvironment(property.name)) {
                     environment[property.name] = property.copy()
                 } else {
-                    throw Exception("$RED[System] - Error - Could not add Internal Subsystem Variable into environment. A duplicate variable name was detected (${property.name}). " +
-                            "There are no duplicate names allowed across any scope.$ENDCOLOR")
+                    Log.addToLog("[System] - Could not add Internal Subsystem Variable into environment. A duplicate variable name was detected. There are no duplicate names allowed across any scope.", LogType.ERROR)
+                    throw PTException()
                 }
             }
 
@@ -72,7 +74,7 @@ class State(val properties : PropertiesComponent, val system : SystemComponent, 
         return environment.containsKey(name)
     }
 
-    fun isInScopedEnvironment(name : String, scope : String) : Boolean {
+    fun isInScopedEnvironment(name : String, scope : String) : Boolean? {
         if (isInEnvironment(name)) {
             return when (val property = environment[name]!!) {
                 is ObserveProperty -> true
@@ -83,7 +85,8 @@ class State(val properties : PropertiesComponent, val system : SystemComponent, 
                 }
             }
         } else {
-            throw Exception("$RED[State] - Error - Could not retrieve value of variable $name. There was no definition for this variable.$ENDCOLOR")
+            Log.addToLog("[State] - Could not retrieve value of variable $name. There was no definition for this variable.", LogType.ERROR)
+            return null
         }
     }
 
@@ -92,31 +95,39 @@ class State(val properties : PropertiesComponent, val system : SystemComponent, 
     }
 
     // This function also checks if there should be access to the property, if not, it should return an error.
-    fun getValue(varName : String, scope : String, ignoreScope: Boolean = false) : Any {
+    fun getValue(varName : String, scope : String, ignoreScope: Boolean = false) : Any? {
         if (ignoreScope) {
             if (isInEnvironment(varName)) {
                 return environment.getValue(varName).value
             } else {
-                throw Exception("$RED[State-Edit] - Error - Could not retrieve value of variable $varName. It is unknown in the environment.$ENDCOLOR")
+                Log.addToLog("[State-Edit] - Could not retrieve value of variable $varName. It is unknown in the environment.", LogType.ERROR)
+                return null
             }
         }
         if (scope in subsystemNames) {
-            if (isInScopedEnvironment(varName, scope)) {
+            val isReadable = isInScopedEnvironment(varName, scope) ?: return null
+            if (isReadable) {
                 return environment.getValue(varName).value
             } else {
-                throw Exception("$RED[State] - Error - Could not retrieve value of variable $varName. This value is unknown in its scope. " +
-                        "The referenced variables is likely in another subsystem.$ENDCOLOR")
+                Log.addToLog("[State] - Could not retrieve value of variable $varName. This value is unknown in its scope. The referenced variables is likely in another subsystem.", LogType.ERROR)
+                return null
             }
         } else {
-            throw Exception("$RED[State] - Error - Could not retrieve value of variable $varName. An invalid scope was passed on. This is likely a backend issue.$ENDCOLOR")
+            Log.addToLog("[State] - Could not retrieve value of variable $varName. An invalid scope was passed on. This is likely a backend issue.", LogType.ERROR)
+            return null
         }
     }
 
     // This function also checks if the types match and should be maintained.
-    fun setValue(varName : String, value : Any, scope : String, preserveType: Boolean, ignoreScope : Boolean = false) {
+    fun setValue(varName : String, value : Any, scope : String, preserveType: Boolean, ignoreScope : Boolean = false) : Int {
         // This will take care of checking if we can access it in our scope. You cannot access internal variables from
         // other subsystems.
         val currentValue = getValue(varName, scope, ignoreScope)
+
+        if (currentValue == null) {
+            Log.addToLog("[State] - Could not set the value.", LogType.WARNING)
+            return -1
+        }
 
         // We know this exist due to the request above, so we assume not null.
         val property = environment[varName]!!
@@ -132,7 +143,7 @@ class State(val properties : PropertiesComponent, val system : SystemComponent, 
                 val adjustedValue = getTypeCompatibleValue(currentValue, value, getOverflowSetting())
 
                 if (adjustedValue is ErrorObject) {
-                    return
+                    return -1
                 }
                 
                 property.value = adjustedValue
@@ -144,5 +155,6 @@ class State(val properties : PropertiesComponent, val system : SystemComponent, 
                 Log.addToLog("[State] - The type of variable $varName has changed from '${currentValue::class}' to '${value::class}'.", LogType.WARNING)
             }
         }
+        return 0
     }
 }

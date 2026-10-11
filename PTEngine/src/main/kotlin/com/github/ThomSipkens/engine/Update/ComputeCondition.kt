@@ -1,5 +1,7 @@
 package com.github.ThomSipkens.engine.Update
 
+import com.github.ThomSipkens.engine.log.Log
+import com.github.ThomSipkens.engine.log.LogType
 import com.github.ThomSipkens.engine.util.MAX_DOUBLE_PRECISION
 import com.github.ThomSipkens.engine.util.isUnsigned
 
@@ -23,8 +25,8 @@ fun evaluateCondition(value : Any, targetValue : Any, typeSensitive : Boolean, o
                     return value.toString() == targetValue.toString()
                 }
             }
-            throw Exception("[System] - Error - Could not evaluate condition '$value (${value::class}) == $targetValue (${targetValue::class})'. " +
-                    "There was no way to evaluate these types. This may be due to type-sensitivity.")
+            Log.addToLog("[System] - Could not evaluate condition '$value (${value::class}) == $targetValue (${targetValue::class})'. There was no way to evaluate these types. This may be due to type-sensitivity.", LogType.ERROR)
+            return null
         }
         "neq" -> {
             if (value::class == targetValue::class) {
@@ -44,8 +46,8 @@ fun evaluateCondition(value : Any, targetValue : Any, typeSensitive : Boolean, o
                     return value.toString() != targetValue.toString()
                 }
             }
-            throw Exception("[System] - Error - Could not evaluate condition '$value (${value::class}) != $targetValue (${targetValue::class})'. " +
-                    "There was no way to evaluate these types. This may be due to type-sensitivity.")
+            Log.addToLog("[System] - Could not evaluate condition '$value (${value::class}) != $targetValue (${targetValue::class})'. There was no way to evaluate these types. This may be due to type-sensitivity.", LogType.ERROR)
+            return null
         }
         "geq" -> {
             if (value::class == targetValue::class) {
@@ -65,8 +67,8 @@ fun evaluateCondition(value : Any, targetValue : Any, typeSensitive : Boolean, o
                         return value >= targetValue.toString().toCharArray()[0]
                     }
                     else ->  {
-                        throw Exception("[System] - Error - Could not evaluate condition '$value (${value::class}) >= $targetValue (${targetValue::class})'. " +
-                                "There was no way to evaluate these types. This may be due to type-sensitivity.")
+                        Log.addToLog("[System] - Could not evaluate condition '$value (${value::class}) >= $targetValue (${targetValue::class})'. There was no way to evaluate these types. This may be due to type-sensitivity.", LogType.ERROR)
+                        return null
                     }
                 }
             } else if(!typeSensitive) {
@@ -92,8 +94,8 @@ fun evaluateCondition(value : Any, targetValue : Any, typeSensitive : Boolean, o
                                 }
                             }
                             else -> {
-                                throw Exception("[System] - Error - Could not evaluate condition '$value (${value::class}) >= $targetValue (${targetValue::class})'. " +
-                                        "There was no way to evaluate these types. This may be due to type-sensitivity.")
+                                Log.addToLog("[System] - Could not evaluate condition '$value (${value::class}) >= $targetValue (${targetValue::class})'. There was no way to evaluate these types. This may be due to type-sensitivity.", LogType.ERROR)
+                                return null
                             }
                         }
                     } else {
@@ -109,8 +111,8 @@ fun evaluateCondition(value : Any, targetValue : Any, typeSensitive : Boolean, o
                     return value.toString() >= targetValue
                 }
             }
-            throw Exception("[System] - Error - Could not evaluate condition '$value (${value::class}) >= $targetValue (${targetValue::class})'. " +
-                    "There was no way to evaluate these types. This may be due to type-sensitivity.")
+            Log.addToLog("[System] - Could not evaluate condition '$value (${value::class}) >= $targetValue (${targetValue::class})'. There was no way to evaluate these types. This may be due to type-sensitivity.", LogType.ERROR)
+            return null
         }
         "leq" -> {
             if (value::class == targetValue::class) {
@@ -130,8 +132,8 @@ fun evaluateCondition(value : Any, targetValue : Any, typeSensitive : Boolean, o
                         return value <= targetValue.toString().toCharArray()[0]
                     }
                     else ->  {
-                        throw Exception("[System] - Error - Could not evaluate condition '$value (${value::class}) <= $targetValue (${targetValue::class})'. " +
-                                "There was no way to evaluate these types. This may be due to type-sensitivity.")
+                        Log.addToLog("[System] - Could not evaluate condition '$value (${value::class}) <= $targetValue (${targetValue::class})'. There was no way to evaluate these types. This may be due to type-sensitivity.", LogType.ERROR)
+                        return null
                     }
                 }
             } else if(!typeSensitive) {
@@ -157,8 +159,8 @@ fun evaluateCondition(value : Any, targetValue : Any, typeSensitive : Boolean, o
                                 }
                             }
                             else -> {
-                                throw Exception("[System] - Error - Could not evaluate condition '$value (${value::class}) <= $targetValue (${targetValue::class})'. " +
-                                        "There was no way to evaluate these types. This may be due to type-sensitivity.")
+                                Log.addToLog("[System] - Could not evaluate condition '$value (${value::class}) <= $targetValue (${targetValue::class})'. There was no way to evaluate these types. This may be due to type-sensitivity.", LogType.ERROR)
+                                return null
                             }
                         }
                     } else {
@@ -174,8 +176,8 @@ fun evaluateCondition(value : Any, targetValue : Any, typeSensitive : Boolean, o
                     return value.toString() <= targetValue
                 }
             }
-            throw Exception("[System] - Error - Could not evaluate condition '$value (${value::class}) <= $targetValue (${targetValue::class})'. " +
-                    "There was no way to evaluate these types. This may be due to type-sensitivity.")
+            Log.addToLog("[System] - Could not evaluate condition '$value (${value::class}) <= $targetValue (${targetValue::class})'. There was no way to evaluate these types. This may be due to type-sensitivity.", LogType.ERROR)
+            return null
         }
         "gt" -> {
             if (value::class == targetValue::class) {
@@ -195,8 +197,8 @@ fun evaluateCondition(value : Any, targetValue : Any, typeSensitive : Boolean, o
                         return value > targetValue.toString().toCharArray()[0]
                     }
                     else ->  {
-                        throw Exception("[System] - Error - Could not evaluate condition '$value (${value::class}) > $targetValue (${targetValue::class})'. " +
-                                "There was no way to evaluate these types. This may be due to type-sensitivity.")
+                        Log.addToLog("[System] - Could not evaluate condition '$value (${value::class}) > $targetValue (${targetValue::class})'. There was no way to evaluate these types. This may be due to type-sensitivity.", LogType.ERROR)
+                        return null
                     }
                 }
             } else if(!typeSensitive) {
@@ -222,8 +224,8 @@ fun evaluateCondition(value : Any, targetValue : Any, typeSensitive : Boolean, o
                                 }
                             }
                             else -> {
-                                throw Exception("[System] - Error - Could not evaluate condition '$value (${value::class}) > $targetValue (${targetValue::class})'. " +
-                                        "There was no way to evaluate these types. This may be due to type-sensitivity.")
+                                Log.addToLog("[System] - Could not evaluate condition '$value (${value::class}) > $targetValue (${targetValue::class})'. There was no way to evaluate these types. This may be due to type-sensitivity.", LogType.ERROR)
+                                return null
                             }
                         }
                     } else {
@@ -239,8 +241,8 @@ fun evaluateCondition(value : Any, targetValue : Any, typeSensitive : Boolean, o
                     return value.toString() > targetValue
                 }
             }
-            throw Exception("[System] - Error - Could not evaluate condition '$value (${value::class}) > $targetValue (${targetValue::class})'. " +
-                    "There was no way to evaluate these types. This may be due to type-sensitivity.")
+            Log.addToLog("[System] - Could not evaluate condition '$value (${value::class}) > $targetValue (${targetValue::class})'. There was no way to evaluate these types. This may be due to type-sensitivity.", LogType.ERROR)
+            return null
         }
         "lt" -> {
             if (value::class == targetValue::class) {
@@ -260,8 +262,8 @@ fun evaluateCondition(value : Any, targetValue : Any, typeSensitive : Boolean, o
                         return value < targetValue.toString().toCharArray()[0]
                     }
                     else ->  {
-                        throw Exception("[System] - Error - Could not evaluate condition '$value (${value::class}) < $targetValue (${targetValue::class})'. " +
-                                "There was no way to evaluate these types. This may be due to type-sensitivity.")
+                        Log.addToLog("[System] - Could not evaluate condition '$value (${value::class}) < $targetValue (${targetValue::class})'. There was no way to evaluate these types. This may be due to type-sensitivity.", LogType.ERROR)
+                        return null
                     }
                 }
             } else if(!typeSensitive) {
@@ -287,8 +289,8 @@ fun evaluateCondition(value : Any, targetValue : Any, typeSensitive : Boolean, o
                                 }
                             }
                             else -> {
-                                throw Exception("[System] - Error - Could not evaluate condition '$value (${value::class}) < $targetValue (${targetValue::class})'. " +
-                                        "There was no way to evaluate these types. This may be due to type-sensitivity.")
+                                Log.addToLog("[System] - Could not evaluate condition '$value (${value::class}) < $targetValue (${targetValue::class})'. There was no way to evaluate these types. This may be due to type-sensitivity.", LogType.ERROR)
+                                return null
                             }
                         }
                     } else {
@@ -304,23 +306,26 @@ fun evaluateCondition(value : Any, targetValue : Any, typeSensitive : Boolean, o
                     return value.toString() < targetValue
                 }
             }
-            throw Exception("[System] - Error - Could not evaluate condition '$value (${value::class}) < $targetValue (${targetValue::class})'. " +
-                    "There was no way to evaluate these types. This may be due to type-sensitivity.")
+            Log.addToLog("[System] - Could not evaluate condition '$value (${value::class}) < $targetValue (${targetValue::class})'. There was no way to evaluate these types. This may be due to type-sensitivity.", LogType.ERROR)
+            return null
         }
         "and" -> {
             if (value is Boolean && targetValue is Boolean) {
                 return value && targetValue
             }
-            throw Exception("[System] - Error - Could not evaluate condition '$value (${value::class}) and $targetValue (${targetValue::class})'. " +
-                    "There was no way to evaluate these types. This operation is Boolean only (or a representative that can evaluate into a Boolean.")
+            Log.addToLog("[System] - Could not evaluate condition '$value (${value::class}) and $targetValue (${targetValue::class})'. There was no way to evaluate these types. This operation is Boolean only or a representative that can evaluate into a Boolean.", LogType.ERROR)
+            return null
         }
         "or" -> {
             if (value is Boolean && targetValue is Boolean) {
                 return value || targetValue
             }
-            throw Exception("[System] - Error - Could not evaluate condition '$value (${value::class}) or $targetValue (${targetValue::class})'. " +
-                    "There was no way to evaluate these types. This operation is Boolean only (or a representative that can evaluate into a Boolean.")
+            Log.addToLog("[System] - Could not evaluate condition '$value (${value::class}) or $targetValue (${targetValue::class})'. There was no way to evaluate these types. This operation is Boolean only or a representative that can evaluate into a Boolean.", LogType.ERROR)
+            return null
         }
-        else -> throw Exception("[System] - Error - Could not evaluate RuleCondition. The given operator $operator is not supported. This is likely a backend issue.")
+        else -> {
+            Log.addToLog("[System] - Could not evaluate RuleCondition. The given operator $operator is not supported. This is likely a backend issue.", LogType.ERROR)
+            return null
+        }
     }
 }

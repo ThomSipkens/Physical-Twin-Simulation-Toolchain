@@ -41,14 +41,14 @@ fun compute(expression : Expression, state : State) : Any? {
 private fun computeRecursive(expression : Expression, state : State) : Any {
     return when (expression) {
         is DefaultExpression -> expression.v
-        is VariableExpression -> state.getValue(expression.v.name, expression.subsystemName)
-        is VariableBasicExpression -> computeExpression(state.getValue(expression.varName, expression.subsystemName), expression.value, expression.operator, state.getOverflowSetting()) ?: throw PTException()
+        is VariableExpression -> state.getValue(expression.v.name, expression.subsystemName) ?: throw PTException()
+        is VariableBasicExpression -> computeExpression(state.getValue(expression.varName, expression.subsystemName) ?: throw PTException(), expression.value, expression.operator, state.getOverflowSetting()) ?: throw PTException()
         is ExpressionBasicExpression -> computeExpression(computeRecursive(expression.expression, state), expression.value, expression.operator, state.getOverflowSetting()) ?: throw PTException()
-        is VariableVariableExpression -> computeExpression(state.getValue(expression.varName1, expression.subsystemName), state.getValue(expression.varName2, expression.subsystemName), expression.operator, state.getOverflowSetting()) ?: throw PTException()
-        is VariableExpressionExpression -> computeExpression(state.getValue(expression.varName, expression.subsystemName), computeRecursive(expression.expression, state), expression.operator, state.getOverflowSetting()) ?: throw PTException()
+        is VariableVariableExpression -> computeExpression(state.getValue(expression.varName1, expression.subsystemName) ?: throw PTException(), state.getValue(expression.varName2, expression.subsystemName) ?: throw PTException(), expression.operator, state.getOverflowSetting()) ?: throw PTException()
+        is VariableExpressionExpression -> computeExpression(state.getValue(expression.varName, expression.subsystemName) ?: throw PTException(), computeRecursive(expression.expression, state), expression.operator, state.getOverflowSetting()) ?: throw PTException()
         is ExpressionExpressionExpression -> computeExpression(computeRecursive(expression.expr1, state), computeRecursive(expression.expr2, state), expression.operator, state.getOverflowSetting()) ?: throw PTException()
         is ConditionStringExpression -> computeExpression(computeRecursive(expression.condition, state), expression.value, expression.operator, state.getOverflowSetting()) ?: throw PTException()
-        is ConditionVariableExpression -> computeExpression(computeRecursive(expression.condition, state), state.getValue(expression.varName, expression.subSystemName), expression.operator, state.getOverflowSetting()) ?: throw PTException()
+        is ConditionVariableExpression -> computeExpression(computeRecursive(expression.condition, state), state.getValue(expression.varName, expression.subSystemName) ?: throw PTException(), expression.operator, state.getOverflowSetting()) ?: throw PTException()
         is ConditionExpressionExpression -> computeExpression(computeRecursive(expression.condition, state), computeRecursive(expression.expression, state), expression.operator, state.getOverflowSetting()) ?: throw PTException()
     }
 }
@@ -65,7 +65,7 @@ private fun computeRecursive(condition : Condition, state :State) : Boolean {
     return when (condition) {
         is DefaultCondition -> condition.result
         is NotVariableCondition -> {
-            val value = state.getValue(condition.varName, condition.subsystemName)
+            val value = state.getValue(condition.varName, condition.subsystemName) ?: throw PTException()
             if (value is Boolean) {
                 !value
             } else {
@@ -85,13 +85,13 @@ private fun computeRecursive(condition : Condition, state :State) : Boolean {
 
         }
         is NotConditionCondition -> !computeRecursive(condition.condition, state)
-        is VariableBasicCondition -> evaluateCondition(state.getValue(condition.varName, condition.subsystemName), condition.targetValue, condition.typeSensitive, condition.operator) ?: throw PTException()
-        is VariableVariableCondition -> evaluateCondition(state.getValue(condition.varName1, condition.subsystemName), state.getValue(condition.varName2,condition.subsystemName), condition.typeSensitive, condition.operator) ?: throw PTException()
-        is VariableExpressionCondition -> evaluateCondition(state.getValue(condition.varName, condition.subsystemName), computeRecursive(condition.expression, state), condition.typeSensitive, condition.operator) ?: throw PTException()
+        is VariableBasicCondition -> evaluateCondition(state.getValue(condition.varName, condition.subsystemName) ?: throw PTException(), condition.targetValue, condition.typeSensitive, condition.operator) ?: throw PTException()
+        is VariableVariableCondition -> evaluateCondition(state.getValue(condition.varName1, condition.subsystemName) ?: throw PTException(), state.getValue(condition.varName2,condition.subsystemName) ?: throw PTException(), condition.typeSensitive, condition.operator) ?: throw PTException()
+        is VariableExpressionCondition -> evaluateCondition(state.getValue(condition.varName, condition.subsystemName) ?: throw PTException(), computeRecursive(condition.expression, state), condition.typeSensitive, condition.operator) ?: throw PTException()
         is ExpressionExpressionCondition -> evaluateCondition(computeRecursive(condition.expression1, state), computeRecursive(condition.expression2, state), condition.typeSensitive, condition.operator) ?: throw PTException()
         is ExpressionBasicCondition -> evaluateCondition(computeRecursive(condition.expression, state), condition.targetValue, condition.typeSensitive, condition.operator) ?: throw PTException()
         is ConditionBoolCondition -> evaluateCondition(computeRecursive(condition.condition, state), condition.targetValue, condition.typeSensitive, condition.operator) ?: throw PTException()
-        is ConditionVariableCondition -> evaluateCondition(computeRecursive(condition.condition, state), state.getValue(condition.varName, condition.subsystemName), condition.typeSensitive, condition.operator) ?: throw PTException()
+        is ConditionVariableCondition -> evaluateCondition(computeRecursive(condition.condition, state), state.getValue(condition.varName, condition.subsystemName) ?: throw PTException(), condition.typeSensitive, condition.operator) ?: throw PTException()
         is ConditionExpressionCondition -> evaluateCondition(computeRecursive(condition.condition, state), computeRecursive(condition.expression, state), condition.typeSensitive, condition.operator) ?: throw PTException()
         is ConditionConditionCondition -> evaluateCondition(computeRecursive(condition.condition1, state), computeRecursive(condition.condition2, state), condition.typeSensitive, condition.operator) ?: throw PTException()
     }
