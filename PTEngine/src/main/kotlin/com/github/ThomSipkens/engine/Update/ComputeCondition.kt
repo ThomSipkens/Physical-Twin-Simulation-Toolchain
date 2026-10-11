@@ -25,7 +25,7 @@ fun evaluateCondition(value : Any, targetValue : Any, typeSensitive : Boolean, o
                     return value.toString() == targetValue.toString()
                 }
             }
-            Log.addToLog("[System] - Could not evaluate condition '$value (${value::class}) == $targetValue (${targetValue::class})'. There was no way to evaluate these types. This may be due to type-sensitivity.", LogType.ERROR)
+            Log.addToLog("[System] - Could not evaluate condition '$value (${value::class.simpleName}) == $targetValue (${targetValue::class.simpleName})'. There was no way to evaluate these types. This may be due to type-sensitivity.", LogType.ERROR)
             return null
         }
         "neq" -> {
@@ -46,7 +46,7 @@ fun evaluateCondition(value : Any, targetValue : Any, typeSensitive : Boolean, o
                     return value.toString() != targetValue.toString()
                 }
             }
-            Log.addToLog("[System] - Could not evaluate condition '$value (${value::class}) != $targetValue (${targetValue::class})'. There was no way to evaluate these types. This may be due to type-sensitivity.", LogType.ERROR)
+            Log.addToLog("[System] - Could not evaluate condition '$value (${value::class.simpleName}) != $targetValue (${targetValue::class.simpleName})'. There was no way to evaluate these types. This may be due to type-sensitivity.", LogType.ERROR)
             return null
         }
         "geq" -> {
@@ -67,7 +67,7 @@ fun evaluateCondition(value : Any, targetValue : Any, typeSensitive : Boolean, o
                         return value >= targetValue.toString().toCharArray()[0]
                     }
                     else ->  {
-                        Log.addToLog("[System] - Could not evaluate condition '$value (${value::class}) >= $targetValue (${targetValue::class})'. There was no way to evaluate these types. This may be due to type-sensitivity.", LogType.ERROR)
+                        Log.addToLog("[System] - Could not evaluate condition '$value (${value::class.simpleName}) >= $targetValue (${targetValue::class.simpleName})'. There was no way to evaluate these types. This may be due to type-sensitivity.", LogType.ERROR)
                         return null
                     }
                 }
@@ -94,7 +94,7 @@ fun evaluateCondition(value : Any, targetValue : Any, typeSensitive : Boolean, o
                                 }
                             }
                             else -> {
-                                Log.addToLog("[System] - Could not evaluate condition '$value (${value::class}) >= $targetValue (${targetValue::class})'. There was no way to evaluate these types. This may be due to type-sensitivity.", LogType.ERROR)
+                                Log.addToLog("[System] - Could not evaluate condition '$value (${value::class.simpleName}) >= $targetValue (${targetValue::class.simpleName})'. There was no way to evaluate these types. This may be due to type-sensitivity.", LogType.ERROR)
                                 return null
                             }
                         }
@@ -111,7 +111,7 @@ fun evaluateCondition(value : Any, targetValue : Any, typeSensitive : Boolean, o
                     return value.toString() >= targetValue
                 }
             }
-            Log.addToLog("[System] - Could not evaluate condition '$value (${value::class}) >= $targetValue (${targetValue::class})'. There was no way to evaluate these types. This may be due to type-sensitivity.", LogType.ERROR)
+            Log.addToLog("[System] - Could not evaluate condition '$value (${value::class.simpleName}) >= $targetValue (${targetValue::class.simpleName})'. There was no way to evaluate these types. This may be due to type-sensitivity.", LogType.ERROR)
             return null
         }
         "leq" -> {
@@ -132,7 +132,7 @@ fun evaluateCondition(value : Any, targetValue : Any, typeSensitive : Boolean, o
                         return value <= targetValue.toString().toCharArray()[0]
                     }
                     else ->  {
-                        Log.addToLog("[System] - Could not evaluate condition '$value (${value::class}) <= $targetValue (${targetValue::class})'. There was no way to evaluate these types. This may be due to type-sensitivity.", LogType.ERROR)
+                        Log.addToLog("[System] - Could not evaluate condition '$value (${value::class.simpleName}) <= $targetValue (${targetValue::class.simpleName})'. There was no way to evaluate these types. This may be due to type-sensitivity.", LogType.ERROR)
                         return null
                     }
                 }
@@ -159,7 +159,7 @@ fun evaluateCondition(value : Any, targetValue : Any, typeSensitive : Boolean, o
                                 }
                             }
                             else -> {
-                                Log.addToLog("[System] - Could not evaluate condition '$value (${value::class}) <= $targetValue (${targetValue::class})'. There was no way to evaluate these types. This may be due to type-sensitivity.", LogType.ERROR)
+                                Log.addToLog("[System] - Could not evaluate condition '$value (${value::class.simpleName}) <= $targetValue (${targetValue::class.simpleName})'. There was no way to evaluate these types. This may be due to type-sensitivity.", LogType.ERROR)
                                 return null
                             }
                         }
@@ -176,7 +176,7 @@ fun evaluateCondition(value : Any, targetValue : Any, typeSensitive : Boolean, o
                     return value.toString() <= targetValue
                 }
             }
-            Log.addToLog("[System] - Could not evaluate condition '$value (${value::class}) <= $targetValue (${targetValue::class})'. There was no way to evaluate these types. This may be due to type-sensitivity.", LogType.ERROR)
+            Log.addToLog("[System] - Could not evaluate condition '$value (${value::class.simpleName}) <= $targetValue (${targetValue::class.simpleName})'. There was no way to evaluate these types. This may be due to type-sensitivity.", LogType.ERROR)
             return null
         }
         "gt" -> {
@@ -197,7 +197,7 @@ fun evaluateCondition(value : Any, targetValue : Any, typeSensitive : Boolean, o
                         return value > targetValue.toString().toCharArray()[0]
                     }
                     else ->  {
-                        Log.addToLog("[System] - Could not evaluate condition '$value (${value::class}) > $targetValue (${targetValue::class})'. There was no way to evaluate these types. This may be due to type-sensitivity.", LogType.ERROR)
+                        Log.addToLog("[System] - Could not evaluate condition '$value (${value::class.simpleName}) > $targetValue (${targetValue::class.simpleName})'. There was no way to evaluate these types. This may be due to type-sensitivity.", LogType.ERROR)
                         return null
                     }
                 }
@@ -224,7 +224,7 @@ fun evaluateCondition(value : Any, targetValue : Any, typeSensitive : Boolean, o
                                 }
                             }
                             else -> {
-                                Log.addToLog("[System] - Could not evaluate condition '$value (${value::class}) > $targetValue (${targetValue::class})'. There was no way to evaluate these types. This may be due to type-sensitivity.", LogType.ERROR)
+                                Log.addToLog("[System] - Could not evaluate condition '$value (${value::class.simpleName}) > $targetValue (${targetValue::class.simpleName})'. There was no way to evaluate these types. This may be due to type-sensitivity.", LogType.ERROR)
                                 return null
                             }
                         }
@@ -241,7 +241,7 @@ fun evaluateCondition(value : Any, targetValue : Any, typeSensitive : Boolean, o
                     return value.toString() > targetValue
                 }
             }
-            Log.addToLog("[System] - Could not evaluate condition '$value (${value::class}) > $targetValue (${targetValue::class})'. There was no way to evaluate these types. This may be due to type-sensitivity.", LogType.ERROR)
+            Log.addToLog("[System] - Could not evaluate condition '$value (${value::class.simpleName}) > $targetValue (${targetValue::class.simpleName})'. There was no way to evaluate these types. This may be due to type-sensitivity.", LogType.ERROR)
             return null
         }
         "lt" -> {
@@ -262,7 +262,7 @@ fun evaluateCondition(value : Any, targetValue : Any, typeSensitive : Boolean, o
                         return value < targetValue.toString().toCharArray()[0]
                     }
                     else ->  {
-                        Log.addToLog("[System] - Could not evaluate condition '$value (${value::class}) < $targetValue (${targetValue::class})'. There was no way to evaluate these types. This may be due to type-sensitivity.", LogType.ERROR)
+                        Log.addToLog("[System] - Could not evaluate condition '$value (${value::class.simpleName}) < $targetValue (${targetValue::class.simpleName})'. There was no way to evaluate these types. This may be due to type-sensitivity.", LogType.ERROR)
                         return null
                     }
                 }
@@ -289,7 +289,7 @@ fun evaluateCondition(value : Any, targetValue : Any, typeSensitive : Boolean, o
                                 }
                             }
                             else -> {
-                                Log.addToLog("[System] - Could not evaluate condition '$value (${value::class}) < $targetValue (${targetValue::class})'. There was no way to evaluate these types. This may be due to type-sensitivity.", LogType.ERROR)
+                                Log.addToLog("[System] - Could not evaluate condition '$value (${value::class.simpleName}) < $targetValue (${targetValue::class.simpleName})'. There was no way to evaluate these types. This may be due to type-sensitivity.", LogType.ERROR)
                                 return null
                             }
                         }
@@ -306,21 +306,21 @@ fun evaluateCondition(value : Any, targetValue : Any, typeSensitive : Boolean, o
                     return value.toString() < targetValue
                 }
             }
-            Log.addToLog("[System] - Could not evaluate condition '$value (${value::class}) < $targetValue (${targetValue::class})'. There was no way to evaluate these types. This may be due to type-sensitivity.", LogType.ERROR)
+            Log.addToLog("[System] - Could not evaluate condition '$value (${value::class.simpleName}) < $targetValue (${targetValue::class.simpleName})'. There was no way to evaluate these types. This may be due to type-sensitivity.", LogType.ERROR)
             return null
         }
         "and" -> {
             if (value is Boolean && targetValue is Boolean) {
                 return value && targetValue
             }
-            Log.addToLog("[System] - Could not evaluate condition '$value (${value::class}) and $targetValue (${targetValue::class})'. There was no way to evaluate these types. This operation is Boolean only or a representative that can evaluate into a Boolean.", LogType.ERROR)
+            Log.addToLog("[System] - Could not evaluate condition '$value (${value::class.simpleName}) and $targetValue (${targetValue::class.simpleName})'. There was no way to evaluate these types. This operation is Boolean only or a representative that can evaluate into a Boolean.", LogType.ERROR)
             return null
         }
         "or" -> {
             if (value is Boolean && targetValue is Boolean) {
                 return value || targetValue
             }
-            Log.addToLog("[System] - Could not evaluate condition '$value (${value::class}) or $targetValue (${targetValue::class})'. There was no way to evaluate these types. This operation is Boolean only or a representative that can evaluate into a Boolean.", LogType.ERROR)
+            Log.addToLog("[System] - Could not evaluate condition '$value (${value::class.simpleName}) or $targetValue (${targetValue::class.simpleName})'. There was no way to evaluate these types. This operation is Boolean only or a representative that can evaluate into a Boolean.", LogType.ERROR)
             return null
         }
         else -> {

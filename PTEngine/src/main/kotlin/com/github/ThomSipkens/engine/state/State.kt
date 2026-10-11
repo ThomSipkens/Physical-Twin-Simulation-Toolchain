@@ -152,7 +152,7 @@ class State(val properties : PropertiesComponent, val system : SystemComponent, 
                 // We do not mind it if the type gets overwritten
                 property.value = value
                 Log.addToLog("[State] - Variable $varName was set to value $value.", LogType.INFO)
-                Log.addToLog("[State] - The type of variable $varName has changed from '${currentValue::class}' to '${value::class}'.", LogType.WARNING)
+                Log.addToLog("[State] - The type of variable $varName has changed from '${currentValue::class.simpleName}' to '${value::class.simpleName}'.", LogType.WARNING)
             }
         }
         return 0

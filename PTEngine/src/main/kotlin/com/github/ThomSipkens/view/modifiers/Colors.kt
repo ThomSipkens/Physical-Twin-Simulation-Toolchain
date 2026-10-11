@@ -15,5 +15,6 @@ val websocketColor = Color(0xFFa044c7)
 val buttonColors @Composable get() = ButtonDefaults.buttonColors(backgroundColor = buttonColor)
 
 val infoColor = Color(0xFF8baccc)
-val warningColor = Color(0xFFfab62d)
+// fab62d
+val warningColor = Color(0xFFcfa742)
 val errorColor = Color(0xFFf24141)

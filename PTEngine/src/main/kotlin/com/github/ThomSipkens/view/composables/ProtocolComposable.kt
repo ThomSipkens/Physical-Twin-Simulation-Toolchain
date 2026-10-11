@@ -30,6 +30,11 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.AnnotatedString
+import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.buildAnnotatedString
+import androidx.compose.ui.text.substring
+import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.DpOffset
 import androidx.compose.ui.unit.dp
 import com.github.ThomSipkens.engine.log.Log
@@ -81,11 +86,14 @@ fun protocolComposable(controller: Controller, modifier: Modifier = Modifier) {
                 LazyColumn(state = listState) {
                     items(protocolLogs) {
                         when {
-                            it.startsWith("[MQTT] ") -> {
-                                Text(it, color = startColor)
+                            it.substring(9).startsWith("[MQTT] ") -> {
+                                Text(getLogText(it, startColor))
+                            }
+                            it.substring(9).startsWith("[WEBSOCKET] ") -> {
+                                Text(getLogText(it, websocketColor))
                             }
                             else -> {
-                                Text(it, color = websocketColor)
+                                Text(it,color = infoColor)
                             }
                         }
                     }
@@ -106,4 +114,16 @@ fun protocolComposable(controller: Controller, modifier: Modifier = Modifier) {
             }
         }
     }
+}
+
+private fun getLogText(text : String, color : Color) : AnnotatedString {
+    val logText = buildAnnotatedString {
+        withStyle(style = SpanStyle(color = Color(0xFF7d7d79))) {
+            append(text.substring(0, 8))
+        }
+        withStyle(style = SpanStyle(color = color)) {
+            append(text.substring(8))
+        }
+    }
+    return logText
 }

@@ -8,35 +8,38 @@ import com.github.ThomSipkens.engine.util.PURPLE
 import com.github.ThomSipkens.engine.util.RED
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.asSharedFlow
+import java.time.LocalDateTime
+import java.time.format.DateTimeFormatter
 
 object Log {
     private val privateFlow = MutableSharedFlow<String>(extraBufferCapacity = 50)
     private val privateFlowProtocol = MutableSharedFlow<String>(extraBufferCapacity = 50)
     val flow = privateFlow.asSharedFlow()
     val protocolFlow = privateFlowProtocol.asSharedFlow()
-    const val size = 100
+    const val size = 250
 
     fun addToLog(message : String, type : LogType) {
+        val time = LocalDateTime.now().format(DateTimeFormatter.ofPattern("HH:mm:ss"))
         when (type) {
             LogType.INFO -> {
                 println("$BLUE[INFO] $message$ENDCOLOR")
-                privateFlow.tryEmit("[INFO] $message")
+                privateFlow.tryEmit("$time [INFO] $message")
             }
             LogType.WARNING -> {
                 println("$ORANGE[WARNING] $message$ENDCOLOR")
-                privateFlow.tryEmit("[WARNING] $message")
+                privateFlow.tryEmit("$time [WARNING] $message")
             }
             LogType.ERROR -> {
                 println("$RED[ERROR] $message$ENDCOLOR")
-                privateFlow.tryEmit("[ERROR] $message")
+                privateFlow.tryEmit("$time [ERROR] $message")
             }
             LogType.MQTT -> {
                 println("$GREEN[MQTT] $message$ENDCOLOR")
-                privateFlowProtocol.tryEmit("[MQTT] $message")
+                privateFlowProtocol.tryEmit("$time [MQTT] $message")
             }
             LogType.WEBSOCKET -> {
                 println("$PURPLE[WEBSOCKET] $message$ENDCOLOR]")
-                privateFlowProtocol.tryEmit("[WEBSOCKET] $message")
+                privateFlowProtocol.tryEmit("$time [WEBSOCKET] $message")
             }
         }
     }

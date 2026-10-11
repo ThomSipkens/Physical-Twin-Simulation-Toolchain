@@ -16,7 +16,7 @@ fun toDouble(var1 : Any) : Double? {
         is UByte -> var1.toDouble()
         is UShort -> var1.toDouble()
         else -> {
-            Log.addToLog("[System] - Could not transform type ${var1::class} to double. This is likely a backend issue.", LogType.ERROR)
+            Log.addToLog("[System] - Could not transform type ${var1::class.simpleName} to double. This is likely a backend issue.", LogType.ERROR)
             null
         }
     }
@@ -31,7 +31,7 @@ fun toLong(var1 : Any, overflowSetting: Feedback) : Long? {
                     Log.addToLog("[System] - Could not convert type ULong to Long. The value would overflow. This can be avoided by disabling preserveType, disabling overflow errors, or making the value fit.", LogType.ERROR)
                     return null
                 } else {
-                    Log.addToLog("[State] - The computation with $var1 caused an overflow when converting the type of $var1 (${var1::class}) to the type of ${Long::class}. The value likely lost accuracy or wrapped around.", LogType.WARNING)
+                    Log.addToLog("[State] - The computation with $var1 caused an overflow when converting the type of $var1 (${var1::class.simpleName}) to the type of ${Long::class.simpleName}. The value likely lost accuracy or wrapped around.", LogType.WARNING)
                 }
             }
             var1.toLong()
@@ -39,7 +39,7 @@ fun toLong(var1 : Any, overflowSetting: Feedback) : Long? {
         is UByte -> var1.toLong()
         is UShort -> var1.toLong()
         else -> {
-            Log.addToLog("[System] - Could not convert type ${var1::class} to Long. This function is meant for unsigned numbers only. This is a backend error.", LogType.ERROR)
+            Log.addToLog("[System] - Could not convert type ${var1::class.simpleName} to Long. This function is meant for unsigned numbers only. This is a backend error.", LogType.ERROR)
             null
         }
     }
@@ -53,7 +53,7 @@ fun toInt(var1 : Any, overflowSetting: Feedback) : Int? {
                     Log.addToLog("[System] - Could not convert type UInt to Int. The value would overflow. This can be avoided by disabling preserveType, disabling overflow errors, or making the value fit.", LogType.ERROR)
                     return null
                 } else {
-                    Log.addToLog("[State] - The computation with $var1 caused an overflow when converting the type of $var1 (${var1::class}) to the type of ${Int::class}. The value likely lost accuracy or wrapped around.", LogType.WARNING)
+                    Log.addToLog("[State] - The computation with $var1 caused an overflow when converting the type of $var1 (${var1::class.simpleName}) to the type of ${Int::class.simpleName}. The value likely lost accuracy or wrapped around.", LogType.WARNING)
                 }
             }
             var1.toInt()
@@ -62,7 +62,7 @@ fun toInt(var1 : Any, overflowSetting: Feedback) : Int? {
         is UByte -> var1.toInt()
         is UShort -> var1.toInt()
         else -> {
-            Log.addToLog("[System] - Error - Could not convert type ${var1::class} to Int. This function is meant for UByte, UShort, or UInt. This is a backend error.", LogType.ERROR)
+            Log.addToLog("[System] - Error - Could not convert type ${var1::class.simpleName} to Int. This function is meant for UByte, UShort, or UInt. This is a backend error.", LogType.ERROR)
             null
         }
     }
