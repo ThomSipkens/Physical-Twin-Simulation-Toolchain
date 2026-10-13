@@ -38,7 +38,7 @@ object Log {
                 privateFlowProtocol.tryEmit("$time [MQTT] $message")
             }
             LogType.WEBSOCKET -> {
-                println("$PURPLE[WEBSOCKET] $message$ENDCOLOR]")
+                println("$PURPLE[WEBSOCKET] $message$ENDCOLOR")
                 privateFlowProtocol.tryEmit("$time [WEBSOCKET] $message")
             }
         }
