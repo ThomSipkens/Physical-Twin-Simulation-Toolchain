@@ -1,12 +1,15 @@
 package com.github.ThomSipkens.system
 
+import com.github.ThomSipkens.system.variables.DetailedSystemVariable
+import com.github.ThomSipkens.system.variables.SimplifiedSystemVariable
 import com.github.ThomSipkens.system.variables.SystemVariable
 import java.lang.Exception
 
 sealed interface System {
     fun cooldown(cooldown : Long)
     fun subsystem(name : String, init : Subsystem.() -> Unit)
-    fun systemVar(name : String, value : Any)
+    fun systemVar(name : String, value : Any, visible : Boolean = true, mutable : Boolean = false)
+    fun systemVar(name : String, value : Any, visibility : MutableList<String>, mutability : MutableList<String>)
     fun systemByteVar(name : String, value : Byte)
     fun systemShortVar(name : String, value : Short)
     fun systemIntVar(name : String, value : Int)
@@ -46,11 +49,18 @@ internal class SystemBuilder : System {
         subsystemBuilders.add(subSystemBuilder)
     }
 
-    override fun systemVar(name: String, value: Any) {
+    override fun systemVar(name: String, value: Any, visible: Boolean, mutable: Boolean) {
         if (isDefined(name)) {
             throw Exception("[System] - Error - Could not register system variable $name. This variable has a duplicate definition within its scope.")
         }
-        systemVariables.add(SystemVariable(name, value, visible = true, mutable = true))
+        systemVariables.add(SimplifiedSystemVariable(name, value, visible, mutable))
+    }
+
+    override fun systemVar(name: String, value: Any, visibility: MutableList<String>, mutability : MutableList<String>) {
+        if (isDefined(name)) {
+            throw Exception("[System] - Error - Could not register system variable $name. This variable has a duplicate definition within its scope.")
+        }
+        systemVariables.add(DetailedSystemVariable(name, value, visibility, mutability))
     }
 
     override fun systemByteVar(name: String, value: Byte) {

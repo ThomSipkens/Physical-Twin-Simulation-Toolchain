@@ -26,76 +26,84 @@
             "system": {
                 "systemVariables": [
                     {
+                        "JsonDiscriminatorType": "com.github.ThomSipkens.system.variables.SimplifiedSystemVariable",
                         "name": "sensor1",
                         "value": {
                             "type": "Double",
                             "value": "1.5"
                         },
                         "visible": true,
-                        "mutable": true
+                        "mutable": false
                     },
                     {
+                        "JsonDiscriminatorType": "com.github.ThomSipkens.system.variables.SimplifiedSystemVariable",
                         "name": "sensor2",
                         "value": {
                             "type": "Boolean",
                             "value": "true"
                         },
                         "visible": true,
-                        "mutable": true
+                        "mutable": false
                     },
                     {
+                        "JsonDiscriminatorType": "com.github.ThomSipkens.system.variables.SimplifiedSystemVariable",
                         "name": "actuator1",
                         "value": {
                             "type": "Int",
                             "value": "0"
                         },
                         "visible": true,
-                        "mutable": true
+                        "mutable": false
                     },
                     {
+                        "JsonDiscriminatorType": "com.github.ThomSipkens.system.variables.SimplifiedSystemVariable",
                         "name": "actuator2",
                         "value": {
                             "type": "Boolean",
                             "value": "false"
                         },
                         "visible": true,
-                        "mutable": true
+                        "mutable": false
                     },
                     {
+                        "JsonDiscriminatorType": "com.github.ThomSipkens.system.variables.SimplifiedSystemVariable",
                         "name": "i",
                         "value": {
                             "type": "Int",
                             "value": "0"
                         },
                         "visible": true,
-                        "mutable": true
+                        "mutable": false
                     },
                     {
+                        "JsonDiscriminatorType": "com.github.ThomSipkens.system.variables.SimplifiedSystemVariable",
                         "name": "j",
                         "value": {
                             "type": "Int",
                             "value": "0"
                         },
                         "visible": true,
-                        "mutable": true
+                        "mutable": false
                     },
                     {
+                        "JsonDiscriminatorType": "com.github.ThomSipkens.system.variables.SimplifiedSystemVariable",
                         "name": "k",
                         "value": {
                             "type": "Int",
                             "value": "0"
                         },
                         "visible": true,
-                        "mutable": true
+                        "mutable": false
                     },
                     {
+                        "JsonDiscriminatorType": "com.github.ThomSipkens.system.variables.SimplifiedSystemVariable",
                         "name": "l",
                         "value": {
                             "type": "Int",
                             "value": "0"
                         },
                         "visible": true,
-                        "mutable": true
+                        "mutable": false
                     }
                 ],
                 "subSystems": [
@@ -103,6 +111,7 @@
                         "name": "A",
                         "subsystemVariables": [
                             {
+                                "JsonDiscriminatorType": "com.github.ThomSipkens.system.variables.SimplifiedSubsystemVariable",
                                 "name": "m",
                                 "value": {
                                     "type": "Int",
@@ -278,76 +287,84 @@
             "system": {
                 "systemVariables": [
                     {
+                        "JsonDiscriminatorType": "com.github.ThomSipkens.system.variables.SimplifiedSystemVariable",
                         "name": "sensor3",
                         "value": {
                             "type": "Double",
                             "value": "1.5"
                         },
                         "visible": true,
-                        "mutable": true
+                        "mutable": false
                     },
                     {
+                        "JsonDiscriminatorType": "com.github.ThomSipkens.system.variables.SimplifiedSystemVariable",
                         "name": "sensor4",
                         "value": {
                             "type": "Boolean",
                             "value": "true"
                         },
                         "visible": true,
-                        "mutable": true
+                        "mutable": false
                     },
                     {
+                        "JsonDiscriminatorType": "com.github.ThomSipkens.system.variables.SimplifiedSystemVariable",
                         "name": "actuator3",
                         "value": {
                             "type": "Int",
                             "value": "0"
                         },
                         "visible": true,
-                        "mutable": true
+                        "mutable": false
                     },
                     {
+                        "JsonDiscriminatorType": "com.github.ThomSipkens.system.variables.SimplifiedSystemVariable",
                         "name": "actuator4",
                         "value": {
                             "type": "Boolean",
                             "value": "false"
                         },
                         "visible": true,
-                        "mutable": true
+                        "mutable": false
                     },
                     {
+                        "JsonDiscriminatorType": "com.github.ThomSipkens.system.variables.SimplifiedSystemVariable",
                         "name": "i",
                         "value": {
                             "type": "Int",
                             "value": "0"
                         },
                         "visible": true,
-                        "mutable": true
+                        "mutable": false
                     },
                     {
+                        "JsonDiscriminatorType": "com.github.ThomSipkens.system.variables.SimplifiedSystemVariable",
                         "name": "j",
                         "value": {
                             "type": "Int",
                             "value": "0"
                         },
                         "visible": true,
-                        "mutable": true
+                        "mutable": false
                     },
                     {
+                        "JsonDiscriminatorType": "com.github.ThomSipkens.system.variables.SimplifiedSystemVariable",
                         "name": "k",
                         "value": {
                             "type": "Int",
                             "value": "0"
                         },
                         "visible": true,
-                        "mutable": true
+                        "mutable": false
                     },
                     {
+                        "JsonDiscriminatorType": "com.github.ThomSipkens.system.variables.SimplifiedSystemVariable",
                         "name": "l",
                         "value": {
                             "type": "Int",
                             "value": "0"
                         },
                         "visible": true,
-                        "mutable": true
+                        "mutable": false
                     }
                 ],
                 "subSystems": [
@@ -355,6 +372,7 @@
                         "name": "A",
                         "subsystemVariables": [
                             {
+                                "JsonDiscriminatorType": "com.github.ThomSipkens.system.variables.SimplifiedSubsystemVariable",
                                 "name": "m",
                                 "value": {
                                     "type": "Int",

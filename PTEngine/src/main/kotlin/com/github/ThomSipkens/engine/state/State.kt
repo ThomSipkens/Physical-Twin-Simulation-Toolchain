@@ -10,6 +10,10 @@ import com.github.ThomSipkens.settings.Feedback
 import com.github.ThomSipkens.settings.SettingsComponent
 import com.github.ThomSipkens.system.SystemComponent
 import com.github.ThomSipkens.engine.util.PTException
+import com.github.ThomSipkens.system.variables.DetailedSubsystemVariable
+import com.github.ThomSipkens.system.variables.DetailedSystemVariable
+import com.github.ThomSipkens.system.variables.SimplifiedSubsystemVariable
+import com.github.ThomSipkens.system.variables.SimplifiedSystemVariable
 
 class State(val system : SystemComponent, val settings : SettingsComponent) {
     private val environment = mutableMapOf<String, Variable>()
@@ -18,7 +22,15 @@ class State(val system : SystemComponent, val settings : SettingsComponent) {
     init {
         for (systemVariable in system.systemVariables) {
             if (!isInEnvironment(systemVariable.name)) {
-                environment[systemVariable.name] = systemVariable.copy()
+                when (systemVariable) {
+                    is SimplifiedSystemVariable -> {
+                        environment[systemVariable.name] = systemVariable.copy()
+                    }
+                    is DetailedSystemVariable -> {
+                        environment[systemVariable.name] = systemVariable.copy()
+                    }
+                }
+
             } else {
                 Log.addToLog("[System] - Could not add System Variable into environment. A duplicate variable name was detected (${systemVariable.name}). There are no duplicate names allowed across any scope.", LogType.ERROR)
                 throw PTException()
@@ -28,7 +40,15 @@ class State(val system : SystemComponent, val settings : SettingsComponent) {
         for (subsystem in system.subSystems) {
             for (subsystemVariable in subsystem.subsystemVariables) {
                 if (!isInEnvironment(subsystemVariable.name)) {
-                    environment[subsystemVariable.name] = subsystemVariable.copy()
+                    when (subsystemVariable) {
+                        is SimplifiedSubsystemVariable -> {
+                            environment[subsystemVariable.name] = subsystemVariable.copy()
+                        }
+                        is DetailedSubsystemVariable -> {
+                            environment[subsystemVariable.name] = subsystemVariable.copy()
+                        }
+                    }
+
                 } else {
                     Log.addToLog("[System] - Could not add Subsystem Variable into environment. A duplicate variable name was detected. There are no duplicate names allowed across any scope.", LogType.ERROR)
                     throw PTException()

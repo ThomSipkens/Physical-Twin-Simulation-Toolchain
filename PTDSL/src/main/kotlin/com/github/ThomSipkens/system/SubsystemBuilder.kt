@@ -3,11 +3,14 @@ package com.github.ThomSipkens.system
 import com.github.ThomSipkens.system.variables.SubsystemVariable
 import com.github.ThomSipkens.system.rules.Rules
 import com.github.ThomSipkens.system.rules.RulesBuilder
+import com.github.ThomSipkens.system.variables.DetailedSubsystemVariable
+import com.github.ThomSipkens.system.variables.SimplifiedSubsystemVariable
 import java.lang.Exception
 
 sealed interface Subsystem {
     fun rules(init : Rules.() -> Unit)
-    fun subsystemVar(name : String, value : Any)
+    fun subsystemVar(name : String, value : Any, visible : Boolean = false, mutable : Boolean = false)
+    fun subsystemVar(name : String, value : Any, visibility : MutableList<String>, mutability : MutableList<String>)
     fun subsystemByteVar(name : String, value : Byte)
     fun subsystemShortVar(name : String, value : Short)
     fun subsystemIntVar(name : String, value : Int)
@@ -40,11 +43,18 @@ internal class SubsystemBuilder(val subSystemName : String) : Subsystem {
         rulesBuilder.init()
     }
 
-    override fun subsystemVar(name: String, value: Any) {
+    override fun subsystemVar(name: String, value: Any, visible : Boolean, mutable : Boolean) {
         if (isDefined(name)) {
             throw Exception("[System] - Error - Could not register subsystem variable $name. This variable has a duplicate definition within its scope.")
         }
-        subsystemVariables.add(SubsystemVariable(name, value, subSystemName, visible = false, mutable = false))
+        subsystemVariables.add(SimplifiedSubsystemVariable(name, value, subSystemName, visible, mutable))
+    }
+
+    override fun subsystemVar(name: String, value: Any, visibility: MutableList<String>, mutability: MutableList<String>) {
+        if (isDefined(name)) {
+            throw Exception("[System] - Error - Could not register subsystem variable $name. This variable has a duplicate definition within its scope.")
+        }
+        subsystemVariables.add(DetailedSubsystemVariable(name, value, subSystemName, visibility, mutability))
     }
 
     override fun subsystemByteVar(name: String, value: Byte) {
