@@ -2,7 +2,7 @@ package com.github.ThomSipkens.system.rules.actions.selections
 
 import com.github.ThomSipkens.util.DSLTag
 import com.github.ThomSipkens.system.rules.RuleOperations
-import com.github.ThomSipkens.system.rules.Variable
+import com.github.ThomSipkens.system.variables.Var
 import com.github.ThomSipkens.system.rules.actions.Action
 import com.github.ThomSipkens.system.rules.actions.ConditionAction
 import com.github.ThomSipkens.system.rules.actions.DefaultExpression
@@ -16,7 +16,7 @@ import com.github.ThomSipkens.system.rules.conditions.DefaultCondition
 sealed interface Selection : RuleOperations {
     fun update(varName : String, value : Expression, weight: Double, preserveType : Boolean = true)
     fun update(varName : String, value : Condition, weight: Double, preserveType : Boolean = true)
-    fun update(varName : String, value : Variable, weight: Double, preserveType : Boolean = true)
+    fun update(varName : String, value : Var, weight: Double, preserveType : Boolean = true)
     fun update(varName : String, value : Number, weight: Double, preserveType : Boolean = true)
     fun update(varName : String, value : UByte, weight: Double, preserveType : Boolean = true)
     fun update(varName : String, value : UShort, weight: Double, preserveType : Boolean = true)
@@ -38,7 +38,7 @@ internal class SelectionBuilder(val range : IntRange, val seed : Long?, override
         options.add(ConditionAction(varName, value, preserveType, weight))
     }
 
-    override fun update(varName : String, value : Variable, weight : Double, preserveType : Boolean) {
+    override fun update(varName : String, value : Var, weight : Double, preserveType : Boolean) {
         update(varName, VariableExpression(value, subsystemName), weight, preserveType)
     }
 

@@ -18,9 +18,8 @@ import com.github.ThomSipkens.engine.state.convertNumberTypes
 import com.github.ThomSipkens.engine.util.ErrorObject
 import com.github.ThomSipkens.engine.util.PTException
 import com.github.ThomSipkens.engine.util.isUnsigned
-import com.github.ThomSipkens.properties.PropertiesComponent
-import com.github.ThomSipkens.properties.Property
-import com.github.ThomSipkens.properties.SubsystemVariable
+import com.github.ThomSipkens.system.variables.Variable
+import com.github.ThomSipkens.system.variables.SubsystemVariable
 import com.github.ThomSipkens.protocols.MQTTComponent
 import com.github.ThomSipkens.protocols.WebSocketComponent
 import com.github.ThomSipkens.system.rules.actions.ConditionAction
@@ -57,9 +56,6 @@ import kotlinx.coroutines.sync.withLock
 import kotlinx.serialization.json.Json
 import java.io.File
 import java.nio.charset.StandardCharsets
-import java.util.Collections
-import java.util.Locale
-import java.util.Locale.getDefault
 import java.util.concurrent.ConcurrentHashMap
 import kotlin.collections.forEach
 import kotlin.system.exitProcess
@@ -174,7 +170,7 @@ class Engine() {
             // Figure out all information of the Emulator
             val readUsecase = useCases.first()
             try {
-                val readState = State(readUsecase.properties, readUsecase.system, readUsecase.settings)
+                val readState = State(readUsecase.system, readUsecase.settings)
                 val readCurrentState = mutableStateMapOf<String, String>()
                 updateCurrentState(readState, readCurrentState)
                 val readJob = generateJob(readUsecase, readState, readCurrentState)
@@ -209,7 +205,7 @@ class Engine() {
         }
 
         try {
-            val readState = State(readUsecase.properties, readUsecase.system, readUsecase.settings)
+            val readState = State(readUsecase.system, readUsecase.settings)
             val readCurrentState = mutableStateMapOf<String, String>()
             updateCurrentState(readState, readCurrentState)
             val readJob = generateJob(readUsecase, readState, readCurrentState)
@@ -242,7 +238,7 @@ class Engine() {
 
     // Be sure to clear it when you restart
     private fun updateCurrentState(state : State, currentState: SnapshotStateMap<String, String>) {
-        val snapshot : Map<String, Property> = state.getEnvironment()
+        val snapshot : Map<String, Variable> = state.getEnvironment()
 
         snapshot.forEach {
             if (it.value is SubsystemVariable) {
@@ -480,18 +476,17 @@ class Engine() {
             val job = generateJob(session.usecase, session.state, session.currentState)
             val readSession = Session(session.fileName, session.emulator, session.usecase, session.state, job, session.currentState)
             val protocols = readSession.usecase.protocols
-            val properties = readSession.usecase.properties
             currentSession = readSession
             job.start()
 
             protocols.forEach {
                 when (it) {
                     is MQTTComponent -> {
-                        startMQTTClient(it, properties, readSession)
+                        startMQTTClient(it, readSession)
                     }
                     is WebSocketComponent -> {
                         startWebsocketServer(it, readSession)
-                        startWebsocketClient(it, properties, readSession)
+                        startWebsocketClient(it, readSession)
                     }
                 }
             }
@@ -499,24 +494,23 @@ class Engine() {
         // We want to start fresh
         else {
             val protocols = session.usecase.protocols
-            val properties = session.usecase.properties
             session.job.start()
 
             protocols.forEach {
                 when (it) {
                     is MQTTComponent -> {
-                        startMQTTClient(it, properties, session)
+                        startMQTTClient(it, session)
                     }
                     is WebSocketComponent -> {
                         startWebsocketServer(it, session)
-                        startWebsocketClient(it, properties, session)
+                        startWebsocketClient(it, session)
                     }
                 }
             }
         }
     }
 
-    private fun startMQTTClient(protocol: MQTTComponent, properties : PropertiesComponent, session : Session) {
+    private fun startMQTTClient(protocol: MQTTComponent, session : Session) {
         CoroutineScope(Dispatchers.IO + session.job).launch {
             val client = Mqtt3Client.builder()
                 .identifier("tester-${java.util.UUID.randomUUID()}")
@@ -533,8 +527,8 @@ class Engine() {
 
             val TOPIC = "sipkens/dsl/test"
 
-            for (actuator in properties.actuators) {
-                val topic = TOPIC + "/in/" + actuator.name
+            for (systemVariable in session.state.system.systemVariables) {
+                val topic = TOPIC + "/in/" + systemVariable.name
                 client.toAsync().subscribeWith()
                     .topicFilter(topic)
                     .callback { publish: Mqtt3Publish ->
@@ -543,16 +537,16 @@ class Engine() {
 
                         CoroutineScope(Dispatchers.Default).launch {
                             mutex.withLock {
-                                actuator.value = when (actuator.value) {
+                                systemVariable.value = when (systemVariable.value) {
                                     is Int -> msg.toIntOrNull() ?: run {
                                         Log.addToLog("[Client-Receive] - Failed to update on $topic because $msg was of a wrong type.", LogType.MQTT)
-                                        actuator.value
+                                        systemVariable.value
                                     }
                                     is Boolean -> msg.toBooleanStrictOrNull() ?: run {
                                         Log.addToLog("[Client-Receive] - Failed to update on $topic because $msg was of a wrong type.", LogType.MQTT)
-                                        actuator.value
+                                        systemVariable.value
                                     }
-                                    else -> actuator.value
+                                    else -> systemVariable.value
                                 }
                             }
                         }
@@ -570,8 +564,9 @@ class Engine() {
                     val snapshot = mutableMapOf<String, String>()
                     // We ensure the mutex takes only the time it needs.
                     mutex.withLock {
-                        for (observe in properties.actuators + properties.observables) {
-                            snapshot[observe.name] = observe.value.toString()
+
+                        for (systemVariable in session.state.system.systemVariables) {
+                            snapshot[systemVariable.name] = systemVariable.value.toString()
                         }
                     }
 
@@ -634,7 +629,7 @@ class Engine() {
         }
     }
 
-    private fun startWebsocketClient(protocol : WebSocketComponent, properties : PropertiesComponent, session : Session) {
+    private fun startWebsocketClient(protocol : WebSocketComponent, session : Session) {
         CoroutineScope(Dispatchers.IO + session.job).launch {
             // Small delay so the server can boot up
             delay(1000.milliseconds)
@@ -651,8 +646,8 @@ class Engine() {
                             val snapshot = mutableMapOf<String, String>()
 
                             mutex.withLock {
-                                for (observe in properties.actuators + properties.observables) {
-                                    snapshot[observe.name] = observe.value.toString()
+                                for (systemVariable in session.state.system.systemVariables) {
+                                    snapshot[systemVariable.name] = systemVariable.value.toString()
                                 }
                             }
 

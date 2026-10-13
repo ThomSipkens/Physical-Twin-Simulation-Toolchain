@@ -12,7 +12,7 @@ sealed interface WebsocketProtocol {
     fun cooldown(cooldown : Long)
 }
 
-internal class WebsocketBuilder : WebsocketProtocol {
+internal class WebsocketBuilder(val name : String) : WebsocketProtocol {
     private var url : String = "ws://localhost:8080/test"
     private var port : Int = 8080
     private var cooldown : Long = 5000L
@@ -35,5 +35,5 @@ internal class WebsocketBuilder : WebsocketProtocol {
         this.cooldown = cooldown
     }
 
-    fun build() : WebSocketComponent = WebSocketComponent(url, port, cooldown)
+    fun build() : WebSocketComponent = WebSocketComponent(name, url, port, cooldown)
 }

@@ -34,22 +34,6 @@ import com.github.ThomSipkens.system.rules.conditions.VariableVariableCondition
 fun formatModel(useCase : UseCaseComponent) : List<String>{
     val formattedList = mutableListOf<String>()
 
-    // Observables
-    formattedList.add("Observable Properties:")
-    useCase.properties.observables.forEach {
-        formattedList.add("   - ${it.name}:  ${it.value}   [${it.value::class.simpleName}]")
-    }
-    if (useCase.properties.observables.isEmpty()) { formattedList.add("   - None") }
-    formattedList.add(" ")
-
-    // Actuators
-    formattedList.add("Actuator Properties:")
-    useCase.properties.actuators.forEach {
-        formattedList.add("   - ${it.name}:  ${it.value}   [${it.value::class.simpleName}]")
-    }
-    if (useCase.properties.actuators.isEmpty()) { formattedList.add("   - None") }
-    formattedList.add(" ")
-
     // Protocols
     if (useCase.protocols.isEmpty()) {
         formattedList.add("Protocols Disabled")
@@ -58,14 +42,14 @@ fun formatModel(useCase : UseCaseComponent) : List<String>{
         useCase.protocols.forEach {
             when (it) {
                 is MQTTComponent -> {
-                    formattedList.add("MQTT Protocol:")
+                    formattedList.add("MQTT Protocol '${it.name}':")
                     formattedList.add("   - Broker:  ${it.broker.host}:${it.broker.port}")
                     formattedList.add("   - Payload:  ${it.payload.type.toString().lowercase().replaceFirstChar { first -> first.uppercase() }}")
                     formattedList.add("   - Cooldown:  ${it.payload.cooldown} ms")
                     formattedList.add(" ")
                 }
                 is WebSocketComponent -> {
-                    formattedList.add("WebSocket Protocol:")
+                    formattedList.add("WebSocket Protocol '${it.name}':")
                     formattedList.add("   - URL:  ${it.url}")
                     formattedList.add("   - Cooldown:  ${it.cooldown} ms")
                     formattedList.add(" ")
@@ -76,10 +60,10 @@ fun formatModel(useCase : UseCaseComponent) : List<String>{
 
     // System Variables
     formattedList.add("System Variables:")
-    useCase.system.sharedInternalVars.forEach {
+    useCase.system.systemVariables.forEach {
         formattedList.add("   - ${it.name}:  ${it.value}   [${it.value::class.simpleName}]")
     }
-    if (useCase.system.sharedInternalVars.isEmpty()) { formattedList.add("   - None") }
+    if (useCase.system.systemVariables.isEmpty()) { formattedList.add("   - None") }
     formattedList.add(" ")
 
     // System Cooldown
@@ -92,10 +76,10 @@ fun formatModel(useCase : UseCaseComponent) : List<String>{
 
         // Subsystem Variables
         formattedList.add("   Subsystem ${it.name} Variables:")
-        it.internalVars.forEach { ivar ->
+        it.subsystemVariables.forEach { ivar ->
             formattedList.add("      - ${ivar.name}:  ${ivar.value}   [${ivar.value::class.simpleName}]")
         }
-        if (it.internalVars.isEmpty()) { formattedList.add("      - None") }
+        if (it.subsystemVariables.isEmpty()) { formattedList.add("      - None") }
         formattedList.add(" ")
 
         // Subsystem Rules

@@ -5,28 +5,46 @@ import com.github.ThomSipkens.protocols.mqtt.MQTTBuilder
 import com.github.ThomSipkens.protocols.mqtt.MQTTProtocol
 import com.github.ThomSipkens.protocols.websockets.WebsocketBuilder
 import com.github.ThomSipkens.protocols.websockets.WebsocketProtocol
+import java.lang.Exception
 
 @DSLTag
 sealed interface Protocols {
-    fun MQTT(init : MQTTProtocol.() -> Unit)
-    fun websocket(init : WebsocketProtocol.() -> Unit)
+    fun MQTT(name : String, init : MQTTProtocol.() -> Unit)
+    fun websocket(name : String, init : WebsocketProtocol.() -> Unit)
 }
 
 internal class ProtocolBuilder : Protocols {
-    val mqttProtocolList = mutableListOf<MQTTBuilder>()
-    val websocketProtocolList = mutableListOf<WebsocketBuilder>()
+    val mqttBuilders = mutableListOf<MQTTBuilder>()
+    val websocketBuilders = mutableListOf<WebsocketBuilder>()
 
-    override fun MQTT(init: MQTTProtocol.() -> Unit) {
-        val mqttBuilder = MQTTBuilder()
+    override fun MQTT(name : String, init: MQTTProtocol.() -> Unit) {
+        val mqttBuilder = MQTTBuilder(name)
         mqttBuilder.init()
-        mqttProtocolList.add(mqttBuilder)
+        mqttBuilders.add(mqttBuilder)
     }
 
-    override fun websocket(init: WebsocketProtocol.() -> Unit) {
-        val websocketBuilder = WebsocketBuilder()
+    override fun websocket(name : String, init: WebsocketProtocol.() -> Unit) {
+        val websocketBuilder = WebsocketBuilder(name)
         websocketBuilder.init()
-        websocketProtocolList.add(websocketBuilder)
+        websocketBuilders.add(websocketBuilder)
     }
 
-    fun build() : List<ProtocolComponent> = mqttProtocolList.map { it.build() } + websocketProtocolList.map { it.build() }
+    fun build() : List<ProtocolComponent> {
+        val foundNames = mutableListOf<String>()
+        for (builder in mqttBuilders) {
+            if (foundNames.contains(builder.name)) {
+                throw Exception("[system] - Error - Could not register MQTT Protocol ${builder.name}. A duplicate protocol name was detected.")
+            }
+            foundNames.add(builder.name)
+        }
+
+        for (builder in websocketBuilders) {
+            if (foundNames.contains(builder.name)) {
+                throw Exception("[system] - Error - Could not register Websocket Protocol ${builder.name}. A duplicate protocol name was detected.")
+            }
+            foundNames.add(builder.name)
+        }
+
+        return mqttBuilders.map { it.build() } + websocketBuilders.map { it.build() }
+    }
 }

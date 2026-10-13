@@ -6,11 +6,11 @@ import kotlinx.serialization.Serializable
 
 @Serializable
 sealed interface ProtocolComponent {
-    val type : ProtocolType
+    val name : String
 }
 
 @Serializable
-data class MQTTComponent(val broker : BrokerComponent, val payload : PayloadComponent, override val type: ProtocolType = ProtocolType.MQTT) : ProtocolComponent
+data class MQTTComponent(override val name : String, val broker : BrokerComponent, val payload : PayloadComponent) : ProtocolComponent
 
 @Serializable
-data class WebSocketComponent(val url : String, val port : Int, val cooldown: Long, override val type: ProtocolType = ProtocolType.WEBSOCKET) : ProtocolComponent
+data class WebSocketComponent(override val name : String, val url : String, val port : Int, val cooldown: Long) : ProtocolComponent

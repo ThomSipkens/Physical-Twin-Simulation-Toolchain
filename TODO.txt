@@ -30,27 +30,38 @@
     protocol requests a change. However, make no mistake, protocols can only change one type of variable, while the user
     should be able to change all of them live.
 
+Remove properties and make variables mutable/visible for specific protocols. This requires a big overhaul of the DSL and Engine.
+Work file by file to ensure nothing is broken afterward.
+
+Add settings for messages for protocols and perhaps also for the regular log. A minimal log option.
+
+Make settings mutable within the GUI
+
+Allow update rules to change visibility and mutability of variables
+
+Allow edits of protocol parameters in the GUI. This may or may not be while it is running. Most likely only allowed before running or when paused.
+
 Add a better layout for State
 
-Make sure no Exceptions can leak through and stop the program. There is also a stop or exit somewhere. Make sure all
-legacy errors and warnings are sent to the Log instead of crashing.
+    Make sure no Exceptions can leak through and stop the program. There is also a stop or exit somewhere. Make sure all
+    legacy errors and warnings are sent to the Log instead of crashing.
 
-Implement MQTT sending and receiving during running of the engine. Items that are received while the engine is not running
-should not be used. MQTT can only change actuate variables. It can only listen to actuate and sensor variables. Perhaps this
-should require a separate box that allows editing of variables like the path. Printing everything in the print box may be
-too overwhelming to understand all protocol incoming and outgoings. The communication can be tested by running another
-emulator or running another simple script.
+    Implement MQTT sending and receiving during running of the engine. Items that are received while the engine is not running
+    should not be used. MQTT can only change actuate variables. It can only listen to actuate and sensor variables. Perhaps this
+    should require a separate box that allows editing of variables like the path. Printing everything in the print box may be
+    too overwhelming to understand all protocol incoming and outgoings. The communication can be tested by running another
+    emulator or running another simple script.
 
     Evaluate if the current threading setup is sufficient. Will threads not lock up and will they not mess with shared variables
     and influence other threads at the same time.
 
-Implement websockets sending and receiving. This setup should be similar to MQTT.
+    Implement websockets sending and receiving. This setup should be similar to MQTT.
 
 Add simple extra functionality to actions, such as printing a string. This could also be used to implement very simple
 model checking functionality. You can then be notified when something happens. Theoretically, this can also be done with
 the current setup, but this provides extra support.
 
-Attempt to implement a DSL specific protocol, unlike MQTT and websockets.
+Attempt to implement a DSL specific protocol, unlike MQTT and websockets. UPC-UA
 
 Add the option to save a summary of the print output and the starting and final state.
 

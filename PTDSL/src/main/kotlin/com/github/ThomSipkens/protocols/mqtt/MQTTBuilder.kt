@@ -9,7 +9,7 @@ sealed interface MQTTProtocol {
     fun payload(init: Payload.() -> Unit)
 }
 
-internal class MQTTBuilder() : MQTTProtocol {
+internal class MQTTBuilder(val name : String) : MQTTProtocol {
     private val brokerBuilder = BrokerBuilder()
     private val payloadBuilder = PayloadBuilder()
 
@@ -22,6 +22,6 @@ internal class MQTTBuilder() : MQTTProtocol {
     }
 
     fun build() : MQTTComponent {
-        return MQTTComponent(brokerBuilder.build(), payloadBuilder.build())
+        return MQTTComponent(name, brokerBuilder.build(), payloadBuilder.build())
     }
 }

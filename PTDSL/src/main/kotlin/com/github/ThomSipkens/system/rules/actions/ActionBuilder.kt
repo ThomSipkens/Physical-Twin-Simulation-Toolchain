@@ -1,7 +1,7 @@
 package com.github.ThomSipkens.system.rules.actions
 
 import com.github.ThomSipkens.util.DSLTag
-import com.github.ThomSipkens.system.rules.Variable
+import com.github.ThomSipkens.system.variables.Var
 import com.github.ThomSipkens.system.rules.actions.selections.Selection
 import com.github.ThomSipkens.system.rules.actions.selections.SelectionBuilder
 import com.github.ThomSipkens.system.rules.conditions.Condition
@@ -10,7 +10,7 @@ import com.github.ThomSipkens.system.rules.conditions.DefaultCondition
 @DSLTag
 sealed interface RuleAction {
     fun update(varName : String, value : Expression, preserveType: Boolean = true)
-    fun update(varName : String, value : Variable, preserveType: Boolean = true)
+    fun update(varName : String, value : Var, preserveType: Boolean = true)
     fun update(varName : String, value : Number, preserveType: Boolean = true)
     fun update(varName : String, value : UByte, preserveType: Boolean = true)
     fun update(varName : String, value : UShort, preserveType: Boolean = true)
@@ -35,7 +35,7 @@ internal class ActionBuilder(val subsystemName : String) : RuleAction {
         actionList.add(ConditionAction(varName, value, preserveType))
     }
 
-    override fun update(varName : String, value : Variable, preserveType : Boolean) {
+    override fun update(varName : String, value : Var, preserveType : Boolean) {
         update(varName, VariableExpression(value, subsystemName), preserveType)
     }
 

@@ -1,35 +1,35 @@
 package com.github.ThomSipkens.system
 
-import com.github.ThomSipkens.properties.SubsystemVariable
+import com.github.ThomSipkens.system.variables.SubsystemVariable
 import com.github.ThomSipkens.system.rules.Rules
 import com.github.ThomSipkens.system.rules.RulesBuilder
 import java.lang.Exception
 
 sealed interface Subsystem {
     fun rules(init : Rules.() -> Unit)
-    fun internalVar(name : String, value : Any)
-    fun internalByteVar(name : String, value : Byte)
-    fun internalShortVar(name : String, value : Short)
-    fun internalIntVar(name : String, value : Int)
-    fun internalLongVar(name : String, value : Long)
-    fun internalFloatVar(name : String, value : Float)
-    fun internalDoubleVar(name : String, value : Double)
-    fun internalUByteVar(name : String, value : UByte)
-    fun internalUShortVar(name : String, value : UShort)
-    fun internalUIntVar(name : String, value : UInt)
-    fun internalULongVar(name : String, value : ULong)
-    fun internalStringVar(name : String, value : String)
-    fun internalCharVar(name : String, value : Char)
-    fun internalBoolVar(name : String, value : Boolean)
+    fun subsystemVar(name : String, value : Any)
+    fun subsystemByteVar(name : String, value : Byte)
+    fun subsystemShortVar(name : String, value : Short)
+    fun subsystemIntVar(name : String, value : Int)
+    fun subsystemLongVar(name : String, value : Long)
+    fun subsystemFloatVar(name : String, value : Float)
+    fun subsystemDoubleVar(name : String, value : Double)
+    fun subsystemUByteVar(name : String, value : UByte)
+    fun subsystemUShortVar(name : String, value : UShort)
+    fun subsystemUIntVar(name : String, value : UInt)
+    fun subsystemULongVar(name : String, value : ULong)
+    fun subsystemStringVar(name : String, value : String)
+    fun subsystemCharVar(name : String, value : Char)
+    fun subsystemBoolVar(name : String, value : Boolean)
 }
 
 internal class SubsystemBuilder(val subSystemName : String) : Subsystem {
     private val rulesBuilder = RulesBuilder(subSystemName)
-    private val internalVars = mutableListOf<SubsystemVariable>()
+    private val subsystemVariables = mutableListOf<SubsystemVariable>()
 
     private fun isDefined(varName : String) : Boolean {
-        for (property in internalVars) {
-            if (property.name == varName) {
+        for (variable in subsystemVariables) {
+            if (variable.name == varName) {
                 return true
             }
         }
@@ -40,64 +40,64 @@ internal class SubsystemBuilder(val subSystemName : String) : Subsystem {
         rulesBuilder.init()
     }
 
-    override fun internalVar(name: String, value: Any) {
+    override fun subsystemVar(name: String, value: Any) {
         if (isDefined(name)) {
-            throw Exception("[System] - Error - Could not register internal subsystem variable $name. This variable has a duplicate definition within its scope.")
+            throw Exception("[System] - Error - Could not register subsystem variable $name. This variable has a duplicate definition within its scope.")
         }
-        internalVars.add(SubsystemVariable(name, value, subSystemName))
+        subsystemVariables.add(SubsystemVariable(name, value, subSystemName, visible = false, mutable = false))
     }
 
-    override fun internalByteVar(name: String, value: Byte) {
-        internalVar(name, value)
+    override fun subsystemByteVar(name: String, value: Byte) {
+        subsystemVar(name, value)
     }
 
-    override fun internalShortVar(name: String, value: Short) {
-        internalVar(name, value)
+    override fun subsystemShortVar(name: String, value: Short) {
+        subsystemVar(name, value)
     }
 
-    override fun internalIntVar(name: String, value: Int) {
-        internalVar(name, value)
+    override fun subsystemIntVar(name: String, value: Int) {
+        subsystemVar(name, value)
     }
 
-    override fun internalLongVar(name: String, value: Long) {
-        internalVar(name, value)
+    override fun subsystemLongVar(name: String, value: Long) {
+        subsystemVar(name, value)
     }
 
-    override fun internalFloatVar(name: String, value: Float) {
-        internalVar(name, value)
+    override fun subsystemFloatVar(name: String, value: Float) {
+        subsystemVar(name, value)
     }
 
-    override fun internalDoubleVar(name: String, value: Double) {
-        internalVar(name, value)
+    override fun subsystemDoubleVar(name: String, value: Double) {
+        subsystemVar(name, value)
     }
 
-    override fun internalUByteVar(name: String, value: UByte) {
-        internalVar(name, value)
+    override fun subsystemUByteVar(name: String, value: UByte) {
+        subsystemVar(name, value)
     }
 
-    override fun internalUShortVar(name: String, value: UShort) {
-        internalVar(name, value)
+    override fun subsystemUShortVar(name: String, value: UShort) {
+        subsystemVar(name, value)
     }
 
-    override fun internalUIntVar(name: String, value: UInt) {
-        internalVar(name, value)
+    override fun subsystemUIntVar(name: String, value: UInt) {
+        subsystemVar(name, value)
     }
 
-    override fun internalULongVar(name: String, value: ULong) {
-        internalVar(name, value)
+    override fun subsystemULongVar(name: String, value: ULong) {
+        subsystemVar(name, value)
     }
 
-    override fun internalStringVar(name: String, value: String) {
-        internalVar(name, value)
+    override fun subsystemStringVar(name: String, value: String) {
+        subsystemVar(name, value)
     }
 
-    override fun internalCharVar(name: String, value: Char) {
-        internalVar(name, value)
+    override fun subsystemCharVar(name: String, value: Char) {
+        subsystemVar(name, value)
     }
 
-    override fun internalBoolVar(name: String, value: Boolean) {
-        internalVar(name, value)
+    override fun subsystemBoolVar(name: String, value: Boolean) {
+        subsystemVar(name, value)
     }
 
-    fun build() : SubsystemComponent = SubsystemComponent(subSystemName, internalVars, rulesBuilder.build())
+    fun build() : SubsystemComponent = SubsystemComponent(subSystemName, subsystemVariables, rulesBuilder.build())
 }

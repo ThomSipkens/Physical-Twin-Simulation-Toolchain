@@ -1,7 +1,7 @@
 package com.github.ThomSipkens.system.rules.actions
 
 import com.github.ThomSipkens.util.serializer.AnySupportedTypeSerializer
-import com.github.ThomSipkens.system.rules.Variable
+import com.github.ThomSipkens.system.variables.Var
 import com.github.ThomSipkens.system.rules.conditions.Condition
 import kotlinx.serialization.Serializable
 
@@ -13,7 +13,7 @@ sealed interface Expression
 data class DefaultExpression(@Serializable(AnySupportedTypeSerializer::class) val v : Any) : Expression
 
 @Serializable
-data class VariableExpression(val v : Variable, val subsystemName: String) : Expression
+data class VariableExpression(val v : Var, val subsystemName: String) : Expression
 
 @Serializable
 data class VariableBasicExpression(val varName : String, @Serializable(AnySupportedTypeSerializer::class) val value : Any, val operator : String, val subsystemName: String) : Expression

@@ -1,62 +1,36 @@
 package com.github.ThomSipkens.engine.state
 
-import androidx.compose.runtime.mutableStateMapOf
 import com.github.ThomSipkens.engine.log.Log
 import com.github.ThomSipkens.engine.log.LogType
-import com.github.ThomSipkens.engine.util.ENDCOLOR
 import com.github.ThomSipkens.engine.util.ErrorObject
-import com.github.ThomSipkens.engine.util.RED
-import com.github.ThomSipkens.properties.ActuateProperty
-import com.github.ThomSipkens.properties.ObserveProperty
-import com.github.ThomSipkens.properties.PropertiesComponent
-import com.github.ThomSipkens.properties.Property
-import com.github.ThomSipkens.properties.SubsystemVariable
-import com.github.ThomSipkens.properties.SystemVariable
+import com.github.ThomSipkens.system.variables.Variable
+import com.github.ThomSipkens.system.variables.SubsystemVariable
+import com.github.ThomSipkens.system.variables.SystemVariable
 import com.github.ThomSipkens.settings.Feedback
 import com.github.ThomSipkens.settings.SettingsComponent
 import com.github.ThomSipkens.system.SystemComponent
-import com.github.ThomSipkens.engine.util.ORANGE
 import com.github.ThomSipkens.engine.util.PTException
-import kotlin.time.measureTimedValue
 
-class State(val properties : PropertiesComponent, val system : SystemComponent, val settings : SettingsComponent) {
-    private val environment = mutableMapOf<String, Property>()
+class State(val system : SystemComponent, val settings : SettingsComponent) {
+    private val environment = mutableMapOf<String, Variable>()
     private val subsystemNames = mutableListOf<String>()
 
     init {
-        for (property in properties.observables) {
-            if (!isInEnvironment(property.name)) {
-                environment[property.name] = property.copy()
+        for (systemVariable in system.systemVariables) {
+            if (!isInEnvironment(systemVariable.name)) {
+                environment[systemVariable.name] = systemVariable.copy()
             } else {
-                Log.addToLog("[Properties] - Could not add Observable Property into environment. A duplicate property name was detected (${property.name}). There are no duplicate names allowed across any scope.", LogType.ERROR)
-                throw PTException()
-            }
-        }
-
-        for (property in properties.actuators) {
-            if (!isInEnvironment(property.name)) {
-                environment[property.name] = property.copy()
-            } else {
-                Log.addToLog("[Properties] - Could not add Actuator Property into environment. A duplicate property name was detected (${property.name}). There are no duplicate names allowed across any scope.", LogType.ERROR)
-                throw PTException()
-            }
-        }
-
-        for (property in system.sharedInternalVars) {
-            if (!isInEnvironment(property.name)) {
-                environment[property.name] = property.copy()
-            } else {
-                Log.addToLog("[System] - Could not add Shared System Variable into environment. A duplicate variable name was detected (${property.name}). There are no duplicate names allowed across any scope.", LogType.ERROR)
+                Log.addToLog("[System] - Could not add System Variable into environment. A duplicate variable name was detected (${systemVariable.name}). There are no duplicate names allowed across any scope.", LogType.ERROR)
                 throw PTException()
             }
         }
 
         for (subsystem in system.subSystems) {
-            for (property in subsystem.internalVars) {
-                if (!isInEnvironment(property.name)) {
-                    environment[property.name] = property.copy()
+            for (subsystemVariable in subsystem.subsystemVariables) {
+                if (!isInEnvironment(subsystemVariable.name)) {
+                    environment[subsystemVariable.name] = subsystemVariable.copy()
                 } else {
-                    Log.addToLog("[System] - Could not add Internal Subsystem Variable into environment. A duplicate variable name was detected. There are no duplicate names allowed across any scope.", LogType.ERROR)
+                    Log.addToLog("[System] - Could not add Subsystem Variable into environment. A duplicate variable name was detected. There are no duplicate names allowed across any scope.", LogType.ERROR)
                     throw PTException()
                 }
             }
@@ -66,7 +40,7 @@ class State(val properties : PropertiesComponent, val system : SystemComponent, 
         }
     }
 
-    fun getEnvironment() : Map<String, Property> {
+    fun getEnvironment() : Map<String, Variable> {
         return environment.toMap()
     }
 
@@ -77,8 +51,6 @@ class State(val properties : PropertiesComponent, val system : SystemComponent, 
     fun isInScopedEnvironment(name : String, scope : String) : Boolean? {
         if (isInEnvironment(name)) {
             return when (val property = environment[name]!!) {
-                is ObserveProperty -> true
-                is ActuateProperty -> true
                 is SystemVariable -> true
                 is SubsystemVariable -> {
                     scope == property.subsystemName
