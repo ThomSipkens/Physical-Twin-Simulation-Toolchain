@@ -58,6 +58,7 @@ import java.io.File
 import java.nio.charset.StandardCharsets
 import java.util.concurrent.ConcurrentHashMap
 import kotlin.collections.forEach
+import kotlin.collections.iterator
 import kotlin.system.exitProcess
 import kotlin.time.Duration.Companion.milliseconds
 
@@ -512,9 +513,9 @@ class Engine() {
 
     private fun startMQTTClient(protocol: MQTTComponent, session : Session) {
         val scope = CoroutineScope(Dispatchers.IO + session.job)
-        val state = session.state
 
         scope.launch {
+            val state = session.state
             val client = Mqtt3Client.builder()
                 .identifier("tester-${java.util.UUID.randomUUID()}")
                 .serverHost(protocol.broker.host)
@@ -657,7 +658,9 @@ class Engine() {
     }
 
     private fun startWebsocketClient(protocol : WebSocketComponent, session : Session) {
-        CoroutineScope(Dispatchers.IO + session.job).launch {
+        val scope = CoroutineScope(Dispatchers.IO + session.job)
+        scope.launch {
+            val state = session.state
             // Small delay so the server can boot up
             delay(1000.milliseconds)
             val client = HttpClient(ClientCIO) {
@@ -673,8 +676,14 @@ class Engine() {
                             val snapshot = mutableMapOf<String, String>()
 
                             mutex.withLock {
-                                for (systemVariable in session.state.system.systemVariables) {
-                                    snapshot[systemVariable.name] = systemVariable.value.toString()
+                                for (env in state.getEnvironment()) {
+                                    val isVisible = state.isVisible(env.key, protocol.name) ?: run {
+                                        Log.addToLog("[Client-Receive] - Skipped update for unknown variable ${env.key} or unknown protocol ${protocol.name}", LogType.MQTT)
+                                        continue
+                                    }
+                                    if (isVisible) {
+                                        snapshot[env.value.name] = env.value.value.toString()
+                                    }
                                 }
                             }
 
