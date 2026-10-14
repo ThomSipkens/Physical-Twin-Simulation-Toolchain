@@ -10,19 +10,32 @@ sealed interface System {
     fun subsystem(name : String, init : Subsystem.() -> Unit)
     fun systemVar(name : String, value : Any, visible : Boolean = true, mutable : Boolean = false)
     fun systemVar(name : String, value : Any, visibility : MutableSet<String>, mutability : MutableSet<String>)
-    fun systemByteVar(name : String, value : Byte)
-    fun systemShortVar(name : String, value : Short)
-    fun systemIntVar(name : String, value : Int)
-    fun systemLongVar(name : String, value : Long)
-    fun systemFloatVar(name : String, value : Float)
-    fun systemDoubleVar(name : String, value : Double)
-    fun systemUByteVar(name : String, value : UByte)
-    fun systemUShortVar(name : String, value : UShort)
-    fun systemUIntVar(name : String, value : UInt)
-    fun systemULongVar(name : String, value : ULong)
-    fun systemStringVar(name : String, value : String)
-    fun systemCharVar(name : String, value : Char)
-    fun systemBoolVar(name : String, value : Boolean)
+    fun systemByteVar(name : String, value : Byte, visible : Boolean = true, mutable : Boolean = false)
+    fun systemByteVar(name : String, value : Byte, visibility : MutableSet<String>, mutability : MutableSet<String>)
+    fun systemShortVar(name : String, value : Short, visible : Boolean = true, mutable : Boolean = false)
+    fun systemShortVar(name : String, value : Short, visibility : MutableSet<String>, mutability : MutableSet<String>)
+    fun systemIntVar(name : String, value : Int, visible : Boolean = true, mutable : Boolean = false)
+    fun systemIntVar(name : String, value : Int, visibility : MutableSet<String>, mutability : MutableSet<String>)
+    fun systemLongVar(name : String, value : Long, visible : Boolean = true, mutable : Boolean = false)
+    fun systemLongVar(name : String, value : Long, visibility : MutableSet<String>, mutability : MutableSet<String>)
+    fun systemFloatVar(name : String, value : Float, visible : Boolean = true, mutable : Boolean = false)
+    fun systemFloatVar(name : String, value : Float, visibility : MutableSet<String>, mutability : MutableSet<String>)
+    fun systemDoubleVar(name : String, value : Double, visible : Boolean = true, mutable : Boolean = false)
+    fun systemDoubleVar(name : String, value : Double, visibility : MutableSet<String>, mutability : MutableSet<String>)
+    fun systemUByteVar(name : String, value : UByte, visible : Boolean = true, mutable : Boolean = false)
+    fun systemUByteVar(name : String, value : UByte, visibility : MutableSet<String>, mutability : MutableSet<String>)
+    fun systemUShortVar(name : String, value : UShort, visible : Boolean = true, mutable : Boolean = false)
+    fun systemUShortVar(name : String, value : UShort, visibility : MutableSet<String>, mutability : MutableSet<String>)
+    fun systemUIntVar(name : String, value : UInt, visible : Boolean = true, mutable : Boolean = false)
+    fun systemUIntVar(name : String, value : UInt, visibility : MutableSet<String>, mutability : MutableSet<String>)
+    fun systemULongVar(name : String, value : ULong, visible : Boolean = true, mutable : Boolean = false)
+    fun systemULongVar(name : String, value : ULong, visibility : MutableSet<String>, mutability : MutableSet<String>)
+    fun systemStringVar(name : String, value : String, visible : Boolean = true, mutable : Boolean = false)
+    fun systemStringVar(name : String, value : String, visibility : MutableSet<String>, mutability : MutableSet<String>)
+    fun systemCharVar(name : String, value : Char, visible : Boolean = true, mutable : Boolean = false)
+    fun systemCharVar(name : String, value : Char, visibility : MutableSet<String>, mutability : MutableSet<String>)
+    fun systemBoolVar(name : String, value : Boolean, visible : Boolean = true, mutable : Boolean = false)
+    fun systemBoolVar(name : String, value : Boolean, visibility : MutableSet<String>, mutability : MutableSet<String>)
 }
 
 internal class SystemBuilder : System {
@@ -63,56 +76,108 @@ internal class SystemBuilder : System {
         systemVariables.add(DetailedSystemVariable(name, value, visibility, mutability))
     }
 
-    override fun systemByteVar(name: String, value: Byte) {
-        systemVar(name, value)
+    override fun systemByteVar(name: String, value: Byte, visible: Boolean, mutable: Boolean) {
+        systemVar(name, value, visible, mutable)
     }
 
-    override fun systemShortVar(name: String, value: Short) {
-        systemVar(name, value)
+    override fun systemByteVar(name: String, value: Byte, visibility: MutableSet<String>, mutability : MutableSet<String>) {
+        systemVar(name, value, visibility, mutability)
     }
 
-    override fun systemIntVar(name: String, value: Int) {
-        systemVar(name, value)
+    override fun systemShortVar(name: String, value: Short, visible: Boolean, mutable: Boolean) {
+        systemVar(name, value, visible, mutable)
     }
 
-    override fun systemLongVar(name: String, value: Long) {
-        systemVar(name, value)
+    override fun systemShortVar(name: String, value: Short, visibility: MutableSet<String>, mutability : MutableSet<String>) {
+        systemVar(name, value, visibility, mutability)
     }
 
-    override fun systemFloatVar(name: String, value: Float) {
-        systemVar(name, value)
+    override fun systemIntVar(name: String, value: Int, visible: Boolean, mutable: Boolean) {
+        systemVar(name, value, visible, mutable)
     }
 
-    override fun systemDoubleVar(name: String, value: Double) {
-        systemVar(name, value)
+    override fun systemIntVar(name: String, value: Int, visibility: MutableSet<String>, mutability : MutableSet<String>) {
+        systemVar(name, value, visibility, mutability)
     }
 
-    override fun systemUByteVar(name: String, value: UByte) {
-        systemVar(name, value)
+    override fun systemLongVar(name: String, value: Long, visible: Boolean, mutable: Boolean) {
+        systemVar(name, value, visible, mutable)
     }
 
-    override fun systemUShortVar(name: String, value: UShort) {
-        systemVar(name, value)
+    override fun systemLongVar(name: String, value: Long, visibility: MutableSet<String>, mutability : MutableSet<String>) {
+        systemVar(name, value, visibility, mutability)
     }
 
-    override fun systemUIntVar(name: String, value: UInt) {
-        systemVar(name, value)
+    override fun systemFloatVar(name: String, value: Float, visible: Boolean, mutable: Boolean) {
+        systemVar(name, value, visible, mutable)
     }
 
-    override fun systemULongVar(name: String, value: ULong) {
-        systemVar(name, value)
+    override fun systemFloatVar(name: String, value: Float, visibility: MutableSet<String>, mutability : MutableSet<String>) {
+        systemVar(name, value, visibility, mutability)
     }
 
-    override fun systemStringVar(name: String, value: String) {
-        systemVar(name, value)
+    override fun systemDoubleVar(name: String, value: Double, visible: Boolean, mutable: Boolean) {
+        systemVar(name, value, visible, mutable)
     }
 
-    override fun systemCharVar(name: String, value: Char) {
-        systemVar(name, value)
+    override fun systemDoubleVar(name: String, value: Double, visibility: MutableSet<String>, mutability : MutableSet<String>) {
+        systemVar(name, value, visibility, mutability)
     }
 
-    override fun systemBoolVar(name: String, value: Boolean) {
-        systemVar(name, value)
+    override fun systemUByteVar(name: String, value: UByte, visible: Boolean, mutable: Boolean) {
+        systemVar(name, value, visible, mutable)
+    }
+
+    override fun systemUByteVar(name: String, value: UByte, visibility: MutableSet<String>, mutability : MutableSet<String>) {
+        systemVar(name, value, visibility, mutability)
+    }
+
+    override fun systemUShortVar(name: String, value: UShort, visible: Boolean, mutable: Boolean) {
+        systemVar(name, value, visible, mutable)
+    }
+
+    override fun systemUShortVar(name: String, value: UShort, visibility: MutableSet<String>, mutability : MutableSet<String>) {
+        systemVar(name, value, visibility, mutability)
+    }
+
+    override fun systemUIntVar(name: String, value: UInt, visible: Boolean, mutable: Boolean) {
+        systemVar(name, value, visible, mutable)
+    }
+
+    override fun systemUIntVar(name: String, value: UInt, visibility: MutableSet<String>, mutability : MutableSet<String>) {
+        systemVar(name, value, visibility, mutability)
+    }
+
+    override fun systemULongVar(name: String, value: ULong, visible: Boolean, mutable: Boolean) {
+        systemVar(name, value, visible, mutable)
+    }
+
+    override fun systemULongVar(name: String, value: ULong, visibility: MutableSet<String>, mutability : MutableSet<String>) {
+        systemVar(name, value, visibility, mutability)
+    }
+
+    override fun systemStringVar(name: String, value: String, visible: Boolean, mutable: Boolean) {
+        systemVar(name, value, visible, mutable)
+    }
+
+    override fun systemStringVar(name: String, value: String, visibility: MutableSet<String>, mutability : MutableSet<String>) {
+        systemVar(name, value, visibility, mutability)
+    }
+
+    override fun systemCharVar(name: String, value: Char, visible: Boolean, mutable: Boolean) {
+        systemVar(name, value, visible, mutable)
+    }
+
+    override fun systemCharVar(name: String, value: Char, visibility: MutableSet<String>, mutability : MutableSet<String>) {
+        systemVar(name, value, visibility, mutability)
+    }
+
+    override fun systemBoolVar(name: String, value: Boolean, visible: Boolean, mutable: Boolean) {
+        systemVar(name, value, visible, mutable)
+    }
+
+    override fun systemBoolVar(name: String, value: Boolean, visibility: MutableSet<String>, mutability : MutableSet<String>) {
+        systemVar(name, value, visibility, mutability)
     }
 
     fun build() : SystemComponent {

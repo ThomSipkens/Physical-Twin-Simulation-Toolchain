@@ -11,19 +11,32 @@ sealed interface Subsystem {
     fun rules(init : Rules.() -> Unit)
     fun subsystemVar(name : String, value : Any, visible : Boolean = false, mutable : Boolean = false)
     fun subsystemVar(name : String, value : Any, visibility : MutableSet<String>, mutability : MutableSet<String>)
-    fun subsystemByteVar(name : String, value : Byte)
-    fun subsystemShortVar(name : String, value : Short)
-    fun subsystemIntVar(name : String, value : Int)
-    fun subsystemLongVar(name : String, value : Long)
-    fun subsystemFloatVar(name : String, value : Float)
-    fun subsystemDoubleVar(name : String, value : Double)
-    fun subsystemUByteVar(name : String, value : UByte)
-    fun subsystemUShortVar(name : String, value : UShort)
-    fun subsystemUIntVar(name : String, value : UInt)
-    fun subsystemULongVar(name : String, value : ULong)
-    fun subsystemStringVar(name : String, value : String)
-    fun subsystemCharVar(name : String, value : Char)
-    fun subsystemBoolVar(name : String, value : Boolean)
+    fun subsystemByteVar(name : String, value : Byte, visible : Boolean = false, mutable : Boolean = false)
+    fun subsystemByteVar(name : String, value : Byte, visibility : MutableSet<String>, mutability : MutableSet<String>)
+    fun subsystemShortVar(name : String, value : Short, visible : Boolean = false, mutable : Boolean = false)
+    fun subsystemShortVar(name : String, value : Short, visibility : MutableSet<String>, mutability : MutableSet<String>)
+    fun subsystemIntVar(name : String, value : Int, visible : Boolean = false, mutable : Boolean = false)
+    fun subsystemIntVar(name : String, value : Int, visibility : MutableSet<String>, mutability : MutableSet<String>)
+    fun subsystemLongVar(name : String, value : Long, visible : Boolean = false, mutable : Boolean = false)
+    fun subsystemLongVar(name : String, value : Long, visibility : MutableSet<String>, mutability : MutableSet<String>)
+    fun subsystemFloatVar(name : String, value : Float, visible : Boolean = false, mutable : Boolean = false)
+    fun subsystemFloatVar(name : String, value : Float, visibility : MutableSet<String>, mutability : MutableSet<String>)
+    fun subsystemDoubleVar(name : String, value : Double, visible : Boolean = false, mutable : Boolean = false)
+    fun subsystemDoubleVar(name : String, value : Double, visibility : MutableSet<String>, mutability : MutableSet<String>)
+    fun subsystemUByteVar(name : String, value : UByte, visible : Boolean = false, mutable : Boolean = false)
+    fun subsystemUByteVar(name : String, value : UByte, visibility : MutableSet<String>, mutability : MutableSet<String>)
+    fun subsystemUShortVar(name : String, value : UShort, visible : Boolean = false, mutable : Boolean = false)
+    fun subsystemUShortVar(name : String, value : UShort, visibility : MutableSet<String>, mutability : MutableSet<String>)
+    fun subsystemUIntVar(name : String, value : UInt, visible : Boolean = false, mutable : Boolean = false)
+    fun subsystemUIntVar(name : String, value : UInt, visibility : MutableSet<String>, mutability : MutableSet<String>)
+    fun subsystemULongVar(name : String, value : ULong, visible : Boolean = false, mutable : Boolean = false)
+    fun subsystemULongVar(name : String, value : ULong, visibility : MutableSet<String>, mutability : MutableSet<String>)
+    fun subsystemStringVar(name : String, value : String, visible : Boolean = false, mutable : Boolean = false)
+    fun subsystemStringVar(name : String, value : String, visibility : MutableSet<String>, mutability : MutableSet<String>)
+    fun subsystemCharVar(name : String, value : Char, visible : Boolean = false, mutable : Boolean = false)
+    fun subsystemCharVar(name : String, value : Char, visibility : MutableSet<String>, mutability : MutableSet<String>)
+    fun subsystemBoolVar(name : String, value : Boolean, visible : Boolean = false, mutable : Boolean = false)
+    fun subsystemBoolVar(name : String, value : Boolean, visibility : MutableSet<String>, mutability : MutableSet<String>)
 }
 
 internal class SubsystemBuilder(val subSystemName : String) : Subsystem {
@@ -57,56 +70,108 @@ internal class SubsystemBuilder(val subSystemName : String) : Subsystem {
         subsystemVariables.add(DetailedSubsystemVariable(name, value, subSystemName, visibility, mutability))
     }
 
-    override fun subsystemByteVar(name: String, value: Byte) {
-        subsystemVar(name, value)
+    override fun subsystemByteVar(name: String, value: Byte, visible : Boolean, mutable : Boolean) {
+        subsystemVar(name, value, visible, mutable)
     }
 
-    override fun subsystemShortVar(name: String, value: Short) {
-        subsystemVar(name, value)
+    override fun subsystemByteVar(name: String, value: Byte, visibility: MutableSet<String>, mutability: MutableSet<String>) {
+        subsystemVar(name, value, visibility, mutability)
     }
 
-    override fun subsystemIntVar(name: String, value: Int) {
-        subsystemVar(name, value)
+    override fun subsystemShortVar(name: String, value: Short, visible : Boolean, mutable : Boolean) {
+        subsystemVar(name, value, visible, mutable)
     }
 
-    override fun subsystemLongVar(name: String, value: Long) {
-        subsystemVar(name, value)
+    override fun subsystemShortVar(name: String, value: Short, visibility: MutableSet<String>, mutability: MutableSet<String>) {
+        subsystemVar(name, value, visibility, mutability)
     }
 
-    override fun subsystemFloatVar(name: String, value: Float) {
-        subsystemVar(name, value)
+    override fun subsystemIntVar(name: String, value: Int, visible : Boolean, mutable : Boolean) {
+        subsystemVar(name, value, visible, mutable)
     }
 
-    override fun subsystemDoubleVar(name: String, value: Double) {
-        subsystemVar(name, value)
+    override fun subsystemIntVar(name: String, value: Int, visibility: MutableSet<String>, mutability: MutableSet<String>) {
+        subsystemVar(name, value, visibility, mutability)
     }
 
-    override fun subsystemUByteVar(name: String, value: UByte) {
-        subsystemVar(name, value)
+    override fun subsystemLongVar(name: String, value: Long, visible : Boolean, mutable : Boolean) {
+        subsystemVar(name, value, visible, mutable)
     }
 
-    override fun subsystemUShortVar(name: String, value: UShort) {
-        subsystemVar(name, value)
+    override fun subsystemLongVar(name: String, value: Long, visibility: MutableSet<String>, mutability: MutableSet<String>) {
+        subsystemVar(name, value, visibility, mutability)
     }
 
-    override fun subsystemUIntVar(name: String, value: UInt) {
-        subsystemVar(name, value)
+    override fun subsystemFloatVar(name: String, value: Float, visible : Boolean, mutable : Boolean) {
+        subsystemVar(name, value, visible, mutable)
     }
 
-    override fun subsystemULongVar(name: String, value: ULong) {
-        subsystemVar(name, value)
+    override fun subsystemFloatVar(name: String, value: Float, visibility: MutableSet<String>, mutability: MutableSet<String>) {
+        subsystemVar(name, value, visibility, mutability)
     }
 
-    override fun subsystemStringVar(name: String, value: String) {
-        subsystemVar(name, value)
+    override fun subsystemDoubleVar(name: String, value: Double, visible : Boolean, mutable : Boolean) {
+        subsystemVar(name, value, visible, mutable)
     }
 
-    override fun subsystemCharVar(name: String, value: Char) {
-        subsystemVar(name, value)
+    override fun subsystemDoubleVar(name: String, value: Double, visibility: MutableSet<String>, mutability: MutableSet<String>) {
+        subsystemVar(name, value, visibility, mutability)
     }
 
-    override fun subsystemBoolVar(name: String, value: Boolean) {
-        subsystemVar(name, value)
+    override fun subsystemUByteVar(name: String, value: UByte, visible : Boolean, mutable : Boolean) {
+        subsystemVar(name, value, visible, mutable)
+    }
+
+    override fun subsystemUByteVar(name: String, value: UByte, visibility: MutableSet<String>, mutability: MutableSet<String>) {
+        subsystemVar(name, value, visibility, mutability)
+    }
+
+    override fun subsystemUShortVar(name: String, value: UShort, visible : Boolean, mutable : Boolean) {
+        subsystemVar(name, value, visible, mutable)
+    }
+
+    override fun subsystemUShortVar(name: String, value: UShort, visibility: MutableSet<String>, mutability: MutableSet<String>) {
+        subsystemVar(name, value, visibility, mutability)
+    }
+
+    override fun subsystemUIntVar(name: String, value: UInt, visible : Boolean, mutable : Boolean) {
+        subsystemVar(name, value, visible, mutable)
+    }
+
+    override fun subsystemUIntVar(name: String, value: UInt, visibility: MutableSet<String>, mutability: MutableSet<String>) {
+        subsystemVar(name, value, visibility, mutability)
+    }
+
+    override fun subsystemULongVar(name: String, value: ULong, visible : Boolean, mutable : Boolean) {
+        subsystemVar(name, value, visible, mutable)
+    }
+
+    override fun subsystemULongVar(name: String, value: ULong, visibility: MutableSet<String>, mutability: MutableSet<String>) {
+        subsystemVar(name, value, visibility, mutability)
+    }
+
+    override fun subsystemStringVar(name: String, value: String, visible : Boolean, mutable : Boolean) {
+        subsystemVar(name, value, visible, mutable)
+    }
+
+    override fun subsystemStringVar(name: String, value: String, visibility: MutableSet<String>, mutability: MutableSet<String>) {
+        subsystemVar(name, value, visibility, mutability)
+    }
+
+    override fun subsystemCharVar(name: String, value: Char, visible : Boolean, mutable : Boolean) {
+        subsystemVar(name, value, visible, mutable)
+    }
+
+    override fun subsystemCharVar(name: String, value: Char, visibility: MutableSet<String>, mutability: MutableSet<String>) {
+        subsystemVar(name, value, visibility, mutability)
+    }
+
+    override fun subsystemBoolVar(name: String, value: Boolean, visible : Boolean, mutable : Boolean) {
+        subsystemVar(name, value, visible, mutable)
+    }
+
+    override fun subsystemBoolVar(name: String, value: Boolean, visibility: MutableSet<String>, mutability: MutableSet<String>) {
+        subsystemVar(name, value, visibility, mutability)
     }
 
     fun build() : SubsystemComponent = SubsystemComponent(subSystemName, subsystemVariables, rulesBuilder.build())
