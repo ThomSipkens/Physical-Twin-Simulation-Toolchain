@@ -170,7 +170,7 @@ class Engine() {
             // Figure out all information of the Emulator
             val readUsecase = useCases.first()
             try {
-                val readState = State(readUsecase.system, readUsecase.settings)
+                val readState = State(readUsecase.protocols, readUsecase.system, readUsecase.settings)
                 val readCurrentState = mutableStateMapOf<String, String>()
                 updateCurrentState(readState, readCurrentState)
                 val readJob = generateJob(readUsecase, readState, readCurrentState)
@@ -205,7 +205,7 @@ class Engine() {
         }
 
         try {
-            val readState = State(readUsecase.system, readUsecase.settings)
+            val readState = State(readUsecase.protocols, readUsecase.system, readUsecase.settings)
             val readCurrentState = mutableStateMapOf<String, String>()
             updateCurrentState(readState, readCurrentState)
             val readJob = generateJob(readUsecase, readState, readCurrentState)

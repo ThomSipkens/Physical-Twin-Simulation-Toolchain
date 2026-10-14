@@ -9,7 +9,7 @@ sealed interface System {
     fun cooldown(cooldown : Long)
     fun subsystem(name : String, init : Subsystem.() -> Unit)
     fun systemVar(name : String, value : Any, visible : Boolean = true, mutable : Boolean = false)
-    fun systemVar(name : String, value : Any, visibility : MutableList<String>, mutability : MutableList<String>)
+    fun systemVar(name : String, value : Any, visibility : MutableSet<String>, mutability : MutableSet<String>)
     fun systemByteVar(name : String, value : Byte)
     fun systemShortVar(name : String, value : Short)
     fun systemIntVar(name : String, value : Int)
@@ -56,7 +56,7 @@ internal class SystemBuilder : System {
         systemVariables.add(SimplifiedSystemVariable(name, value, visible, mutable))
     }
 
-    override fun systemVar(name: String, value: Any, visibility: MutableList<String>, mutability : MutableList<String>) {
+    override fun systemVar(name: String, value: Any, visibility: MutableSet<String>, mutability : MutableSet<String>) {
         if (isDefined(name)) {
             throw Exception("[System] - Error - Could not register system variable $name. This variable has a duplicate definition within its scope.")
         }

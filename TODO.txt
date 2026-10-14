@@ -43,6 +43,8 @@ Allow edits of protocol parameters in the GUI. This may or may not be while it i
 
 Add a better layout for State
 
+Change multiple items to Set instead of List. That already avoids duplicates. For variables though, it could make users unaware of issues they made.
+
     Make sure no Exceptions can leak through and stop the program. There is also a stop or exit somewhere. Make sure all
     legacy errors and warnings are sent to the Log instead of crashing.
 

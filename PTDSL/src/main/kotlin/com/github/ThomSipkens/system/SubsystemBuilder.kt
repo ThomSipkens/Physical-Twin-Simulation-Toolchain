@@ -10,7 +10,7 @@ import java.lang.Exception
 sealed interface Subsystem {
     fun rules(init : Rules.() -> Unit)
     fun subsystemVar(name : String, value : Any, visible : Boolean = false, mutable : Boolean = false)
-    fun subsystemVar(name : String, value : Any, visibility : MutableList<String>, mutability : MutableList<String>)
+    fun subsystemVar(name : String, value : Any, visibility : MutableSet<String>, mutability : MutableSet<String>)
     fun subsystemByteVar(name : String, value : Byte)
     fun subsystemShortVar(name : String, value : Short)
     fun subsystemIntVar(name : String, value : Int)
@@ -50,7 +50,7 @@ internal class SubsystemBuilder(val subSystemName : String) : Subsystem {
         subsystemVariables.add(SimplifiedSubsystemVariable(name, value, subSystemName, visible, mutable))
     }
 
-    override fun subsystemVar(name: String, value: Any, visibility: MutableList<String>, mutability: MutableList<String>) {
+    override fun subsystemVar(name: String, value: Any, visibility: MutableSet<String>, mutability: MutableSet<String>) {
         if (isDefined(name)) {
             throw Exception("[System] - Error - Could not register subsystem variable $name. This variable has a duplicate definition within its scope.")
         }

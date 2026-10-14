@@ -10,23 +10,45 @@ import com.github.ThomSipkens.settings.Feedback
 import com.github.ThomSipkens.settings.SettingsComponent
 import com.github.ThomSipkens.system.SystemComponent
 import com.github.ThomSipkens.engine.util.PTException
+import com.github.ThomSipkens.protocols.MQTTComponent
+import com.github.ThomSipkens.protocols.ProtocolComponent
+import com.github.ThomSipkens.protocols.ProtocolType
+import com.github.ThomSipkens.protocols.WebSocketComponent
 import com.github.ThomSipkens.system.variables.DetailedSubsystemVariable
 import com.github.ThomSipkens.system.variables.DetailedSystemVariable
 import com.github.ThomSipkens.system.variables.SimplifiedSubsystemVariable
 import com.github.ThomSipkens.system.variables.SimplifiedSystemVariable
 
-class State(val system : SystemComponent, val settings : SettingsComponent) {
+class State(val protocols : List<ProtocolComponent>, val system : SystemComponent, val settings : SettingsComponent) {
     private val environment = mutableMapOf<String, Variable>()
     private val subsystemNames = mutableListOf<String>()
+    private val protocolNames = mutableMapOf<String, ProtocolType>()
 
     init {
+        for (protocol in protocols) {
+            if (protocolNames.containsKey(protocol.name)) {
+                Log.addToLog("[System] Could not create environment. A duplicate protocol name was detected (${protocol.name}). There are no duplicate names allowed.", LogType.ERROR)
+                throw PTException()
+            }
+            when (protocol) {
+                is MQTTComponent -> protocolNames[protocol.name] = ProtocolType.MQTT
+                is WebSocketComponent -> protocolNames[protocol.name] = ProtocolType.WEBSOCKET
+            }
+        }
+
         for (systemVariable in system.systemVariables) {
             if (!isInEnvironment(systemVariable.name)) {
                 when (systemVariable) {
                     is SimplifiedSystemVariable -> {
-                        environment[systemVariable.name] = systemVariable.copy()
+                        environment[systemVariable.name] = DetailedSystemVariable(systemVariable.name, systemVariable.value, if (systemVariable.visible) protocolNames.keys else mutableSetOf(), if (systemVariable.mutable) protocolNames.keys else mutableSetOf())
                     }
                     is DetailedSystemVariable -> {
+                        for (name in systemVariable.visibility + systemVariable.mutability) {
+                            if (name !in protocolNames.keys.toList()) {
+                                Log.addToLog("[System] - Could not add System Variable into environment. At least one protocolname listed in the visibility and mutability lists is not known as a protocol ($name). Check if all names were entered correctly.", LogType.ERROR)
+                                throw PTException()
+                            }
+                        }
                         environment[systemVariable.name] = systemVariable.copy()
                     }
                 }
@@ -42,9 +64,15 @@ class State(val system : SystemComponent, val settings : SettingsComponent) {
                 if (!isInEnvironment(subsystemVariable.name)) {
                     when (subsystemVariable) {
                         is SimplifiedSubsystemVariable -> {
-                            environment[subsystemVariable.name] = subsystemVariable.copy()
+                            environment[subsystemVariable.name] = DetailedSubsystemVariable(subsystemVariable.name, subsystemVariable.value, subsystemVariable.subsystemName, if (subsystemVariable.visible) protocolNames.keys else mutableSetOf(), if (subsystemVariable.mutable) protocolNames.keys else mutableSetOf())
                         }
                         is DetailedSubsystemVariable -> {
+                            for (name in subsystemVariable.visibility + subsystemVariable.mutability) {
+                                if (name !in protocolNames.keys.toList()) {
+                                    Log.addToLog("[System] - Could not add Subsystem Variable into environment. At least one protocolname listed in the visibility and mutability lists is not known as a protocol ($name). Check if all names were entered correctly.", LogType.ERROR)
+                                    throw PTException()
+                                }
+                            }
                             environment[subsystemVariable.name] = subsystemVariable.copy()
                         }
                     }
@@ -78,6 +106,64 @@ class State(val system : SystemComponent, val settings : SettingsComponent) {
             }
         } else {
             Log.addToLog("[State] - Could not retrieve value of variable $name. There was no definition for this variable.", LogType.ERROR)
+            return null
+        }
+    }
+
+    fun isAProtocol(name : String) : Boolean {
+        return protocolNames.containsKey(name)
+    }
+
+    fun makeVisible(varName : String, protocolName : String) : Boolean? {
+        if (isInEnvironment(varName) && isAProtocol(protocolName)) {
+            return environment.getValue(varName).visibility.add(protocolName)
+        } else {
+            Log.addToLog("[State-Edit] - Could not make variable $varName visible to protocol $protocolName. Either the variablename or protocolname is unknown.", LogType.ERROR)
+            return null
+        }
+    }
+
+    fun makeInvisible(varName : String, protocolName : String) : Boolean? {
+        if (isInEnvironment(varName) && isAProtocol(protocolName)) {
+            return environment.getValue(varName).visibility.remove(protocolName)
+        } else {
+            Log.addToLog("[State-Edit] - Could not make variable $varName invisible to protocol $protocolName. Either the variablename or protocolname is unknown.", LogType.ERROR)
+            return null
+        }
+    }
+
+    fun makeMutable(varName : String, protocolName : String) : Boolean?{
+        if (isInEnvironment(varName) && isAProtocol(protocolName)) {
+            return environment.getValue(varName).mutability.add(protocolName)
+        } else {
+            Log.addToLog("[State-Edit] - Could not make variable $varName mutable to protocol $protocolName. Either the variablename or protocolname is unknown.", LogType.ERROR)
+            return null
+        }
+    }
+
+    fun makeImmutable(varName : String, protocolName : String) : Boolean? {
+        if (isInEnvironment(varName) && isAProtocol(protocolName)) {
+            return environment.getValue(varName).mutability.remove(protocolName)
+        } else {
+            Log.addToLog("[State-Edit] - Could not make variable $varName immutable to protocol $protocolName. Either the variablename or protocolname is unknown.", LogType.ERROR)
+            return null
+        }
+    }
+
+    fun isVisible(varName : String, protocolName : String) : Boolean? {
+        if (isInEnvironment(varName) && isAProtocol(protocolName)) {
+            return environment.getValue(varName).visibility.contains(protocolName)
+        } else {
+            Log.addToLog("[State-visibility] - Could not check visibility of $varName to protocol $protocolName. Either the variablename or protocolname is unknown.", LogType.ERROR)
+            return null
+        }
+    }
+
+    fun isMutable(varName : String, protocolName : String) : Boolean? {
+        if (isInEnvironment(varName) && isAProtocol(protocolName)) {
+            return environment.getValue(varName).mutability.contains(protocolName)
+        } else {
+            Log.addToLog("[State-mutability] - Could not check mutability of $varName to protocol $protocolName. Either the variablename or protocolname is unknown.", LogType.ERROR)
             return null
         }
     }
