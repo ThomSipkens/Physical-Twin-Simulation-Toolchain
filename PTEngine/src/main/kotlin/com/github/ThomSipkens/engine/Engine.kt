@@ -412,45 +412,23 @@ class Engine() {
                 val localState = readState
                 val localCurrentState = readCurrentState
 
-                while(isActive) {
-                    mutex.withLock {
-                        try {
-                            updateCurrentState(localState, localCurrentState)
-                            val updateStash = mutableListOf<StashedUpdate>()
-                            for (syst in system.subSystems) {
-                                for (rule in syst.rules.rules) {
-                                    val ruleCond = compute(rule.condition.condition, localState)
-                                    if (ruleCond == null) {
-                                        Log.addToLog("[Update Rule] - Skipped a Rule because of an error.", LogType.WARNING)
-                                        continue
-                                    }
+                for (syst in system.subSystems) {
+                    for (rule in syst.rules.rules) {
+                        launch {
+                            while (isActive) {
+                                mutex.withLock {
+                                    try {
+                                        updateCurrentState(localState, localCurrentState)
+                                        val updateStash = mutableListOf<StashedUpdate>()
+                                        val ruleCond = compute(rule.condition.condition, localState)
 
-                                    if (ruleCond) {
-                                        for (action in rule.action.actions) {
-                                            when (action) {
-                                                is ExpressionAction -> {
-                                                    val computation = compute(action.update, localState)
-                                                    if (computation != null) {
-                                                        updateStash.add(StashedUpdate(action.varName, computation, syst.name, action.preserveType))
-                                                    } else {
-                                                        Log.addToLog("[Update Action] - Skipped an Action because of an error.", LogType.WARNING)
-                                                    }
-                                                }
-                                                is ConditionAction -> {
-                                                    val computation = compute(action.update, localState)
-                                                    if (computation != null) {
-                                                        updateStash.add(StashedUpdate(action.varName, computation, syst.name, action.preserveType))
-                                                    } else {
-                                                        Log.addToLog("[Update Action] - Skipped an Action because of an error.", LogType.WARNING)
-                                                    }
-                                                }
-                                            }
+                                        if (ruleCond == null) {
+                                            Log.addToLog("[Update Rule] - Skipped a Rule because of an error.", LogType.WARNING)
+                                            continue
                                         }
 
-                                        for (selection in rule.action.selections) {
-                                            val updates = select(selection)
-
-                                            for (action in updates) {
+                                        if (ruleCond) {
+                                            for (action in rule.action.actions) {
                                                 when (action) {
                                                     is ExpressionAction -> {
                                                         val computation = compute(action.update, localState)
@@ -470,37 +448,54 @@ class Engine() {
                                                     }
                                                 }
                                             }
+
+                                            for (selection in rule.action.selections) {
+                                                val updates = select(selection)
+
+                                                for (action in updates) {
+                                                    when (action) {
+                                                        is ExpressionAction -> {
+                                                            val computation = compute(action.update, localState)
+                                                            if (computation != null) {
+                                                                updateStash.add(StashedUpdate(action.varName, computation, syst.name, action.preserveType))
+                                                            } else {
+                                                                Log.addToLog("[Update Action] - Skipped an Action because of an error.", LogType.WARNING)
+                                                            }
+                                                        }
+                                                        is ConditionAction -> {
+                                                            val computation = compute(action.update, localState)
+                                                            if (computation != null) {
+                                                                updateStash.add(StashedUpdate(action.varName, computation, syst.name, action.preserveType))
+                                                            } else {
+                                                                Log.addToLog("[Update Action] - Skipped an Action because of an error.", LogType.WARNING)
+                                                            }
+                                                        }
+                                                    }
+                                                }
+                                            }
                                         }
+
+                                        val updatedVariables = mutableListOf<String>()
+
+                                        for (update in updateStash) {
+                                            val result = localState.setValue(update.varname, update.computation, update.scope, update.preserveType)
+
+                                            if (updatedVariables.contains(update.varname) && result == 0) {
+                                                Log.addToLog("[State] - Variable ${update.varname} was updated more than once in one step.", LogType.WARNING)
+                                            } else if (result == 0) {
+                                                updatedVariables.add(update.varname)
+                                            }
+                                        }
+                                        updateCurrentState(localState, localCurrentState)
+                                    } catch (e : Exception) {
+                                        Log.addToLog("[Scheduler] - An error occurred while performing a step update of the variables.", LogType.ERROR)
+                                        Log.addToLog("$[Scheduler] - ${e.printStackTrace()}", LogType.ERROR)
                                     }
                                 }
+                                delay(rule.cooldown.milliseconds)
                             }
-
-                            // Updates are purely based on the previous state. If two actions both update the same value, they will NOT
-                            // depend on each other. They may overwrite each other. The last action will then determine the value.
-                            // It is up to the user to take this into account, but a warning can be given. Sometimes, such changes are
-                            // actually preferred in an if-else setup.
-                            // "We do this first as a backup and if this other thing can also be done, we do that after because its preferred."
-
-                            val updatedVariables = mutableListOf<String>()
-
-                            for (update in updateStash) {
-                                val result = localState.setValue(update.varname, update.computation, update.scope, update.preserveType)
-
-                                if (updatedVariables.contains(update.varname) && result == 0) {
-                                    Log.addToLog("[State] - Variable ${update.varname} was updated more than once in one step.", LogType.WARNING)
-                                } else if (result == 0) {
-                                    updatedVariables.add(update.varname)
-                                }
-                            }
-                            updateCurrentState(localState, localCurrentState)
-                        } catch (e: Exception) {
-                            Log.addToLog("[Scheduler] - An error occurred while performing a step update of the variables.", LogType.ERROR)
-                            Log.addToLog("${e.printStackTrace()}", LogType.ERROR)
-                            // TODO When evaluating crashes, ensure you change this piece as well.
-                            exitProcess(1)
                         }
                     }
-                    delay(system.cooldown.milliseconds)
                 }
             }
         }

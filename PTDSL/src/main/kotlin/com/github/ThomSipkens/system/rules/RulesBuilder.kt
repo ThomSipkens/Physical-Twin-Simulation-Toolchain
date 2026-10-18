@@ -4,14 +4,14 @@ import com.github.ThomSipkens.util.DSLTag
 
 @DSLTag
 sealed interface Rules {
-    fun rule(init : Rule.() -> Unit)
+    fun rule(cooldown : Long, init : Rule.() -> Unit)
 }
 
 internal class RulesBuilder(val subsystemName : String) : Rules {
     private val rulesList = mutableListOf<RuleBuilder>()
 
-    override fun rule(init : Rule.() -> Unit) {
-        val ruleBuilder = RuleBuilder(subsystemName)
+    override fun rule(cooldown : Long, init : Rule.() -> Unit) {
+        val ruleBuilder = RuleBuilder(subsystemName, cooldown)
         ruleBuilder.init()
         rulesList.add(ruleBuilder)
     }

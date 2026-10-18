@@ -12,7 +12,7 @@ sealed interface Rule {
     fun action(init : RuleAction.() -> Unit)
 }
 
-internal class RuleBuilder(val subsystemName : String) : Rule {
+internal class RuleBuilder(val subsystemName : String, val cooldown : Long) : Rule {
     private val actionBuilder = ActionBuilder(subsystemName)
     private val conditionBuilder = ConditionBuilder(subsystemName)
 
@@ -24,5 +24,5 @@ internal class RuleBuilder(val subsystemName : String) : Rule {
         actionBuilder.init()
     }
 
-    fun build() : RuleComponent = RuleComponent(conditionBuilder.build(), actionBuilder.build())
+    fun build() : RuleComponent = RuleComponent(conditionBuilder.build(), actionBuilder.build(), cooldown)
 }

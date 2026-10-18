@@ -67,7 +67,7 @@ fun formatModel(useCase : UseCaseComponent) : List<String>{
     formattedList.add(" ")
 
     // System Cooldown
-    formattedList.add("System Cooldown: ${useCase.system.cooldown} ms")
+    formattedList.add("System Cooldown: placeholder ms")
     formattedList.add(" ")
 
     // Subsystems

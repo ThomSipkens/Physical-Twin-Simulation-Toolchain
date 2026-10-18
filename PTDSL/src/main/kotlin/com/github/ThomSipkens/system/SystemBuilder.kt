@@ -7,7 +7,6 @@ import com.github.ThomSipkens.util.MIN_COOLDOWN
 import java.lang.Exception
 
 sealed interface System {
-    fun cooldown(cooldown : Long)
     fun subsystem(name : String, init : Subsystem.() -> Unit)
     fun systemVar(name : String, value : Any, visible : Boolean = true, mutable : Boolean = false, cooldown : Long = 5000L)
     fun systemVar(name : String, value : Any, visibility : MutableSet<String>, mutability : MutableSet<String>, cooldown : Long = 5000L)
@@ -42,7 +41,6 @@ sealed interface System {
 internal class SystemBuilder : System {
     private val subsystemBuilders = mutableListOf<SubsystemBuilder>()
     private val systemVariables = mutableListOf<SystemVariable>()
-    private var cooldown : Long = 5000L
 
     private fun isDefined(varName : String) : Boolean {
         for (variable in systemVariables) {
@@ -51,10 +49,6 @@ internal class SystemBuilder : System {
             }
         }
         return false
-    }
-
-    override fun cooldown(cooldown: Long) {
-        this.cooldown = cooldown
     }
 
     override fun subsystem(name: String, init: Subsystem.() -> Unit) {
@@ -197,6 +191,6 @@ internal class SystemBuilder : System {
         }
 
         val subSystems : List<SubsystemComponent> = subsystemBuilders.map { it.build() }
-        return SystemComponent(systemVariables, subSystems, cooldown)
+        return SystemComponent(systemVariables, subSystems)
     }
 }

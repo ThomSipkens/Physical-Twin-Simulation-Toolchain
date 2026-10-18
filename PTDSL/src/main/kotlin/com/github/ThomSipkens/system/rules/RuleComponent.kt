@@ -5,5 +5,5 @@ import com.github.ThomSipkens.system.rules.conditions.ConditionComponent
 import kotlinx.serialization.Serializable
 
 @Serializable
-data class RuleComponent(val condition : ConditionComponent, val action : ActionComponent) {
+data class RuleComponent(val condition : ConditionComponent, val action : ActionComponent, val cooldown : Long) {
 }
