@@ -13,4 +13,4 @@ sealed interface ProtocolComponent {
 data class MQTTComponent(override val name : String, val broker : BrokerComponent, val payload : PayloadComponent) : ProtocolComponent
 
 @Serializable
-data class WebSocketComponent(override val name : String, val url : String, val port : Int, val cooldown: Long) : ProtocolComponent
+data class WebSocketComponent(override val name : String, val url : String, val port : Int) : ProtocolComponent

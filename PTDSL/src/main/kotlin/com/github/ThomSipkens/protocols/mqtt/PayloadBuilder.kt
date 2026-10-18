@@ -7,7 +7,6 @@ sealed interface Payload {
     fun plainText()
     fun singleJSON()
     fun sharedJSON()
-    fun cooldown(cooldown : Long)
 }
 
 internal class PayloadBuilder : Payload {
@@ -26,9 +25,5 @@ internal class PayloadBuilder : Payload {
         this.type = PayloadType.SHAREDJSON
     }
 
-    override fun cooldown(cooldown: Long) {
-        this.cooldown = cooldown
-    }
-
-    fun build() : PayloadComponent = PayloadComponent(type, cooldown)
+    fun build() : PayloadComponent = PayloadComponent(type)
 }

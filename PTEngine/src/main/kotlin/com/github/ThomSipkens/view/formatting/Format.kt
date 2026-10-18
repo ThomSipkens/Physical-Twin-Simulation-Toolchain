@@ -45,13 +45,11 @@ fun formatModel(useCase : UseCaseComponent) : List<String>{
                     formattedList.add("MQTT Protocol '${it.name}':")
                     formattedList.add("   - Broker:  ${it.broker.host}:${it.broker.port}")
                     formattedList.add("   - Payload:  ${it.payload.type.toString().lowercase().replaceFirstChar { first -> first.uppercase() }}")
-                    formattedList.add("   - Cooldown:  ${it.payload.cooldown} ms")
                     formattedList.add(" ")
                 }
                 is WebSocketComponent -> {
                     formattedList.add("WebSocket Protocol '${it.name}':")
                     formattedList.add("   - URL:  ${it.url}")
-                    formattedList.add("   - Cooldown:  ${it.cooldown} ms")
                     formattedList.add(" ")
                 }
             }
@@ -61,13 +59,9 @@ fun formatModel(useCase : UseCaseComponent) : List<String>{
     // System Variables
     formattedList.add("System Variables:")
     useCase.system.systemVariables.forEach {
-        formattedList.add("   - ${it.name}:  ${it.value}   [${it.value::class.simpleName}]")
+        formattedList.add("   - ${it.name}:  ${it.value}   [${it.value::class.simpleName}] (${it.cooldown} ms)")
     }
     if (useCase.system.systemVariables.isEmpty()) { formattedList.add("   - None") }
-    formattedList.add(" ")
-
-    // System Cooldown
-    formattedList.add("System Cooldown: placeholder ms")
     formattedList.add(" ")
 
     // Subsystems
@@ -77,7 +71,7 @@ fun formatModel(useCase : UseCaseComponent) : List<String>{
         // Subsystem Variables
         formattedList.add("   Subsystem ${it.name} Variables:")
         it.subsystemVariables.forEach { ivar ->
-            formattedList.add("      - ${ivar.name}:  ${ivar.value}   [${ivar.value::class.simpleName}]")
+            formattedList.add("      - ${ivar.name}:  ${ivar.value}   [${ivar.value::class.simpleName}] (${ivar.cooldown} ms)")
         }
         if (it.subsystemVariables.isEmpty()) { formattedList.add("      - None") }
         formattedList.add(" ")
@@ -86,7 +80,7 @@ fun formatModel(useCase : UseCaseComponent) : List<String>{
         formattedList.add("   Subsystem ${it.name} Rules:")
         var i = 1
         it.rules.rules.forEach { rule ->
-            formattedList.add("      - Rule ${it.name}($i): ")
+            formattedList.add("      - Rule ${it.name}($i) (${rule.cooldown} ms): ")
             formattedList.add("       if:")
             formattedList.add("         ${formatCondition(rule.condition.condition)}")
             if (rule.action.actions.isNotEmpty()) {

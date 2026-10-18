@@ -807,16 +807,14 @@ class Engine() {
                         if (!skip) {
                             if (currentValue == null) {
                                 Log.addToLog("[Client-Receive] - Skipped update for variable ${variable.key} to protocol ${protocol.name}.", LogType.MQTT)
-                                delay(variable.value.cooldown.milliseconds)
-                                continue
+                            } else {
+                                val topic = TOPIC + "/out/" + variable.key
+                                client.publishWith()
+                                    .topic(topic)
+                                    .payload(currentValue.toString().toByteArray())
+                                    .send()
+                                Log.addToLog("[Client-Send] - Sent on $topic: ${currentValue}", LogType.MQTT)
                             }
-
-                            val topic = TOPIC + "/out/" + variable.key
-                            client.publishWith()
-                                .topic(topic)
-                                .payload(currentValue.toString().toByteArray())
-                                .send()
-                            Log.addToLog("[Client-Send] - Sent on $topic: ${currentValue}", LogType.MQTT)
                         }
 
                         delay(variable.value.cooldown.milliseconds)
@@ -885,29 +883,47 @@ class Engine() {
                 client.clientWebSocket(protocol.url) {
                     Log.addToLog("[Client] - Connected successfully to ${protocol.url}.", LogType.WEBSOCKET)
 
-                    launch(Dispatchers.Default) {
-                        while (isActive) {
-                            val snapshot = mutableMapOf<String, String>()
+                    var environment = mapOf<String, Variable>()
+                    mutex.withLock {
+                        environment = state.getEnvironment()
+                    }
 
-                            mutex.withLock {
-                                for (env in state.getEnvironment()) {
-                                    val isVisible = state.isVisible(env.key, protocol.name) ?: run {
-                                        Log.addToLog("[Client-Receive] - Skipped update for unknown variable ${env.key} or unknown protocol ${protocol.name}", LogType.MQTT)
-                                        continue
-                                    }
-                                    if (isVisible) {
-                                        snapshot[env.value.name] = env.value.value.toString()
+                    for (variable in environment) {
+                        launch(Dispatchers.Default) {
+                            while (isActive) {
+                                var currentValue : Any? = null
+                                var skip = false
+
+                                mutex.withLock {
+                                    val isVisible = state.isVisible(variable.key, protocol.name)
+
+                                    if (isVisible == null) {
+                                        Log.addToLog(
+                                            "[Client-Receive] - Skipped update for unknown variable ${variable.key} or unknown protocol ${protocol.name}",
+                                            LogType.WEBSOCKET
+                                        )
+                                        skip = true
+                                    } else {
+                                        if (isVisible) {
+                                            currentValue = state.getValue(variable.key, " ", true)
+                                        } else {
+                                            skip = true
+                                        }
                                     }
                                 }
-                            }
+                                    if (!skip) {
+                                        if (currentValue == null) {
+                                            Log.addToLog("[Client-Receive] - Skipped update for variable ${variable.key} to protocol ${protocol.name}.", LogType.MQTT)
+                                        } else {
+                                            val payload = "[${currentValue::class.simpleName}] ${variable.key} : ${currentValue}"
+                                            send(Frame.Text(payload))
+                                            Log.addToLog("[Client-Send] - Sent on ${protocol.url} : $payload", LogType.WEBSOCKET)
+                                        }
+                                    }
 
-                            for (observe in snapshot) {
-                                val payload = "[${observe.value::class.simpleName}] ${observe.key} : ${observe.value}"
-                                send(Frame.Text(payload))
-                                Log.addToLog("[Client-Send] - Sent on ${protocol.url} : $payload", LogType.WEBSOCKET)
-                            }
+                                    delay(variable.value.cooldown.milliseconds)
 
-                            delay(protocol.cooldown.milliseconds)
+                            }
                         }
                     }
 
