@@ -507,6 +507,22 @@ class Engine() {
 
     }
 
+    fun updateCooldown(varname: String, cooldown: Long) {
+        val session = currentSession
+
+        if (session == null) {
+            Log.addToLog("[State-Edit] - Could not update cooldown of $varname. No emulator has been loaded.", LogType.ERROR)
+            return
+        }
+
+        CoroutineScope(Dispatchers.Default + session.job).launch {
+            mutex.withLock {
+                session.state.setCooldown(varname, cooldown)
+                updateCurrentState(session.state, session.currentState)
+            }
+        }
+    }
+
     fun updateVariable(varName : String, value : String) {
         val session = currentSession
 
@@ -520,7 +536,7 @@ class Engine() {
             return
         }
 
-        CoroutineScope(Dispatchers.Default).launch {
+        CoroutineScope(Dispatchers.Default + session.job).launch {
             try {
                 mutex.withLock {
                     val currentValue = session.state.getValue(varName, "", true)
@@ -754,35 +770,47 @@ class Engine() {
 
             Log.addToLog("[Client-Receive] - Subscribed to $TOPIC/in/+", LogType.MQTT)
 
+            var environment = mapOf<String, Variable>()
+            mutex.withLock {
+                environment = state.getEnvironment()
+            }
 
-            launch(Dispatchers.Default) {
-                delay(protocol.payload.cooldown.milliseconds)
+            for (variable in environment) {
 
-                while(isActive) {
-                    val snapshot = mutableMapOf<String, String>()
-                    // We ensure the mutex takes only the time it needs.
-                    mutex.withLock {
+                launch(Dispatchers.Default) {
+                    delay(variable.value.cooldown.milliseconds)
 
-                        for (env in state.getEnvironment()) {
-                            val isVisible = state.isVisible(env.key, protocol.name) ?: run {
-                                Log.addToLog("[Client-Receive] - Skipped update for unknown variable ${env.key} or unknown protocol ${protocol.name}", LogType.MQTT)
+                    while(isActive) {
+                        var currentValue : Any? = null
+                        mutex.withLock {
+                            val isVisible = state.isVisible(variable.key, protocol.name) ?: run {
+                                Log.addToLog("[Client-Receive] - Skipped update for unknown variable ${variable.key} or unknown protocol ${protocol.name}", LogType.MQTT)
+                                delay(variable.value.cooldown.milliseconds)
                                 continue
                             }
                             if (isVisible) {
-                                snapshot[env.value.name] = env.value.value.toString()
+                                currentValue = state.getValue(variable.key, " ", true)
+                            } else {
+                                delay(variable.value.cooldown.milliseconds)
+                                continue
                             }
                         }
-                    }
 
-                    for (observe in snapshot) {
-                        val topic = TOPIC + "/out/" + observe.key
+                        if (currentValue == null) {
+                            Log.addToLog("[Client-Receive] - Skipped update for variable ${variable.key} to protocol ${protocol.name}.", LogType.MQTT)
+                            delay(variable.value.cooldown.milliseconds)
+                            continue
+                        }
+
+                        val topic = TOPIC + "/out/" + variable.key
                         client.publishWith()
                             .topic(topic)
-                            .payload(observe.value.toByteArray())
+                            .payload(currentValue.toString().toByteArray())
                             .send()
-                        Log.addToLog("[Client-Send] - Sent on $topic: ${observe.value}", LogType.MQTT)
+                        Log.addToLog("[Client-Send] - Sent on $topic: ${currentValue}", LogType.MQTT)
+
+                        delay(variable.value.cooldown.milliseconds)
                     }
-                    delay(protocol.payload.cooldown.milliseconds)
                 }
             }
         }

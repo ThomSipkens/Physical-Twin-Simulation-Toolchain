@@ -106,6 +106,10 @@ class Controller {
         engine.makeImmutable(varName, protocolName)
     }
 
+    fun updateCooldown(varName : String, cooldown : Long) {
+        engine.updateCooldown(varName, cooldown)
+    }
+
     fun getProtocolNames() : Set<String> {
         return engine.getProtocolNames()
     }

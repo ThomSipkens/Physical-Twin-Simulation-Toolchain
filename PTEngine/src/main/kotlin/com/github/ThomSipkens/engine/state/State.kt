@@ -19,6 +19,7 @@ import com.github.ThomSipkens.system.variables.DetailedSubsystemVariable
 import com.github.ThomSipkens.system.variables.DetailedSystemVariable
 import com.github.ThomSipkens.system.variables.SimplifiedSubsystemVariable
 import com.github.ThomSipkens.system.variables.SimplifiedSystemVariable
+import com.github.ThomSipkens.util.MIN_COOLDOWN
 
 class State(val protocols : List<ProtocolComponent>, val system : SystemComponent, val settings : SettingsComponent) {
     private val environment = mutableMapOf<String, Variable>()
@@ -42,7 +43,7 @@ class State(val protocols : List<ProtocolComponent>, val system : SystemComponen
                 if (isAcceptableType(systemVariable.value)) {
                     when (systemVariable) {
                         is SimplifiedSystemVariable -> {
-                            environment[systemVariable.name] = DetailedSystemVariable(systemVariable.name, systemVariable.value, if (systemVariable.visible) protocolNames.keys.toMutableSet() else mutableSetOf(), if (systemVariable.mutable) protocolNames.keys.toMutableSet() else mutableSetOf())
+                            environment[systemVariable.name] = DetailedSystemVariable(systemVariable.name, systemVariable.value, if (systemVariable.visible) protocolNames.keys.toMutableSet() else mutableSetOf(), if (systemVariable.mutable) protocolNames.keys.toMutableSet() else mutableSetOf(), systemVariable.cooldown)
                         }
                         is DetailedSystemVariable -> {
                             for (name in systemVariable.visibility + systemVariable.mutability) {
@@ -71,7 +72,7 @@ class State(val protocols : List<ProtocolComponent>, val system : SystemComponen
                     if (isAcceptableType(subsystemVariable.value)) {
                         when (subsystemVariable) {
                             is SimplifiedSubsystemVariable -> {
-                                environment[subsystemVariable.name] = DetailedSubsystemVariable(subsystemVariable.name, subsystemVariable.value, subsystemVariable.subsystemName, if (subsystemVariable.visible) protocolNames.keys.toMutableSet() else mutableSetOf(), if (subsystemVariable.mutable) protocolNames.keys.toMutableSet() else mutableSetOf())
+                                environment[subsystemVariable.name] = DetailedSubsystemVariable(subsystemVariable.name, subsystemVariable.value, subsystemVariable.subsystemName, if (subsystemVariable.visible) protocolNames.keys.toMutableSet() else mutableSetOf(), if (subsystemVariable.mutable) protocolNames.keys.toMutableSet() else mutableSetOf(), subsystemVariable.cooldown)
                             }
                             is DetailedSubsystemVariable -> {
                                 for (name in subsystemVariable.visibility + subsystemVariable.mutability) {
@@ -109,10 +110,10 @@ class State(val protocols : List<ProtocolComponent>, val system : SystemComponen
                     is DetailedSystemVariable -> snapshot[key] = (value as DetailedSystemVariable).copy(visibility = value.visibility.toMutableSet(), mutability = value.mutability.toMutableSet())
                     is DetailedSubsystemVariable -> snapshot[key] = (value as DetailedSubsystemVariable).copy(visibility = value.visibility.toMutableSet(), mutability = value.mutability.toMutableSet())
                     is SimplifiedSystemVariable -> {
-                        snapshot[key] = DetailedSystemVariable(value.name, value.value, if ((value as SimplifiedSystemVariable).visible) protocolNames.keys.toMutableSet() else mutableSetOf(), if ((value as SimplifiedSystemVariable).mutable) protocolNames.keys.toMutableSet() else mutableSetOf())
+                        snapshot[key] = DetailedSystemVariable(value.name, value.value, if ((value as SimplifiedSystemVariable).visible) protocolNames.keys.toMutableSet() else mutableSetOf(), if ((value as SimplifiedSystemVariable).mutable) protocolNames.keys.toMutableSet() else mutableSetOf(), value.cooldown)
                     }
                     is SimplifiedSubsystemVariable -> {
-                        snapshot[key] = DetailedSubsystemVariable(value.name, value.value, (value as SimplifiedSubsystemVariable).subsystemName, if ((value as SimplifiedSubsystemVariable).visible) protocolNames.keys.toMutableSet() else mutableSetOf(), if ((value as SimplifiedSubsystemVariable).mutable) protocolNames.keys.toMutableSet() else mutableSetOf())
+                        snapshot[key] = DetailedSubsystemVariable(value.name, value.value, (value as SimplifiedSubsystemVariable).subsystemName, if ((value as SimplifiedSubsystemVariable).visible) protocolNames.keys.toMutableSet() else mutableSetOf(), if ((value as SimplifiedSubsystemVariable).mutable) protocolNames.keys.toMutableSet() else mutableSetOf(), value.cooldown)
                     }
                 }
             }
@@ -198,6 +199,17 @@ class State(val protocols : List<ProtocolComponent>, val system : SystemComponen
         } else {
             Log.addToLog("[State-mutability] - Could not check mutability of $varName to protocol $protocolName. Either the variablename or protocolname is unknown.", LogType.ERROR)
             return null
+        }
+    }
+
+    fun setCooldown(varName : String, cooldown : Long) : Int {
+        if (isInEnvironment(varName) && cooldown >= MIN_COOLDOWN) {
+            environment.getValue(varName).cooldown = cooldown
+            Log.addToLog("[State-cooldown] - Cooldown of $varName was set to $cooldown.", LogType.INFO)
+            return 0
+        } else {
+            Log.addToLog("[State-cooldown] - Could not change cooldown of $varName to $cooldown. Either the variable does not exist or the cooldown is less than the minimum cooldown of $MIN_COOLDOWN.", LogType.ERROR)
+            return -1
         }
     }
 
