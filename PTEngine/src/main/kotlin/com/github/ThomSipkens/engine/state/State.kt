@@ -10,6 +10,7 @@ import com.github.ThomSipkens.settings.Feedback
 import com.github.ThomSipkens.settings.SettingsComponent
 import com.github.ThomSipkens.system.SystemComponent
 import com.github.ThomSipkens.engine.util.PTException
+import com.github.ThomSipkens.engine.util.isAcceptableType
 import com.github.ThomSipkens.protocols.MQTTComponent
 import com.github.ThomSipkens.protocols.ProtocolComponent
 import com.github.ThomSipkens.protocols.ProtocolType
@@ -38,23 +39,28 @@ class State(val protocols : List<ProtocolComponent>, val system : SystemComponen
 
         for (systemVariable in system.systemVariables) {
             if (!isInEnvironment(systemVariable.name)) {
-                when (systemVariable) {
-                    is SimplifiedSystemVariable -> {
-                        environment[systemVariable.name] = DetailedSystemVariable(systemVariable.name, systemVariable.value, if (systemVariable.visible) protocolNames.keys else mutableSetOf(), if (systemVariable.mutable) protocolNames.keys else mutableSetOf())
-                    }
-                    is DetailedSystemVariable -> {
-                        for (name in systemVariable.visibility + systemVariable.mutability) {
-                            if (name !in protocolNames.keys.toList()) {
-                                Log.addToLog("[System] - Could not add System Variable into environment. At least one protocolname listed in the visibility and mutability lists is not known as a protocol ($name). Check if all names were entered correctly.", LogType.ERROR)
-                                throw PTException()
-                            }
+                if (isAcceptableType(systemVariable.value)) {
+                    when (systemVariable) {
+                        is SimplifiedSystemVariable -> {
+                            environment[systemVariable.name] = DetailedSystemVariable(systemVariable.name, systemVariable.value, if (systemVariable.visible) protocolNames.keys.toMutableSet() else mutableSetOf(), if (systemVariable.mutable) protocolNames.keys.toMutableSet() else mutableSetOf())
                         }
-                        environment[systemVariable.name] = systemVariable.copy()
+                        is DetailedSystemVariable -> {
+                            for (name in systemVariable.visibility + systemVariable.mutability) {
+                                if (name !in protocolNames.keys) {
+                                    Log.addToLog("[System] - Could not add System Variable (${systemVariable.name}) into environment. At least one protocolname listed in the visibility and mutability lists is not known as a protocol ($name). Check if all names were entered correctly.", LogType.ERROR)
+                                    throw PTException()
+                                }
+                            }
+                            // We override the Sets to avoid an unwanted reference.
+                            environment[systemVariable.name] = systemVariable.copy(visibility = systemVariable.visibility.toMutableSet(), mutability = systemVariable.mutability.toMutableSet())
+                        }
                     }
+                } else {
+                    Log.addToLog("[System] - Could not add System Variable (${systemVariable.name}) into environment. The type is not supported (${systemVariable.value::class.simpleName}).", LogType.ERROR)
+                    throw PTException()
                 }
-
             } else {
-                Log.addToLog("[System] - Could not add System Variable into environment. A duplicate variable name was detected (${systemVariable.name}). There are no duplicate names allowed across any scope.", LogType.ERROR)
+                Log.addToLog("[System] - Could not add System Variable (${systemVariable.name}) into environment. A duplicate variable name was detected (${systemVariable.name}). There are no duplicate names allowed across any scope.", LogType.ERROR)
                 throw PTException()
             }
         }
@@ -62,21 +68,26 @@ class State(val protocols : List<ProtocolComponent>, val system : SystemComponen
         for (subsystem in system.subSystems) {
             for (subsystemVariable in subsystem.subsystemVariables) {
                 if (!isInEnvironment(subsystemVariable.name)) {
-                    when (subsystemVariable) {
-                        is SimplifiedSubsystemVariable -> {
-                            environment[subsystemVariable.name] = DetailedSubsystemVariable(subsystemVariable.name, subsystemVariable.value, subsystemVariable.subsystemName, if (subsystemVariable.visible) protocolNames.keys else mutableSetOf(), if (subsystemVariable.mutable) protocolNames.keys else mutableSetOf())
-                        }
-                        is DetailedSubsystemVariable -> {
-                            for (name in subsystemVariable.visibility + subsystemVariable.mutability) {
-                                if (name !in protocolNames.keys.toList()) {
-                                    Log.addToLog("[System] - Could not add Subsystem Variable into environment. At least one protocolname listed in the visibility and mutability lists is not known as a protocol ($name). Check if all names were entered correctly.", LogType.ERROR)
-                                    throw PTException()
-                                }
+                    if (isAcceptableType(subsystemVariable.value)) {
+                        when (subsystemVariable) {
+                            is SimplifiedSubsystemVariable -> {
+                                environment[subsystemVariable.name] = DetailedSubsystemVariable(subsystemVariable.name, subsystemVariable.value, subsystemVariable.subsystemName, if (subsystemVariable.visible) protocolNames.keys.toMutableSet() else mutableSetOf(), if (subsystemVariable.mutable) protocolNames.keys.toMutableSet() else mutableSetOf())
                             }
-                            environment[subsystemVariable.name] = subsystemVariable.copy()
+                            is DetailedSubsystemVariable -> {
+                                for (name in subsystemVariable.visibility + subsystemVariable.mutability) {
+                                    if (name !in protocolNames.keys) {
+                                        Log.addToLog("[System] - Could not add Subsystem Variable into environment. At least one protocolname listed in the visibility and mutability lists is not known as a protocol ($name). Check if all names were entered correctly.", LogType.ERROR)
+                                        throw PTException()
+                                    }
+                                }
+                                // We override the Sets to avoid an unwanted reference.
+                                environment[subsystemVariable.name] = subsystemVariable.copy(visibility = subsystemVariable.visibility.toMutableSet(), mutability = subsystemVariable.mutability.toMutableSet())
+                            }
                         }
+                    } else {
+                        Log.addToLog("[System] - Could not add Subsystem Variable (${subsystemVariable.name}) into environment. The type is not supported (${subsystemVariable.value::class.simpleName}).", LogType.ERROR)
+                        throw PTException()
                     }
-
                 } else {
                     Log.addToLog("[System] - Could not add Subsystem Variable into environment. A duplicate variable name was detected. There are no duplicate names allowed across any scope.", LogType.ERROR)
                     throw PTException()
@@ -88,8 +99,26 @@ class State(val protocols : List<ProtocolComponent>, val system : SystemComponen
         }
     }
 
+    // We assume the value types are supported because of encapsulation.
     fun getEnvironment() : Map<String, Variable> {
-        return environment.toMap()
+        val snapshot : MutableMap<String, Variable> = mutableMapOf()
+
+        for (variable in environment) {
+            with (variable) {
+                when (value) {
+                    is DetailedSystemVariable -> snapshot[key] = (value as DetailedSystemVariable).copy(visibility = value.visibility.toMutableSet(), mutability = value.mutability.toMutableSet())
+                    is DetailedSubsystemVariable -> snapshot[key] = (value as DetailedSubsystemVariable).copy(visibility = value.visibility.toMutableSet(), mutability = value.mutability.toMutableSet())
+                    is SimplifiedSystemVariable -> {
+                        snapshot[key] = DetailedSystemVariable(value.name, value.value, if ((value as SimplifiedSystemVariable).visible) protocolNames.keys.toMutableSet() else mutableSetOf(), if ((value as SimplifiedSystemVariable).mutable) protocolNames.keys.toMutableSet() else mutableSetOf())
+                    }
+                    is SimplifiedSubsystemVariable -> {
+                        snapshot[key] = DetailedSubsystemVariable(value.name, value.value, (value as SimplifiedSubsystemVariable).subsystemName, if ((value as SimplifiedSubsystemVariable).visible) protocolNames.keys.toMutableSet() else mutableSetOf(), if ((value as SimplifiedSubsystemVariable).mutable) protocolNames.keys.toMutableSet() else mutableSetOf())
+                    }
+                }
+            }
+        }
+
+        return snapshot
     }
 
     fun isInEnvironment(name : String) : Boolean {
@@ -204,6 +233,11 @@ class State(val protocols : List<ProtocolComponent>, val system : SystemComponen
 
         if (currentValue == null) {
             Log.addToLog("[State] - Could not set the value.", LogType.WARNING)
+            return -1
+        }
+
+        if (!isAcceptableType(value)) {
+            Log.addToLog("[State] - Could not set the value of $varName. The value was an unsupported type (${value::class.simpleName}).", LogType.ERROR)
             return -1
         }
 

@@ -44,7 +44,7 @@ fun stateComposable(controller: Controller, modifier: Modifier = Modifier) {
                         items(currentState.toList()) {
                             Row(modifier = Modifier.fillMaxWidth()) {
                                 Text(it.first + ": ", modifier = Modifier.weight(1f).padding(2.dp))
-                                stateValueComposable(controller, it.first, it.second, modifier = Modifier.weight(1f).padding(2.dp))
+                                stateValueComposable(controller, it.first, it.second.value.toString(), modifier = Modifier.weight(1f).padding(2.dp))
                             }
                         }
                     }

@@ -1,5 +1,6 @@
 package com.github.ThomSipkens.system.variables
 
+import com.github.ThomSipkens.util.isAcceptableType
 import com.github.ThomSipkens.util.serializer.AnySupportedTypeSerializer
 import kotlinx.serialization.Serializable
 
@@ -13,7 +14,6 @@ sealed interface Variable {
 
 @Serializable
 sealed interface SystemVariable : Variable
-
 @Serializable
 sealed interface SubsystemVariable : Variable {
     val subsystemName : String
@@ -23,7 +23,7 @@ sealed interface SubsystemVariable : Variable {
 data class SimplifiedSystemVariable(override val name : String, @Serializable(AnySupportedTypeSerializer::class) override var value : Any, var visible : Boolean, var mutable : Boolean, override var mutability: MutableSet<String> = mutableSetOf(), override var visibility: MutableSet<String> = mutableSetOf()) : SystemVariable
 
 @Serializable
-data class DetailedSystemVariable(override val name : String , @Serializable(AnySupportedTypeSerializer::class) override var value : Any, override var visibility : MutableSet<String>, override var mutability : MutableSet<String>) : SystemVariable
+data class DetailedSystemVariable(override val name : String , @Serializable(AnySupportedTypeSerializer::class) override var value : Any, override var visibility : MutableSet<String>, override var mutability : MutableSet<String>) : SystemVariable 
 
 @Serializable
 data class DetailedSubsystemVariable(override val name : String, @Serializable(AnySupportedTypeSerializer::class) override var value : Any, override val subsystemName : String, override var visibility: MutableSet<String>, override var mutability: MutableSet<String>) : SubsystemVariable

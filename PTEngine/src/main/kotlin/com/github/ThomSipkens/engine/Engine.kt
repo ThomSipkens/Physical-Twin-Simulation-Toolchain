@@ -172,8 +172,12 @@ class Engine() {
             val readUsecase = useCases.first()
             try {
                 val readState = State(readUsecase.protocols, readUsecase.system, readUsecase.settings)
-                val readCurrentState = mutableStateMapOf<String, String>()
-                updateCurrentState(readState, readCurrentState)
+                val readCurrentState = mutableStateMapOf<String, Variable>()
+                CoroutineScope(Dispatchers.Default).launch {
+                    mutex.withLock {
+                        updateCurrentState(readState, readCurrentState)
+                    }
+                }
                 val readJob = generateJob(readUsecase, readState, readCurrentState)
 
                 // Storing the information of the Emulator
@@ -207,8 +211,12 @@ class Engine() {
 
         try {
             val readState = State(readUsecase.protocols, readUsecase.system, readUsecase.settings)
-            val readCurrentState = mutableStateMapOf<String, String>()
-            updateCurrentState(readState, readCurrentState)
+            val readCurrentState = mutableStateMapOf<String, Variable>()
+            CoroutineScope(Dispatchers.Default).launch {
+                mutex.withLock {
+                    updateCurrentState(readState, readCurrentState)
+                }
+            }
             val readJob = generateJob(readUsecase, readState, readCurrentState)
 
             currentSession = Session(session.fileName, session.emulator, readUsecase, readState, readJob, readCurrentState)
@@ -238,19 +246,153 @@ class Engine() {
     }
 
     // Be sure to clear it when you restart
-    private fun updateCurrentState(state : State, currentState: SnapshotStateMap<String, String>) {
+    private fun updateCurrentState(state : State, currentState: SnapshotStateMap<String, Variable>) {
         val snapshot : Map<String, Variable> = state.getEnvironment()
 
-        snapshot.forEach {
-            if (it.value is SubsystemVariable) {
-                currentState["(${(it.value as SubsystemVariable).subsystemName}) " + it.key] = it.value.value.toString()
+        snapshot.forEach { (key, value) ->
+            if (value is SubsystemVariable) {
+                currentState["(${value.subsystemName}) " + key] = value
             } else {
-                currentState[it.key] = it.value.value.toString()
+                currentState[key] = value
             }
         }
     }
 
-    private fun generateJob(readUseCase : UseCaseComponent, readState : State, readCurrentState: SnapshotStateMap<String, String>) : Job {
+    fun makeVisible(varName : String, protocolName : String) {
+        val session = currentSession
+
+        if (session == null) {
+            Log.addToLog("[State-Edit] - Could not update visibility. No emulator has been loaded.", LogType.ERROR)
+            return
+        }
+
+        if (session.job.isActive) {
+            Log.addToLog("[State-Edit] - Could not update visibility. The emulator cannot be running during visibility updates.", LogType.WARNING)
+            return
+        }
+
+        CoroutineScope(Dispatchers.Default).launch {
+            mutex.withLock {
+                val result = session.state.makeVisible(varName, protocolName)
+
+                if (result == null) {
+                    Log.addToLog("[State-Edit] - Could not update visibility.", LogType.WARNING)
+                    return@launch
+                }
+
+                if (result) {
+                    Log.addToLog("[State-Edit] - Variable $varName was made visible to Protocol $protocolName.", LogType.INFO)
+                    updateCurrentState(session.state, session.currentState)
+                } else {
+                    Log.addToLog("[State-Edit] - Variable $varName was already visible to Protocol $protocolName", LogType.WARNING)
+                }
+            }
+        }
+
+    }
+
+    fun makeInvisible(varName : String, protocolName : String) {
+        val session = currentSession
+
+        if (session == null) {
+            Log.addToLog("[State-Edit] - Could not update visibility. No emulator has been loaded.", LogType.ERROR)
+            return
+        }
+
+        if (session.job.isActive) {
+            Log.addToLog("[State-Edit] - Could not update visibility. The emulator cannot be running during visibility updates.", LogType.WARNING)
+            return
+        }
+
+        CoroutineScope(Dispatchers.Default).launch {
+            mutex.withLock {
+                val result = session.state.makeInvisible(varName, protocolName)
+
+                if (result == null) {
+                    Log.addToLog("[State-Edit] - Could not update visibility.", LogType.WARNING)
+                    return@launch
+                }
+
+                if (result) {
+                    Log.addToLog("[State-Edit] - Variable $varName was made invisible to Protocol $protocolName.", LogType.INFO)
+                    updateCurrentState(session.state, session.currentState)
+
+                } else {
+                    Log.addToLog("[State-Edit] - Variable $varName was already invisible to Protocol $protocolName", LogType.WARNING)
+                }
+            }
+        }
+
+    }
+
+    fun makeMutable(varName : String, protocolName : String) {
+        val session = currentSession
+
+        if (session == null) {
+            Log.addToLog("[State-Edit] - Could not update mutability. No emulator has been loaded.", LogType.ERROR)
+            return
+        }
+
+        if (session.job.isActive) {
+            Log.addToLog("[State-Edit] - Could not update mutability. The emulator cannot be running during mutability updates.", LogType.WARNING)
+            return
+        }
+
+        CoroutineScope(Dispatchers.Default).launch {
+            mutex.withLock {
+                val result = session.state.makeMutable(varName, protocolName)
+
+                if (result == null) {
+                    Log.addToLog("[State-Edit] - Could not update mutability.", LogType.WARNING)
+                    return@launch
+                }
+
+                if (result) {
+                    Log.addToLog("[State-Edit] - Variable $varName was made mutable to Protocol $protocolName.", LogType.INFO)
+                    updateCurrentState(session.state, session.currentState)
+                } else {
+                    Log.addToLog("[State-Edit] - Variable $varName was already mutable to Protocol $protocolName", LogType.WARNING)
+                }
+            }
+        }
+
+
+
+    }
+
+    fun makeImmutable(varName : String, protocolName : String) {
+        val session = currentSession
+
+        if (session == null) {
+            Log.addToLog("[State-Edit] - Could not update mutability. No emulator has been loaded.", LogType.ERROR)
+            return
+        }
+
+        if (session.job.isActive) {
+            Log.addToLog("[State-Edit] - Could not update mutability. The emulator cannot be running during mutability updates.", LogType.WARNING)
+            return
+        }
+
+        CoroutineScope(Dispatchers.Default).launch {
+            mutex.withLock {
+                val result = session.state.makeImmutable(varName, protocolName)
+
+                if (result == null) {
+                    Log.addToLog("[State-Edit] - Could not update mutability.", LogType.WARNING)
+                    return@launch
+                }
+
+                if (result) {
+                    Log.addToLog("[State-Edit] - Variable $varName was made immutable to Protocol $protocolName.", LogType.INFO)
+                    updateCurrentState(session.state, session.currentState)
+                } else {
+                    Log.addToLog("[State-Edit] - Variable $varName was already immutable to Protocol $protocolName", LogType.WARNING)
+                }
+            }
+        }
+    }
+
+    private fun generateJob(readUseCase : UseCaseComponent, readState : State, readCurrentState: SnapshotStateMap<String, Variable>) : Job {
         with(readUseCase) {
             val scope = CoroutineScope(Dispatchers.Default)
             return scope.launch(start = CoroutineStart.LAZY) {
@@ -259,11 +401,10 @@ class Engine() {
                 val localState = readState
                 val localCurrentState = readCurrentState
 
-                updateCurrentState(localState, localCurrentState)
-
                 while(isActive) {
                     mutex.withLock {
                         try {
+                            updateCurrentState(localState, localCurrentState)
                             val updateStash = mutableListOf<StashedUpdate>()
                             for (syst in system.subSystems) {
                                 for (rule in syst.rules.rules) {
@@ -377,17 +518,25 @@ class Engine() {
                         return@withLock
                     }
 
-                    var newValue : Any? = null
+                    var newValue: Any? = null
 
                     if (isUnsigned(currentValue) || currentValue is Number) {
                         val longValue = value.toLongOrNull() ?: value.toDoubleOrNull()
 
                         if (longValue == null) {
-                            Log.addToLog("[State-Edit] - Could not update $varName. The inserted value ($value) could not be converted to match the type of the variable.", LogType.ERROR)
+                            Log.addToLog(
+                                "[State-Edit] - Could not update $varName. The inserted value ($value) could not be converted to match the type of the variable.",
+                                LogType.ERROR
+                            )
                             return@withLock
                         }
 
-                        newValue = convertNumberTypes(currentValue, longValue, false, session.usecase.settings.overflowSettings)
+                        newValue = convertNumberTypes(
+                            currentValue,
+                            longValue,
+                            false,
+                            session.usecase.settings.overflowSettings
+                        )
                         if (newValue is ErrorObject) {
                             return@withLock
                         }
@@ -408,7 +557,10 @@ class Engine() {
                         }
 
                         if (boolValue == null) {
-                            Log.addToLog("[State-Edit] - Could not update $varName. The inserted value ($value) could not be converted to match type Boolean.", LogType.ERROR)
+                            Log.addToLog(
+                                "[State-Edit] - Could not update $varName. The inserted value ($value) could not be converted to match type Boolean.",
+                                LogType.ERROR
+                            )
                             return@withLock
                         }
 
@@ -416,32 +568,45 @@ class Engine() {
                     } else if (currentValue is Char) {
                         val charValue = value.toCharArray()
                         if (charValue.isEmpty()) {
-                            Log.addToLog("[State-Edit] - Could not update $varName. The inserted value ($value) could not be converted into type Char because it was empty.", LogType.ERROR)
+                            Log.addToLog(
+                                "[State-Edit] - Could not update $varName. The inserted value ($value) could not be converted into type Char because it was empty.",
+                                LogType.ERROR
+                            )
                             return@withLock
                         }
                         newValue = charValue[0]
 
                         if (charValue.size > 1) {
-                            Log.addToLog("[State-Edit] - Variable $varName is planned to be updated to a Char, but the inserted value was greater than one character. Only the first character will be captured.",
-                                LogType.WARNING)
+                            Log.addToLog(
+                                "[State-Edit] - Variable $varName is planned to be updated to a Char, but the inserted value was greater than one character. Only the first character will be captured.",
+                                LogType.WARNING
+                            )
                         }
                     } else if (currentValue is String) {
                         newValue = value
                     } else {
                         // Technically impossible to reach if the supported types don't change.
-                        Log.addToLog("[State-Edit] - Could not update $varName. The inserted value ($value) could not be converted to match the type of the variable.", LogType.ERROR)
+                        Log.addToLog(
+                            "[State-Edit] - Could not update $varName. The inserted value ($value) could not be converted to match the type of the variable.",
+                            LogType.ERROR
+                        )
                         return@withLock
                     }
 
                     if (currentValue == newValue) {
-                        Log.addToLog("[State-Edit] - Could not update $varName. The inserted value ($value) is equal or will evaluate to an equal value.",
-                            LogType.WARNING)
+                        Log.addToLog(
+                            "[State-Edit] - Could not update $varName. The inserted value ($value) is equal or will evaluate to an equal value.",
+                            LogType.WARNING
+                        )
                         return@withLock
                     }
 
                     session.state.setValue(varName, newValue, "", preserveType = true, ignoreScope = true)
                     updateCurrentState(session.state, session.currentState)
                 }
+
+
+
             } catch (e: Exception) {
                 Log.addToLog(e.printStackTrace().toString(), LogType.ERROR)
             }

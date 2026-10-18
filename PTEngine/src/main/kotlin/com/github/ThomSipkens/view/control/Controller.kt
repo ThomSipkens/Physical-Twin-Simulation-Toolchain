@@ -90,6 +90,22 @@ class Controller {
         engine.updateVariable(varName, value)
     }
 
+    fun makeVisible(varName : String, protocolName : String) {
+        engine.makeVisible(varName, protocolName)
+    }
+
+    fun makeInvisible(varName : String, protocolName : String) {
+        engine.makeInvisible(varName, protocolName)
+    }
+
+    fun makeMutable(varName : String, protocolName : String) {
+        engine.makeMutable(varName, protocolName)
+    }
+
+    fun makeImmutable(varName : String, protocolName : String) {
+        engine.makeImmutable(varName, protocolName)
+    }
+
     fun getFormattedModel() : List<String> {
         val emulator = currentEmulator
         val useCaseName = currentUseCase
