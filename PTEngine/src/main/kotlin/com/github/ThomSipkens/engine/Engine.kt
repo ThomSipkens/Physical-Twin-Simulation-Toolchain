@@ -507,7 +507,7 @@ class Engine() {
 
     }
 
-    fun updateCooldown(varname: String, cooldown: Long) {
+    fun updateCooldown(varname: String, cooldown: String) {
         val session = currentSession
 
         if (session == null) {
@@ -515,9 +515,19 @@ class Engine() {
             return
         }
 
-        CoroutineScope(Dispatchers.Default + session.job).launch {
+        val longCooldown = cooldown.toLongOrNull() ?: run {
+            Log.addToLog("[State-Edit] - Could not update cooldown of $varname. The inserted cooldown (${cooldown}) could not be transformed into a Long.", LogType.ERROR)
+            return
+        }
+
+        if (session.job.isActive) {
+            Log.addToLog("[State-Edit] - Could not update cooldown of $varname. The emulator cannot be running during cooldown updates.", LogType.WARNING)
+            return
+        }
+
+        CoroutineScope(Dispatchers.Default).launch {
             mutex.withLock {
-                session.state.setCooldown(varname, cooldown)
+                session.state.setCooldown(varname, longCooldown)
                 updateCurrentState(session.state, session.currentState)
             }
         }
@@ -536,7 +546,7 @@ class Engine() {
             return
         }
 
-        CoroutineScope(Dispatchers.Default + session.job).launch {
+        CoroutineScope(Dispatchers.Default).launch {
             try {
                 mutex.withLock {
                     val currentValue = session.state.getValue(varName, "", true)
@@ -782,32 +792,37 @@ class Engine() {
 
                     while(isActive) {
                         var currentValue : Any? = null
+                        var skip = false
+
                         mutex.withLock {
-                            val isVisible = state.isVisible(variable.key, protocol.name) ?: run {
+                            val isVisible = state.isVisible(variable.key, protocol.name)
+
+                            if (isVisible == null) {
                                 Log.addToLog("[Client-Receive] - Skipped update for unknown variable ${variable.key} or unknown protocol ${protocol.name}", LogType.MQTT)
-                                delay(variable.value.cooldown.milliseconds)
-                                continue
-                            }
-                            if (isVisible) {
-                                currentValue = state.getValue(variable.key, " ", true)
+                                skip = true
                             } else {
-                                delay(variable.value.cooldown.milliseconds)
-                                continue
+                                if (isVisible) {
+                                    currentValue = state.getValue(variable.key, " ", true)
+                                } else {
+                                    skip = true
+                                }
                             }
                         }
 
-                        if (currentValue == null) {
-                            Log.addToLog("[Client-Receive] - Skipped update for variable ${variable.key} to protocol ${protocol.name}.", LogType.MQTT)
-                            delay(variable.value.cooldown.milliseconds)
-                            continue
-                        }
+                        if (!skip) {
+                            if (currentValue == null) {
+                                Log.addToLog("[Client-Receive] - Skipped update for variable ${variable.key} to protocol ${protocol.name}.", LogType.MQTT)
+                                delay(variable.value.cooldown.milliseconds)
+                                continue
+                            }
 
-                        val topic = TOPIC + "/out/" + variable.key
-                        client.publishWith()
-                            .topic(topic)
-                            .payload(currentValue.toString().toByteArray())
-                            .send()
-                        Log.addToLog("[Client-Send] - Sent on $topic: ${currentValue}", LogType.MQTT)
+                            val topic = TOPIC + "/out/" + variable.key
+                            client.publishWith()
+                                .topic(topic)
+                                .payload(currentValue.toString().toByteArray())
+                                .send()
+                            Log.addToLog("[Client-Send] - Sent on $topic: ${currentValue}", LogType.MQTT)
+                        }
 
                         delay(variable.value.cooldown.milliseconds)
                     }

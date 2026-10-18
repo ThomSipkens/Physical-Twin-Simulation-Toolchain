@@ -5,19 +5,27 @@ import androidx.compose.foundation.TooltipArea
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.text.BasicTextField
+import androidx.compose.foundation.text.KeyboardActions
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.DropdownMenu
 import androidx.compose.material.DropdownMenuItem
 import androidx.compose.material.Icon
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.dp
 import com.github.ThomSipkens.system.variables.Variable
 import com.github.ThomSipkens.view.control.Controller
@@ -29,14 +37,16 @@ import com.github.ThomSipkens.view.modifiers.tooltipComposable
 
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
-fun stateVariableSettingsComposable(controller : Controller, variable : Variable, modifier: Modifier) {
+fun stateVariableSettingsComposable(controller : Controller, variable : Variable, modifierButton : Modifier, modifierCooldown : Modifier) {
     var expandedVisibility by remember { mutableStateOf(false) }
     var expandedMutability by remember { mutableStateOf(false) }
+    var currentValue by remember { mutableStateOf(variable.cooldown.toString()) }
+    val focusManager = LocalFocusManager.current
 
     Box {
         TooltipArea(tooltip = { tooltipComposable("Edit visibility of ${variable.name}") }) {
             iconButtonComposable(
-                modifier = modifier.size(24.dp).background(canvasColor, shape = CircleShape).border(0.5.dp, Color.Gray, shape = CircleShape),
+                modifier = modifierButton.size(24.dp).background(canvasColor, shape = CircleShape).border(0.5.dp, Color.Gray, shape = CircleShape),
                 onClick = {
                     expandedVisibility = true
                 }) {
@@ -69,7 +79,7 @@ fun stateVariableSettingsComposable(controller : Controller, variable : Variable
     Box {
         TooltipArea(tooltip = { tooltipComposable("Edit mutability of ${variable.name}") }) {
             iconButtonComposable(
-                modifier = modifier.size(24.dp).background(canvasColor, shape = CircleShape).border(0.5.dp, Color.Gray, shape = CircleShape),
+                modifier = modifierButton.size(24.dp).background(canvasColor, shape = CircleShape).border(0.5.dp, Color.Gray, shape = CircleShape),
                 onClick = {
                     expandedMutability = true
                 }) {
@@ -99,8 +109,18 @@ fun stateVariableSettingsComposable(controller : Controller, variable : Variable
         }
     }
 
+    LaunchedEffect(variable.cooldown) {
+        currentValue = variable.cooldown.toString()
+    }
 
-
-
-
+    BasicTextField(value = currentValue, onValueChange = { currentValue = it }, singleLine = true, modifier = modifierCooldown.border(0.2.dp, Color.Gray).padding(start = 2.dp).onFocusChanged {
+        if (!it.isFocused) {
+            currentValue = variable.cooldown.toString()
+        }
+    },
+        keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
+        keyboardActions = KeyboardActions(onDone = {
+            controller.updateCooldown(variable.name, currentValue)
+            focusManager.clearFocus()
+        }))
 }

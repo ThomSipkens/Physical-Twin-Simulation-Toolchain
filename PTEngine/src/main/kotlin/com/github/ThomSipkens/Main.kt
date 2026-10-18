@@ -32,7 +32,7 @@ import java.awt.Dimension
 fun main() = application {
     val windowState = rememberWindowState(size = DpSize(900.dp, 600.dp))
     Window(onCloseRequest = ::exitApplication, title = "Physical Twin Emulator", state = windowState) {
-        window.minimumSize = Dimension(900, 600)
+        window.minimumSize = Dimension(1350, 900)
 
         bootView()
     }
