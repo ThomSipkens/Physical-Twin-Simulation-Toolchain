@@ -421,10 +421,10 @@ class Engine() {
                                         updateCurrentState(localState, localCurrentState)
                                         val updateStash = mutableListOf<StashedUpdate>()
                                         val ruleCond = compute(rule.condition.condition, localState)
-
+                                        
                                         if (ruleCond == null) {
                                             Log.addToLog("[Update Rule] - Skipped a Rule because of an error.", LogType.WARNING)
-                                            continue
+                                            return@withLock
                                         }
 
                                         if (ruleCond) {
