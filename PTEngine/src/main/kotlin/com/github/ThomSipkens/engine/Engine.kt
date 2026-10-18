@@ -392,6 +392,17 @@ class Engine() {
         }
     }
 
+    fun getProtocolNames() : Set<String> {
+        val session = currentSession
+
+        if (session == null) {
+            Log.addToLog("[State-Edit] - Could not get protocol names. No emulator has been loaded.", LogType.ERROR)
+            return setOf()
+        }
+
+        return session.state.getProtocolNames()
+    }
+
     private fun generateJob(readUseCase : UseCaseComponent, readState : State, readCurrentState: SnapshotStateMap<String, Variable>) : Job {
         with(readUseCase) {
             val scope = CoroutineScope(Dispatchers.Default)

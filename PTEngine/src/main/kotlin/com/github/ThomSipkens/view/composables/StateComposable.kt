@@ -36,16 +36,19 @@ fun stateComposable(controller: Controller, modifier: Modifier = Modifier) {
                 textComposable("State", style = MaterialTheme.typography.subtitle1)
             }
 
-            SelectionContainer(modifier = modifier.padding(16.dp).fillMaxHeight()) {
-                LazyColumn {
-                    val currentState = controller.currentState
+            LazyColumn(modifier = Modifier.padding(16.dp).fillMaxHeight()) {
+                val currentState = controller.currentState
 
-                    if (currentState != null) {
-                        items(currentState.toList()) {
-                            Row(modifier = Modifier.fillMaxWidth()) {
-                                Text(it.first + ": ", modifier = Modifier.weight(1f).padding(2.dp))
-                                stateValueComposable(controller, it.first, it.second.value.toString(), modifier = Modifier.weight(1f).padding(2.dp))
+                if (currentState != null) {
+                    items(currentState.toList()) {
+                        Row(modifier = Modifier.fillMaxWidth()) {
+                            SelectionContainer(modifier = Modifier.weight(2f)) {
+                                Row {
+                                    Text(it.first + ": ", modifier = Modifier.weight(1f).padding(2.dp))
+                                    stateValueComposable(controller, it.first, it.second.value.toString(), modifier = Modifier.weight(1f).padding(2.dp))
+                                }
                             }
+                            stateVariableSettingsComposable(controller, it.second, modifier = Modifier.weight(1f).padding(1.dp))
                         }
                     }
                 }

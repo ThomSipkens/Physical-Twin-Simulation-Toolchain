@@ -106,6 +106,10 @@ class Controller {
         engine.makeImmutable(varName, protocolName)
     }
 
+    fun getProtocolNames() : Set<String> {
+        return engine.getProtocolNames()
+    }
+
     fun getFormattedModel() : List<String> {
         val emulator = currentEmulator
         val useCaseName = currentUseCase

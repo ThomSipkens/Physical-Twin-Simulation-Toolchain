@@ -121,6 +121,10 @@ class State(val protocols : List<ProtocolComponent>, val system : SystemComponen
         return snapshot
     }
 
+    fun getProtocolNames() : Set<String> {
+        return protocolNames.keys.toSet()
+    }
+
     fun isInEnvironment(name : String) : Boolean {
         return environment.containsKey(name)
     }
