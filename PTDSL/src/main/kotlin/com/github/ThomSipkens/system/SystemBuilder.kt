@@ -8,6 +8,7 @@ import java.lang.Exception
 
 sealed interface System {
     fun subsystem(name : String, init : Subsystem.() -> Unit)
+    fun s(vararg elements: String): MutableSet<String>
     fun systemVar(name : String, value : Any, visible : Boolean = true, mutable : Boolean = false, cooldown : Long = 5000L)
     fun systemVar(name : String, value : Any, visibility : MutableSet<String>, mutability : MutableSet<String>, cooldown : Long = 5000L)
     fun systemByteVar(name : String, value : Byte, visible : Boolean = true, mutable : Boolean = false, cooldown : Long = 5000L)
@@ -56,6 +57,8 @@ internal class SystemBuilder : System {
         subSystemBuilder.init()
         subsystemBuilders.add(subSystemBuilder)
     }
+
+    override fun s(vararg elements: String): MutableSet<String> = mutableSetOf(*elements)
 
     override fun systemVar(name: String, value: Any, visible: Boolean, mutable: Boolean, cooldown : Long) {
         if (isDefined(name)) {
