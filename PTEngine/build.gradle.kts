@@ -28,6 +28,8 @@ dependencies {
     implementation("io.ktor:ktor-client-core:3.5.0")
     implementation("io.ktor:ktor-client-cio:3.5.0")
 
+    implementation("io.socket:socket.io-client:2.1.1")
+
     implementation(compose.desktop.currentOs)
     implementation("org.jetbrains.compose.material:material-icons-extended:1.7.3")
 

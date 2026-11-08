@@ -58,6 +58,8 @@ fun evaluateCondition(value : Any, targetValue : Any, typeSensitive : Boolean, o
                             value is Long && targetValue is Long -> return value >= targetValue
                             value is Byte && targetValue is Byte -> return value >= targetValue
                             value is Short && targetValue is Short -> return value >= targetValue
+                            value is Double && targetValue is Double -> return value >= targetValue
+                            value is Float && targetValue is Float -> return value >= targetValue
                         }
                     }
                     value is String -> {

@@ -2,7 +2,9 @@ package com.github.ThomSipkens.view.formatting
 
 import com.github.ThomSipkens.emulator.usecase.UseCaseComponent
 import com.github.ThomSipkens.protocols.MQTTComponent
+import com.github.ThomSipkens.protocols.SocketIOComponent
 import com.github.ThomSipkens.protocols.WebSocketComponent
+import com.github.ThomSipkens.protocols.websockets.SocketIOProtocol
 import com.github.ThomSipkens.system.rules.actions.ConditionAction
 import com.github.ThomSipkens.system.rules.actions.ConditionExpressionExpression
 import com.github.ThomSipkens.system.rules.actions.ConditionStringExpression
@@ -49,6 +51,11 @@ fun formatModel(useCase : UseCaseComponent) : List<String>{
                 }
                 is WebSocketComponent -> {
                     formattedList.add("WebSocket Protocol '${it.name}':")
+                    formattedList.add("   - URL:  ${it.url}")
+                    formattedList.add(" ")
+                }
+                is SocketIOComponent -> {
+                    formattedList.add("SocketIO Protocol '${it.name}':")
                     formattedList.add("   - URL:  ${it.url}")
                     formattedList.add(" ")
                 }

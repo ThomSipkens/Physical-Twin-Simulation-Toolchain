@@ -41,6 +41,10 @@ object Log {
                 println("$PURPLE[WEBSOCKET] $message$ENDCOLOR")
                 privateFlowProtocol.tryEmit("$time [WEBSOCKET] $message")
             }
+            LogType.SOCKETIO -> {
+                println("$PURPLE[SOCKETIO] $message$ENDCOLOR")
+                privateFlowProtocol.tryEmit("$time [SOCKETIO] $message")
+            }
         }
     }
 

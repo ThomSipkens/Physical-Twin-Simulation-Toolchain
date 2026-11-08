@@ -14,6 +14,7 @@ import com.github.ThomSipkens.engine.util.isAcceptableType
 import com.github.ThomSipkens.protocols.MQTTComponent
 import com.github.ThomSipkens.protocols.ProtocolComponent
 import com.github.ThomSipkens.protocols.ProtocolType
+import com.github.ThomSipkens.protocols.SocketIOComponent
 import com.github.ThomSipkens.protocols.WebSocketComponent
 import com.github.ThomSipkens.system.variables.DetailedSubsystemVariable
 import com.github.ThomSipkens.system.variables.DetailedSystemVariable
@@ -35,6 +36,7 @@ class State(val protocols : List<ProtocolComponent>, val system : SystemComponen
             when (protocol) {
                 is MQTTComponent -> protocolNames[protocol.name] = ProtocolType.MQTT
                 is WebSocketComponent -> protocolNames[protocol.name] = ProtocolType.WEBSOCKET
+                is SocketIOComponent -> protocolNames[protocol.name] = ProtocolType.SOCKETIO
             }
         }
 

@@ -17,15 +17,19 @@ import com.github.ThomSipkens.engine.state.State
 import com.github.ThomSipkens.engine.state.convertNumberTypes
 import com.github.ThomSipkens.engine.util.ErrorObject
 import com.github.ThomSipkens.engine.util.PTException
+import com.github.ThomSipkens.engine.util.isAcceptableType
 import com.github.ThomSipkens.engine.util.isUnsigned
 import com.github.ThomSipkens.system.variables.Variable
 import com.github.ThomSipkens.system.variables.SubsystemVariable
 import com.github.ThomSipkens.protocols.MQTTComponent
+import com.github.ThomSipkens.protocols.SocketIOComponent
 import com.github.ThomSipkens.protocols.WebSocketComponent
 import com.github.ThomSipkens.system.rules.actions.ConditionAction
 import com.github.ThomSipkens.system.rules.actions.ExpressionAction
 import com.hivemq.client.mqtt.mqtt3.Mqtt3Client
-import com.hivemq.client.mqtt.mqtt3.message.publish.Mqtt3Publish
+
+import io.socket.client.IO
+import io.socket.client.Socket
 
 import io.ktor.server.engine.*
 import io.ktor.server.cio.CIO as ServerCIO
@@ -54,6 +58,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.serialization.json.Json
+import sun.rmi.transport.DGCAckHandler.received
 import java.io.File
 import java.nio.charset.StandardCharsets
 import java.util.concurrent.ConcurrentHashMap
@@ -421,7 +426,7 @@ class Engine() {
                                         updateCurrentState(localState, localCurrentState)
                                         val updateStash = mutableListOf<StashedUpdate>()
                                         val ruleCond = compute(rule.condition.condition, localState)
-                                        
+
                                         if (ruleCond == null) {
                                             Log.addToLog("[Update Rule] - Skipped a Rule because of an error.", LogType.WARNING)
                                             return@withLock
@@ -686,6 +691,9 @@ class Engine() {
                         startWebsocketServer(it, readSession)
                         startWebsocketClient(it, readSession)
                     }
+                    is SocketIOComponent -> {
+                        startSocketIOClient(it, readSession)
+                    }
                 }
             }
         }
@@ -702,6 +710,9 @@ class Engine() {
                     is WebSocketComponent -> {
                         startWebsocketServer(it, session)
                         startWebsocketClient(it, session)
+                    }
+                    is SocketIOComponent -> {
+                        startSocketIOClient(it, session)
                     }
                 }
             }
@@ -913,7 +924,7 @@ class Engine() {
                                 }
                                     if (!skip) {
                                         if (currentValue == null) {
-                                            Log.addToLog("[Client-Receive] - Skipped update for variable ${variable.key} to protocol ${protocol.name}.", LogType.MQTT)
+                                            Log.addToLog("[Client-Receive] - Skipped update for variable ${variable.key} to protocol ${protocol.name}.", LogType.WEBSOCKET)
                                         } else {
                                             val payload = "[${currentValue::class.simpleName}] ${variable.key} : ${currentValue}"
                                             send(Frame.Text(payload))
@@ -940,6 +951,113 @@ class Engine() {
             } finally {
                 client.close()
                 Log.addToLog("[Client] - Disconnected.", LogType.WEBSOCKET)
+            }
+        }
+    }
+
+    private fun startSocketIOClient(protocol : SocketIOComponent, session : Session) {
+        val scope = CoroutineScope(Dispatchers.IO + session.job)
+        scope.launch {
+            val state = session.state
+
+            val options = IO.Options.builder().build()
+            val socket = IO.socket(protocol.url, options)
+
+            socket.on(Socket.EVENT_CONNECT) {
+                Log.addToLog("[Client] - Connected successfully to ${protocol.url}.", LogType.SOCKETIO)
+            }
+
+            socket.on(Socket.EVENT_CONNECT_ERROR) { args ->
+
+                Log.addToLog("[Connection] Connection of client to server failed.", LogType.SOCKETIO)
+            }
+
+            socket.on("inputUpdate") { args ->
+                val payload = args[0] as String
+                Log.addToLog("[Client-Receive] - Received from Server: $payload", LogType.SOCKETIO)
+
+                val received = payload.split(':')
+                if (received.size == 2) {
+                    val variable = received[0]
+                    val value = received[1]
+
+                    if (!session.state.isInEnvironment(variable)) {
+                        Log.addToLog("[Client-receive] - Received a message with an unknown variable name ($variable). Update skipped.", LogType.SOCKETIO)
+                        return@on
+                    }
+
+                    if (!isAcceptableType(value)) {
+                        Log.addToLog("[Client-receive] - Received a message with an unacceptable variable type (${value::class.simpleName}). Update skipped.", LogType.SOCKETIO)
+                        return@on
+                    }
+
+                    session.state.setValue(variable, value, " ", true, true)
+                } else {
+                    Log.addToLog("[Client-Receive] - Recevied a message in an incorrect format '$payload'. It should be 'varName:value'.", LogType.SOCKETIO)
+                }
+            }
+
+            socket.connect()
+
+            try {
+                var environment = mapOf<String, Variable>()
+                mutex.withLock {
+                    environment = state.getEnvironment()
+                }
+
+                for (variable in environment) {
+                    launch(Dispatchers.Default) {
+                        while (isActive) {
+
+                            if (!socket.connected()) {
+                                delay(1000.milliseconds)
+                                continue
+                            }
+
+                            var currentValue : Any? = null
+                            var skip = false
+
+                            mutex.withLock {
+                                val isVisible = state.isVisible(variable.key, protocol.name)
+
+                                if (isVisible == null) {
+                                    Log.addToLog(
+                                        "[Client-Receive] - Skipped update for unknown variable ${variable.key} or unknown protocol ${protocol.name}",
+                                        LogType.SOCKETIO
+                                    )
+                                    skip = true
+                                } else {
+                                    if (isVisible) {
+                                        currentValue = state.getValue(variable.key, " ", true)
+                                    } else {
+                                        skip = true
+                                    }
+                                }
+                            }
+                            if (!skip) {
+                                if (currentValue == null) {
+                                    Log.addToLog("[Client-Receive] - Skipped update for variable ${variable.key} to protocol ${protocol.name}.", LogType.SOCKETIO)
+                                } else {
+                                    val payload = "${variable.key}:${currentValue}"
+
+                                    socket.emit(protocol.outputEvent, payload)
+
+                                    Log.addToLog("[Client-Send] - Sent on ${protocol.url} : $payload", LogType.SOCKETIO)
+                                }
+                            }
+
+                            delay(variable.value.cooldown.milliseconds)
+                        }
+                    }
+                }
+
+                kotlinx.coroutines.awaitCancellation()
+
+            } catch (e: Exception) {
+                Log.addToLog("[Client] - Critical Error : ${e.localizedMessage}", LogType.SOCKETIO)
+            } finally {
+                socket.disconnect()
+                Log.addToLog("[Client] - Disconnected.", LogType.SOCKETIO)
             }
         }
     }

@@ -14,3 +14,6 @@ data class MQTTComponent(override val name : String, val broker : BrokerComponen
 
 @Serializable
 data class WebSocketComponent(override val name : String, val url : String, val port : Int) : ProtocolComponent
+
+@Serializable
+data class SocketIOComponent(override val name : String, val url : String, val port : Int, val inputEvent : String, val outputEvent : String) : ProtocolComponent
