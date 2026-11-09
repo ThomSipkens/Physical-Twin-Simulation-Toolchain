@@ -40,9 +40,12 @@ fun stringToAcceptableType(var1 : String, expectedType : KClass<*>? = null) : An
             Float::class -> var1.toFloatOrNull()?.run { return this }
             Double::class -> var1.toDoubleOrNull()?.run { return this }
             Boolean::class -> {
-                // We do not change 0 or 1 into false or true. We assume it is more likely that the type is a number.
                 if (var1.equals("true", ignoreCase = true)) return true
                 if (var1.equals("false", ignoreCase = true)) return false
+                if (var1.equals("1", ignoreCase = true)) return true
+                if (var1.equals("0", ignoreCase = true)) return false
+                if (var1.equals("1.0", ignoreCase = true)) return true
+                if (var1.equals("0.0", ignoreCase = true)) return false
             }
             Char::class -> if (var1.length == 1) return var1.first()
             String::class -> return var1

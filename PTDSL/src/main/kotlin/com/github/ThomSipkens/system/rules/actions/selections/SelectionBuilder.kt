@@ -14,65 +14,65 @@ import com.github.ThomSipkens.system.rules.conditions.DefaultCondition
 
 @DSLTag
 sealed interface Selection : RuleOperations {
-    fun update(varName : String, value : Expression, weight: Double, preserveType : Boolean = true)
-    fun update(varName : String, value : Condition, weight: Double, preserveType : Boolean = true)
-    fun update(varName : String, value : Var, weight: Double, preserveType : Boolean = true)
-    fun update(varName : String, value : Number, weight: Double, preserveType : Boolean = true)
-    fun update(varName : String, value : UByte, weight: Double, preserveType : Boolean = true)
-    fun update(varName : String, value : UShort, weight: Double, preserveType : Boolean = true)
-    fun update(varName : String, value : UInt, weight: Double, preserveType : Boolean = true)
-    fun update(varName : String, value : ULong, weight: Double, preserveType : Boolean = true)
-    fun update(varName : String, value : String, weight: Double, preserveType : Boolean = true)
-    fun update(varName : String, value : Char, weight: Double, preserveType : Boolean = true)
-    fun update(varName : String, value : Boolean, weight: Double, preserveType : Boolean = true)
+    fun update(varName : String, value : Expression, weight: Double)
+    fun update(varName : String, value : Condition, weight: Double)
+    fun update(varName : String, value : Var, weight: Double)
+    fun update(varName : String, value : Number, weight: Double)
+    fun update(varName : String, value : UByte, weight: Double)
+    fun update(varName : String, value : UShort, weight: Double)
+    fun update(varName : String, value : UInt, weight: Double)
+    fun update(varName : String, value : ULong, weight: Double)
+    fun update(varName : String, value : String, weight: Double)
+    fun update(varName : String, value : Char, weight: Double)
+    fun update(varName : String, value : Boolean, weight: Double)
 }
 
 internal class SelectionBuilder(val range : IntRange, val seed : Long?, override val subsystemName: String) : Selection {
     private val options = mutableListOf<Action>()
 
-    override fun update(varName : String, value : Expression, weight : Double, preserveType : Boolean) {
-        options.add(ExpressionAction(varName, value, preserveType, weight))
+    override fun update(varName : String, value : Expression, weight : Double) {
+        options.add(ExpressionAction(varName, value, weight))
     }
 
-    override fun update(varName : String, value : Condition, weight : Double, preserveType : Boolean) {
-        options.add(ConditionAction(varName, value, preserveType, weight))
+    override fun update(varName : String, value : Condition, weight : Double) {
+        options.add(ConditionAction(varName, value, weight))
     }
 
-    override fun update(varName : String, value : Var, weight : Double, preserveType : Boolean) {
-        update(varName, VariableExpression(value, subsystemName), weight, preserveType)
+    override fun update(varName : String, value : Var, weight : Double) {
+        update(varName, VariableExpression(value, subsystemName), weight)
     }
 
-    override fun update(varName : String, value : Number, weight : Double, preserveType : Boolean) {
-        update(varName, DefaultExpression(value), weight, preserveType)
+    override fun update(varName : String, value : Number, weight : Double) {
+        update(varName, DefaultExpression(value), weight)
     }
 
-    override fun update(varName : String, value : UByte, weight : Double, preserveType : Boolean) {
-        update(varName, DefaultExpression(value), weight, preserveType)
+    override fun update(varName : String, value : UByte, weight : Double) {
+        update(varName, DefaultExpression(value), weight)
     }
 
-    override fun update(varName : String, value : UShort, weight : Double, preserveType : Boolean) {
-        update(varName, DefaultExpression(value), weight, preserveType)
+    override fun update(varName : String, value : UShort, weight : Double) {
+        update(varName, DefaultExpression(value), weight)
     }
 
-    override fun update(varName : String, value : UInt, weight : Double, preserveType : Boolean) {
-        update(varName, DefaultExpression(value), weight, preserveType)
+    override fun update(varName : String, value : UInt, weight : Double) {
+        update(varName, DefaultExpression(value), weight)
     }
 
-    override fun update(varName : String, value : ULong, weight : Double, preserveType : Boolean) {
-        update(varName, DefaultExpression(value), weight, preserveType)
+    override fun update(varName : String, value : ULong, weight : Double) {
+        update(varName, DefaultExpression(value), weight)
     }
 
-    override fun update(varName : String, value : String, weight : Double, preserveType : Boolean) {
-        update(varName, DefaultExpression(value), weight, preserveType)
+    override fun update(varName : String, value : String, weight : Double) {
+        update(varName, DefaultExpression(value), weight)
     }
 
-    override fun update(varName : String, value : Char, weight : Double, preserveType : Boolean) {
-        update(varName, DefaultExpression(value), weight, preserveType)
+    override fun update(varName : String, value : Char, weight : Double) {
+        update(varName, DefaultExpression(value), weight)
     }
 
     // Here we pick Condition, because Expressions cannot be a boolean.
-    override fun update(varName : String, value : Boolean, weight : Double, preserveType : Boolean) {
-        update(varName, DefaultCondition(value), weight, preserveType)
+    override fun update(varName : String, value : Boolean, weight : Double) {
+        update(varName, DefaultCondition(value), weight)
     }
 
     fun build() : SelectionComponent {

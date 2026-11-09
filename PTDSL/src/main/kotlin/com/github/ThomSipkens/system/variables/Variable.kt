@@ -11,6 +11,7 @@ sealed interface Variable {
     var visibility : MutableSet<String>
     var mutability: MutableSet<String>
     var cooldown : Long
+    var preserveType : Boolean
 }
 
 @Serializable
@@ -21,13 +22,13 @@ sealed interface SubsystemVariable : Variable {
 }
 
 @Serializable
-data class SimplifiedSystemVariable(override val name : String, @Serializable(AnySupportedTypeSerializer::class) override var value : Any, var visible : Boolean, var mutable : Boolean, override var mutability: MutableSet<String> = mutableSetOf(), override var visibility: MutableSet<String> = mutableSetOf(), override var cooldown : Long) : SystemVariable
+data class SimplifiedSystemVariable(override val name : String, @Serializable(AnySupportedTypeSerializer::class) override var value : Any, var visible : Boolean, var mutable : Boolean, override var mutability: MutableSet<String> = mutableSetOf(), override var visibility: MutableSet<String> = mutableSetOf(), override var cooldown : Long, override var preserveType: Boolean) : SystemVariable
 
 @Serializable
-data class DetailedSystemVariable(override val name : String , @Serializable(AnySupportedTypeSerializer::class) override var value : Any, override var visibility : MutableSet<String>, override var mutability : MutableSet<String>, override var cooldown : Long) : SystemVariable
+data class DetailedSystemVariable(override val name : String , @Serializable(AnySupportedTypeSerializer::class) override var value : Any, override var visibility : MutableSet<String>, override var mutability : MutableSet<String>, override var cooldown : Long, override var preserveType: Boolean) : SystemVariable
 
 @Serializable
-data class DetailedSubsystemVariable(override val name : String, @Serializable(AnySupportedTypeSerializer::class) override var value : Any, override val subsystemName : String, override var visibility: MutableSet<String>, override var mutability: MutableSet<String>, override var cooldown : Long) : SubsystemVariable
+data class DetailedSubsystemVariable(override val name : String, @Serializable(AnySupportedTypeSerializer::class) override var value : Any, override val subsystemName : String, override var visibility: MutableSet<String>, override var mutability: MutableSet<String>, override var cooldown : Long, override var preserveType: Boolean) : SubsystemVariable
 
 @Serializable
-data class SimplifiedSubsystemVariable(override val name : String, @Serializable(AnySupportedTypeSerializer::class) override var value : Any, override val subsystemName : String, var visible: Boolean, var mutable: Boolean, override var visibility: MutableSet<String> = mutableSetOf(), override var mutability: MutableSet<String> = mutableSetOf(), override var cooldown : Long) : SubsystemVariable
+data class SimplifiedSubsystemVariable(override val name : String, @Serializable(AnySupportedTypeSerializer::class) override var value : Any, override val subsystemName : String, var visible: Boolean, var mutable: Boolean, override var visibility: MutableSet<String> = mutableSetOf(), override var mutability: MutableSet<String> = mutableSetOf(), override var cooldown : Long, override var preserveType: Boolean) : SubsystemVariable

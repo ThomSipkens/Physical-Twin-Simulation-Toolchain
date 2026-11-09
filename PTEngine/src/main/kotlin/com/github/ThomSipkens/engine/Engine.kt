@@ -19,6 +19,7 @@ import com.github.ThomSipkens.engine.util.ErrorObject
 import com.github.ThomSipkens.engine.util.PTException
 import com.github.ThomSipkens.engine.util.isAcceptableType
 import com.github.ThomSipkens.engine.util.isUnsigned
+import com.github.ThomSipkens.engine.util.stringToAcceptableType
 import com.github.ThomSipkens.system.variables.Variable
 import com.github.ThomSipkens.system.variables.SubsystemVariable
 import com.github.ThomSipkens.protocols.MQTTComponent
@@ -438,7 +439,7 @@ class Engine() {
                                                     is ExpressionAction -> {
                                                         val computation = compute(action.update, localState)
                                                         if (computation != null) {
-                                                            updateStash.add(StashedUpdate(action.varName, computation, syst.name, action.preserveType))
+                                                            updateStash.add(StashedUpdate(action.varName, computation, syst.name))
                                                         } else {
                                                             Log.addToLog("[Update Action] - Skipped an Action because of an error.", LogType.WARNING)
                                                         }
@@ -446,7 +447,7 @@ class Engine() {
                                                     is ConditionAction -> {
                                                         val computation = compute(action.update, localState)
                                                         if (computation != null) {
-                                                            updateStash.add(StashedUpdate(action.varName, computation, syst.name, action.preserveType))
+                                                            updateStash.add(StashedUpdate(action.varName, computation, syst.name))
                                                         } else {
                                                             Log.addToLog("[Update Action] - Skipped an Action because of an error.", LogType.WARNING)
                                                         }
@@ -461,8 +462,9 @@ class Engine() {
                                                     when (action) {
                                                         is ExpressionAction -> {
                                                             val computation = compute(action.update, localState)
+
                                                             if (computation != null) {
-                                                                updateStash.add(StashedUpdate(action.varName, computation, syst.name, action.preserveType))
+                                                                updateStash.add(StashedUpdate(action.varName, computation, syst.name))
                                                             } else {
                                                                 Log.addToLog("[Update Action] - Skipped an Action because of an error.", LogType.WARNING)
                                                             }
@@ -470,7 +472,7 @@ class Engine() {
                                                         is ConditionAction -> {
                                                             val computation = compute(action.update, localState)
                                                             if (computation != null) {
-                                                                updateStash.add(StashedUpdate(action.varName, computation, syst.name, action.preserveType))
+                                                                updateStash.add(StashedUpdate(action.varName, computation, syst.name))
                                                             } else {
                                                                 Log.addToLog("[Update Action] - Skipped an Action because of an error.", LogType.WARNING)
                                                             }
@@ -483,7 +485,7 @@ class Engine() {
                                         val updatedVariables = mutableListOf<String>()
 
                                         for (update in updateStash) {
-                                            val result = localState.setValue(update.varname, update.computation, update.scope, update.preserveType)
+                                            val result = localState.setValue(update.varname, update.computation, update.scope)
 
                                             if (updatedVariables.contains(update.varname) && result == 0) {
                                                 Log.addToLog("[State] - Variable ${update.varname} was updated more than once in one step.", LogType.WARNING)
@@ -502,6 +504,7 @@ class Engine() {
                         }
                     }
                 }
+                kotlinx.coroutines.awaitCancellation()
             }
         }
 
@@ -555,80 +558,8 @@ class Engine() {
                         return@withLock
                     }
 
-                    var newValue: Any? = null
+                    val newValue = stringToAcceptableType(value, currentValue::class)
 
-                    if (isUnsigned(currentValue) || currentValue is Number) {
-                        val longValue = value.toLongOrNull() ?: value.toDoubleOrNull()
-
-                        if (longValue == null) {
-                            Log.addToLog(
-                                "[State-Edit] - Could not update $varName. The inserted value ($value) could not be converted to match the type of the variable.",
-                                LogType.ERROR
-                            )
-                            return@withLock
-                        }
-
-                        newValue = convertNumberTypes(
-                            currentValue,
-                            longValue,
-                            false,
-                            session.usecase.settings.overflowSettings
-                        )
-                        if (newValue is ErrorObject) {
-                            return@withLock
-                        }
-
-                    } else if (currentValue is Boolean) {
-                        // We make sure that it does not matter how the user types it.
-                        var boolValue = value.lowercase().toBooleanStrictOrNull() ?: value.toDoubleOrNull()
-
-                        // We allow 1 for true and 0 for false
-                        if (boolValue !is Boolean) {
-                            val currentBool = boolValue
-
-                            when {
-                                currentBool == 1.0 -> boolValue = true
-                                currentBool == 0.0 -> boolValue = false
-                                else -> boolValue = null
-                            }
-                        }
-
-                        if (boolValue == null) {
-                            Log.addToLog(
-                                "[State-Edit] - Could not update $varName. The inserted value ($value) could not be converted to match type Boolean.",
-                                LogType.ERROR
-                            )
-                            return@withLock
-                        }
-
-                        newValue = boolValue
-                    } else if (currentValue is Char) {
-                        val charValue = value.toCharArray()
-                        if (charValue.isEmpty()) {
-                            Log.addToLog(
-                                "[State-Edit] - Could not update $varName. The inserted value ($value) could not be converted into type Char because it was empty.",
-                                LogType.ERROR
-                            )
-                            return@withLock
-                        }
-                        newValue = charValue[0]
-
-                        if (charValue.size > 1) {
-                            Log.addToLog(
-                                "[State-Edit] - Variable $varName is planned to be updated to a Char, but the inserted value was greater than one character. Only the first character will be captured.",
-                                LogType.WARNING
-                            )
-                        }
-                    } else if (currentValue is String) {
-                        newValue = value
-                    } else {
-                        // Technically impossible to reach if the supported types don't change.
-                        Log.addToLog(
-                            "[State-Edit] - Could not update $varName. The inserted value ($value) could not be converted to match the type of the variable.",
-                            LogType.ERROR
-                        )
-                        return@withLock
-                    }
 
                     if (currentValue == newValue) {
                         Log.addToLog(
@@ -638,7 +569,7 @@ class Engine() {
                         return@withLock
                     }
 
-                    session.state.setValue(varName, newValue, "", preserveType = true, ignoreScope = true)
+                    session.state.setValue(varName, newValue, " ", ignoreScope = true)
                     updateCurrentState(session.state, session.currentState)
                 }
 
@@ -763,21 +694,11 @@ class Engine() {
 
                         scope.launch(Dispatchers.Default) {
                             mutex.withLock {
-                                when (currentValue) {
-                                    is Int -> {
-                                            val newValue = msg.toIntOrNull() ?: run {
-                                            Log.addToLog("[Client-Receive] - Failed to update from $detailedTopic because $msg was of a wrong type.", LogType.MQTT)
-                                        }
-                                        state.setValue(varName, newValue, "", preserveType = false, ignoreScope = true)
-                                    }
-                                    is Boolean -> {
-                                            val newValue = msg.toBooleanStrictOrNull() ?: run {
-                                            Log.addToLog("[Client-Receive] - Failed to update from $detailedTopic because $msg was of a wrong type.", LogType.MQTT)
-                                        }
-                                        state.setValue(varName, newValue, "", preserveType = false, ignoreScope = true)
-                                    }
-                                    else -> {}
+                                val result = state.setValue(varName, stringToAcceptableType(msg, currentValue::class), " ", true)
+                                if (result == -1) {
+                                    Log.addToLog("[Client-Receive] - Skipped update of variable $varName", LogType.MQTT)
                                 }
+                                updateCurrentState(state, session.currentState)
                             }
                         }
                     }
@@ -979,19 +900,27 @@ class Engine() {
                 val received = payload.split(':')
                 if (received.size == 2) {
                     val variable = received[0]
-                    val value = received[1]
+                    val valueReceived = received[1]
 
                     if (!session.state.isInEnvironment(variable)) {
                         Log.addToLog("[Client-receive] - Received a message with an unknown variable name ($variable). Update skipped.", LogType.SOCKETIO)
                         return@on
                     }
 
-                    if (!isAcceptableType(value)) {
-                        Log.addToLog("[Client-receive] - Received a message with an unacceptable variable type (${value::class.simpleName}). Update skipped.", LogType.SOCKETIO)
+                    val currentType = session.state.getType(variable)
+
+                    if (currentType == null) {
+                        Log.addToLog("[Client-receive] - Received a message with an unknown variable name ($variable). Update skipped.", LogType.SOCKETIO)
                         return@on
                     }
 
-                    session.state.setValue(variable, value, " ", true, true)
+                    val value = stringToAcceptableType(valueReceived, currentType)
+
+                    val result = session.state.setValue(variable, value, " ", true)
+                    if (result == -1) {
+                        Log.addToLog("[Client-Receive] - Could not update variable $variable. Update skipped.", LogType.SOCKETIO)
+                    }
+                    updateCurrentState(session.state, session.currentState)
                 } else {
                     Log.addToLog("[Client-Receive] - Recevied a message in an incorrect format '$payload'. It should be 'varName:value'.", LogType.SOCKETIO)
                 }

@@ -21,6 +21,7 @@ import com.github.ThomSipkens.system.variables.DetailedSystemVariable
 import com.github.ThomSipkens.system.variables.SimplifiedSubsystemVariable
 import com.github.ThomSipkens.system.variables.SimplifiedSystemVariable
 import com.github.ThomSipkens.util.MIN_COOLDOWN
+import kotlin.reflect.KClass
 
 class State(val protocols : List<ProtocolComponent>, val system : SystemComponent, val settings : SettingsComponent) {
     private val environment = mutableMapOf<String, Variable>()
@@ -45,7 +46,7 @@ class State(val protocols : List<ProtocolComponent>, val system : SystemComponen
                 if (isAcceptableType(systemVariable.value)) {
                     when (systemVariable) {
                         is SimplifiedSystemVariable -> {
-                            environment[systemVariable.name] = DetailedSystemVariable(systemVariable.name, systemVariable.value, if (systemVariable.visible) protocolNames.keys.toMutableSet() else mutableSetOf(), if (systemVariable.mutable) protocolNames.keys.toMutableSet() else mutableSetOf(), systemVariable.cooldown)
+                            environment[systemVariable.name] = DetailedSystemVariable(systemVariable.name, systemVariable.value, if (systemVariable.visible) protocolNames.keys.toMutableSet() else mutableSetOf(), if (systemVariable.mutable) protocolNames.keys.toMutableSet() else mutableSetOf(), systemVariable.cooldown, systemVariable.preserveType)
                         }
                         is DetailedSystemVariable -> {
                             for (name in systemVariable.visibility + systemVariable.mutability) {
@@ -74,7 +75,7 @@ class State(val protocols : List<ProtocolComponent>, val system : SystemComponen
                     if (isAcceptableType(subsystemVariable.value)) {
                         when (subsystemVariable) {
                             is SimplifiedSubsystemVariable -> {
-                                environment[subsystemVariable.name] = DetailedSubsystemVariable(subsystemVariable.name, subsystemVariable.value, subsystemVariable.subsystemName, if (subsystemVariable.visible) protocolNames.keys.toMutableSet() else mutableSetOf(), if (subsystemVariable.mutable) protocolNames.keys.toMutableSet() else mutableSetOf(), subsystemVariable.cooldown)
+                                environment[subsystemVariable.name] = DetailedSubsystemVariable(subsystemVariable.name, subsystemVariable.value, subsystemVariable.subsystemName, if (subsystemVariable.visible) protocolNames.keys.toMutableSet() else mutableSetOf(), if (subsystemVariable.mutable) protocolNames.keys.toMutableSet() else mutableSetOf(), subsystemVariable.cooldown, subsystemVariable.preserveType)
                             }
                             is DetailedSubsystemVariable -> {
                                 for (name in subsystemVariable.visibility + subsystemVariable.mutability) {
@@ -112,10 +113,10 @@ class State(val protocols : List<ProtocolComponent>, val system : SystemComponen
                     is DetailedSystemVariable -> snapshot[key] = (value as DetailedSystemVariable).copy(visibility = value.visibility.toMutableSet(), mutability = value.mutability.toMutableSet())
                     is DetailedSubsystemVariable -> snapshot[key] = (value as DetailedSubsystemVariable).copy(visibility = value.visibility.toMutableSet(), mutability = value.mutability.toMutableSet())
                     is SimplifiedSystemVariable -> {
-                        snapshot[key] = DetailedSystemVariable(value.name, value.value, if ((value as SimplifiedSystemVariable).visible) protocolNames.keys.toMutableSet() else mutableSetOf(), if ((value as SimplifiedSystemVariable).mutable) protocolNames.keys.toMutableSet() else mutableSetOf(), value.cooldown)
+                        snapshot[key] = DetailedSystemVariable(value.name, value.value, if ((value as SimplifiedSystemVariable).visible) protocolNames.keys.toMutableSet() else mutableSetOf(), if ((value as SimplifiedSystemVariable).mutable) protocolNames.keys.toMutableSet() else mutableSetOf(), value.cooldown, value.preserveType)
                     }
                     is SimplifiedSubsystemVariable -> {
-                        snapshot[key] = DetailedSubsystemVariable(value.name, value.value, (value as SimplifiedSubsystemVariable).subsystemName, if ((value as SimplifiedSubsystemVariable).visible) protocolNames.keys.toMutableSet() else mutableSetOf(), if ((value as SimplifiedSubsystemVariable).mutable) protocolNames.keys.toMutableSet() else mutableSetOf(), value.cooldown)
+                        snapshot[key] = DetailedSubsystemVariable(value.name, value.value, (value as SimplifiedSubsystemVariable).subsystemName, if ((value as SimplifiedSubsystemVariable).visible) protocolNames.keys.toMutableSet() else mutableSetOf(), if ((value as SimplifiedSubsystemVariable).mutable) protocolNames.keys.toMutableSet() else mutableSetOf(), value.cooldown, value.preserveType)
                     }
                 }
             }
@@ -215,6 +216,24 @@ class State(val protocols : List<ProtocolComponent>, val system : SystemComponen
         }
     }
 
+    fun getPreserveType(varName : String) : Boolean? {
+        if (isInEnvironment(varName)) {
+            return environment[varName]!!.preserveType
+        } else {
+            Log.addToLog("[State-preserveType] - Could not check preserveType of variable $varName. The variable name is unknown.", LogType.ERROR)
+            return null
+        }
+    }
+
+    fun getType(varName : String) : KClass<*>? {
+        if (isInEnvironment(varName)) {
+            return environment[varName]!!.value::class
+        } else {
+            Log.addToLog("[State-Type] - Could not check type of variable $varName. The variable name is unknown.", LogType.ERROR)
+            return null
+        }
+    }
+
     fun getOverflowSetting() : Feedback {
         return settings.overflowSettings
     }
@@ -244,7 +263,7 @@ class State(val protocols : List<ProtocolComponent>, val system : SystemComponen
     }
 
     // This function also checks if the types match and should be maintained.
-    fun setValue(varName : String, value : Any, scope : String, preserveType: Boolean, ignoreScope : Boolean = false) : Int {
+    fun setValue(varName : String, value : Any, scope : String, ignoreScope : Boolean = false) : Int {
         // This will take care of checking if we can access it in our scope. You cannot access internal variables from
         // other subsystems.
         val currentValue = getValue(varName, scope, ignoreScope)
@@ -253,6 +272,9 @@ class State(val protocols : List<ProtocolComponent>, val system : SystemComponen
             Log.addToLog("[State] - Could not set the value.", LogType.WARNING)
             return -1
         }
+
+        // The value exists in the environment. It is checked while getting the currentValue.
+        val preserveType = environment[varName]!!.preserveType
 
         if (!isAcceptableType(value)) {
             Log.addToLog("[State] - Could not set the value of $varName. The value was an unsupported type (${value::class.simpleName}).", LogType.ERROR)

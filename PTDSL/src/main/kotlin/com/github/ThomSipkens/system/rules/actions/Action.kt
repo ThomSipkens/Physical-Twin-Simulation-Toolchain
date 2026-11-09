@@ -7,12 +7,11 @@ import kotlinx.serialization.Serializable
 sealed interface Action {
     val varName : String
     val update : Any
-    val preserveType : Boolean
     val weight : Double
 }
 
 @Serializable
-data class ExpressionAction(override val varName : String, override val update : Expression, override val preserveType : Boolean, override val weight : Double = 1.0) : Action
+data class ExpressionAction(override val varName : String, override val update : Expression, override val weight : Double = 1.0) : Action
 
 @Serializable
-data class ConditionAction(override val varName : String, override val update : Condition, override val preserveType: Boolean, override val weight : Double = 1.0) : Action
+data class ConditionAction(override val varName : String, override val update : Condition, override val weight : Double = 1.0) : Action

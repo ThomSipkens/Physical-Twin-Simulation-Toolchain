@@ -9,34 +9,34 @@ import java.lang.Exception
 sealed interface System {
     fun subsystem(name : String, init : Subsystem.() -> Unit)
     fun s(vararg elements: String): MutableSet<String>
-    fun systemVar(name : String, value : Any, visible : Boolean = true, mutable : Boolean = false, cooldown : Long = 5000L)
-    fun systemVar(name : String, value : Any, visibility : MutableSet<String>, mutability : MutableSet<String>, cooldown : Long = 5000L)
-    fun systemByteVar(name : String, value : Byte, visible : Boolean = true, mutable : Boolean = false, cooldown : Long = 5000L)
-    fun systemByteVar(name : String, value : Byte, visibility : MutableSet<String>, mutability : MutableSet<String>, cooldown : Long = 5000L)
-    fun systemShortVar(name : String, value : Short, visible : Boolean = true, mutable : Boolean = false, cooldown : Long = 5000L)
-    fun systemShortVar(name : String, value : Short, visibility : MutableSet<String>, mutability : MutableSet<String>, cooldown : Long = 5000L)
-    fun systemIntVar(name : String, value : Int, visible : Boolean = true, mutable : Boolean = false, cooldown : Long = 5000L)
-    fun systemIntVar(name : String, value : Int, visibility : MutableSet<String>, mutability : MutableSet<String>, cooldown : Long = 5000L)
-    fun systemLongVar(name : String, value : Long, visible : Boolean = true, mutable : Boolean = false, cooldown : Long = 5000L)
-    fun systemLongVar(name : String, value : Long, visibility : MutableSet<String>, mutability : MutableSet<String>, cooldown : Long = 5000L)
-    fun systemFloatVar(name : String, value : Float, visible : Boolean = true, mutable : Boolean = false, cooldown : Long = 5000L)
-    fun systemFloatVar(name : String, value : Float, visibility : MutableSet<String>, mutability : MutableSet<String>, cooldown : Long = 5000L)
-    fun systemDoubleVar(name : String, value : Double, visible : Boolean = true, mutable : Boolean = false, cooldown : Long = 5000L)
-    fun systemDoubleVar(name : String, value : Double, visibility : MutableSet<String>, mutability : MutableSet<String>, cooldown : Long = 5000L)
-    fun systemUByteVar(name : String, value : UByte, visible : Boolean = true, mutable : Boolean = false, cooldown : Long = 5000L)
-    fun systemUByteVar(name : String, value : UByte, visibility : MutableSet<String>, mutability : MutableSet<String>, cooldown : Long = 5000L)
-    fun systemUShortVar(name : String, value : UShort, visible : Boolean = true, mutable : Boolean = false, cooldown : Long = 5000L)
-    fun systemUShortVar(name : String, value : UShort, visibility : MutableSet<String>, mutability : MutableSet<String>, cooldown : Long = 5000L)
-    fun systemUIntVar(name : String, value : UInt, visible : Boolean = true, mutable : Boolean = false, cooldown : Long = 5000L)
-    fun systemUIntVar(name : String, value : UInt, visibility : MutableSet<String>, mutability : MutableSet<String>, cooldown : Long = 5000L)
-    fun systemULongVar(name : String, value : ULong, visible : Boolean = true, mutable : Boolean = false, cooldown : Long = 5000L)
-    fun systemULongVar(name : String, value : ULong, visibility : MutableSet<String>, mutability : MutableSet<String>, cooldown : Long = 5000L)
-    fun systemStringVar(name : String, value : String, visible : Boolean = true, mutable : Boolean = false, cooldown : Long = 5000L)
-    fun systemStringVar(name : String, value : String, visibility : MutableSet<String>, mutability : MutableSet<String>, cooldown : Long = 5000L)
-    fun systemCharVar(name : String, value : Char, visible : Boolean = true, mutable : Boolean = false, cooldown : Long = 5000L)
-    fun systemCharVar(name : String, value : Char, visibility : MutableSet<String>, mutability : MutableSet<String>, cooldown : Long = 5000L)
-    fun systemBoolVar(name : String, value : Boolean, visible : Boolean = true, mutable : Boolean = false, cooldown : Long = 5000L)
-    fun systemBoolVar(name : String, value : Boolean, visibility : MutableSet<String>, mutability : MutableSet<String>, cooldown : Long = 5000L)
+    fun systemVar(name : String, value : Any, visible : Boolean = true, mutable : Boolean = false, cooldown : Long = 5000L, preserveType: Boolean = true)
+    fun systemVar(name : String, value : Any, visibility : MutableSet<String>, mutability : MutableSet<String>, cooldown : Long = 5000L, preserveType: Boolean = true)
+    fun systemByteVar(name : String, value : Byte, visible : Boolean = true, mutable : Boolean = false, cooldown : Long = 5000L, preserveType: Boolean = true)
+    fun systemByteVar(name : String, value : Byte, visibility : MutableSet<String>, mutability : MutableSet<String>, cooldown : Long = 5000L, preserveType: Boolean = true)
+    fun systemShortVar(name : String, value : Short, visible : Boolean = true, mutable : Boolean = false, cooldown : Long = 5000L, preserveType: Boolean = true)
+    fun systemShortVar(name : String, value : Short, visibility : MutableSet<String>, mutability : MutableSet<String>, cooldown : Long = 5000L, preserveType: Boolean = true)
+    fun systemIntVar(name : String, value : Int, visible : Boolean = true, mutable : Boolean = false, cooldown : Long = 5000L, preserveType: Boolean = true)
+    fun systemIntVar(name : String, value : Int, visibility : MutableSet<String>, mutability : MutableSet<String>, cooldown : Long = 5000L, preserveType: Boolean = true)
+    fun systemLongVar(name : String, value : Long, visible : Boolean = true, mutable : Boolean = false, cooldown : Long = 5000L, preserveType: Boolean = true)
+    fun systemLongVar(name : String, value : Long, visibility : MutableSet<String>, mutability : MutableSet<String>, cooldown : Long = 5000L, preserveType: Boolean = true)
+    fun systemFloatVar(name : String, value : Float, visible : Boolean = true, mutable : Boolean = false, cooldown : Long = 5000L, preserveType: Boolean = true)
+    fun systemFloatVar(name : String, value : Float, visibility : MutableSet<String>, mutability : MutableSet<String>, cooldown : Long = 5000L, preserveType: Boolean = true)
+    fun systemDoubleVar(name : String, value : Double, visible : Boolean = true, mutable : Boolean = false, cooldown : Long = 5000L, preserveType: Boolean = true)
+    fun systemDoubleVar(name : String, value : Double, visibility : MutableSet<String>, mutability : MutableSet<String>, cooldown : Long = 5000L, preserveType: Boolean = true)
+    fun systemUByteVar(name : String, value : UByte, visible : Boolean = true, mutable : Boolean = false, cooldown : Long = 5000L, preserveType: Boolean = true)
+    fun systemUByteVar(name : String, value : UByte, visibility : MutableSet<String>, mutability : MutableSet<String>, cooldown : Long = 5000L, preserveType: Boolean = true)
+    fun systemUShortVar(name : String, value : UShort, visible : Boolean = true, mutable : Boolean = false, cooldown : Long = 5000L, preserveType: Boolean = true)
+    fun systemUShortVar(name : String, value : UShort, visibility : MutableSet<String>, mutability : MutableSet<String>, cooldown : Long = 5000L, preserveType: Boolean = true)
+    fun systemUIntVar(name : String, value : UInt, visible : Boolean = true, mutable : Boolean = false, cooldown : Long = 5000L, preserveType: Boolean = true)
+    fun systemUIntVar(name : String, value : UInt, visibility : MutableSet<String>, mutability : MutableSet<String>, cooldown : Long = 5000L, preserveType: Boolean = true)
+    fun systemULongVar(name : String, value : ULong, visible : Boolean = true, mutable : Boolean = false, cooldown : Long = 5000L, preserveType: Boolean = true)
+    fun systemULongVar(name : String, value : ULong, visibility : MutableSet<String>, mutability : MutableSet<String>, cooldown : Long = 5000L, preserveType: Boolean = true)
+    fun systemStringVar(name : String, value : String, visible : Boolean = true, mutable : Boolean = false, cooldown : Long = 5000L, preserveType: Boolean = true)
+    fun systemStringVar(name : String, value : String, visibility : MutableSet<String>, mutability : MutableSet<String>, cooldown : Long = 5000L, preserveType: Boolean = true)
+    fun systemCharVar(name : String, value : Char, visible : Boolean = true, mutable : Boolean = false, cooldown : Long = 5000L, preserveType: Boolean = true)
+    fun systemCharVar(name : String, value : Char, visibility : MutableSet<String>, mutability : MutableSet<String>, cooldown : Long = 5000L, preserveType: Boolean = true)
+    fun systemBoolVar(name : String, value : Boolean, visible : Boolean = true, mutable : Boolean = false, cooldown : Long = 5000L, preserveType: Boolean = true)
+    fun systemBoolVar(name : String, value : Boolean, visibility : MutableSet<String>, mutability : MutableSet<String>, cooldown : Long = 5000L, preserveType: Boolean = true)
 }
 
 internal class SystemBuilder : System {
@@ -60,128 +60,128 @@ internal class SystemBuilder : System {
 
     override fun s(vararg elements: String): MutableSet<String> = mutableSetOf(*elements)
 
-    override fun systemVar(name: String, value: Any, visible: Boolean, mutable: Boolean, cooldown : Long) {
+    override fun systemVar(name: String, value: Any, visible: Boolean, mutable: Boolean, cooldown : Long, preserveType: Boolean) {
         if (isDefined(name)) {
             throw Exception("[System] - Error - Could not register system variable $name. This variable has a duplicate definition within its scope.")
         }
         if (cooldown < MIN_COOLDOWN) {
             throw Exception("[System] - Error - Could not register system variable $name. The cooldown ($cooldown) is smaller than the minimum cooldown ($MIN_COOLDOWN).")
         }
-        systemVariables.add(SimplifiedSystemVariable(name, value, visible, mutable, cooldown = cooldown))
+        systemVariables.add(SimplifiedSystemVariable(name, value, visible, mutable, cooldown = cooldown, preserveType = preserveType))
     }
 
-    override fun systemVar(name: String, value: Any, visibility: MutableSet<String>, mutability : MutableSet<String>, cooldown : Long) {
+    override fun systemVar(name: String, value: Any, visibility: MutableSet<String>, mutability : MutableSet<String>, cooldown : Long, preserveType: Boolean) {
         if (isDefined(name)) {
             throw Exception("[System] - Error - Could not register system variable $name. This variable has a duplicate definition within its scope.")
         }
         if (cooldown < MIN_COOLDOWN) {
             throw Exception("[System] - Error - Could not register system variable $name. The cooldown ($cooldown) is smaller than the minimum cooldown ($MIN_COOLDOWN).")
         }
-        systemVariables.add(DetailedSystemVariable(name, value, visibility, mutability, cooldown = cooldown))
+        systemVariables.add(DetailedSystemVariable(name, value, visibility, mutability, cooldown = cooldown, preserveType = preserveType))
     }
 
-    override fun systemByteVar(name: String, value: Byte, visible: Boolean, mutable: Boolean, cooldown : Long) {
-        systemVar(name, value, visible, mutable, cooldown)
+    override fun systemByteVar(name: String, value: Byte, visible: Boolean, mutable: Boolean, cooldown : Long, preserveType: Boolean) {
+        systemVar(name, value, visible, mutable, cooldown, preserveType)
     }
 
-    override fun systemByteVar(name: String, value: Byte, visibility: MutableSet<String>, mutability : MutableSet<String>, cooldown : Long) {
-        systemVar(name, value, visibility, mutability, cooldown)
+    override fun systemByteVar(name: String, value: Byte, visibility: MutableSet<String>, mutability : MutableSet<String>, cooldown : Long, preserveType: Boolean) {
+        systemVar(name, value, visibility, mutability, cooldown, preserveType)
     }
 
-    override fun systemShortVar(name: String, value: Short, visible: Boolean, mutable: Boolean, cooldown : Long) {
-        systemVar(name, value, visible, mutable, cooldown)
+    override fun systemShortVar(name: String, value: Short, visible: Boolean, mutable: Boolean, cooldown : Long, preserveType: Boolean) {
+        systemVar(name, value, visible, mutable, cooldown, preserveType)
     }
 
-    override fun systemShortVar(name: String, value: Short, visibility: MutableSet<String>, mutability : MutableSet<String>, cooldown : Long) {
-        systemVar(name, value, visibility, mutability, cooldown)
+    override fun systemShortVar(name: String, value: Short, visibility: MutableSet<String>, mutability : MutableSet<String>, cooldown : Long, preserveType: Boolean) {
+        systemVar(name, value, visibility, mutability, cooldown, preserveType)
     }
 
-    override fun systemIntVar(name: String, value: Int, visible: Boolean, mutable: Boolean, cooldown : Long) {
-        systemVar(name, value, visible, mutable, cooldown)
+    override fun systemIntVar(name: String, value: Int, visible: Boolean, mutable: Boolean, cooldown : Long, preserveType: Boolean) {
+        systemVar(name, value, visible, mutable, cooldown, preserveType)
     }
 
-    override fun systemIntVar(name: String, value: Int, visibility: MutableSet<String>, mutability : MutableSet<String>, cooldown : Long) {
-        systemVar(name, value, visibility, mutability, cooldown)
+    override fun systemIntVar(name: String, value: Int, visibility: MutableSet<String>, mutability : MutableSet<String>, cooldown : Long, preserveType: Boolean) {
+        systemVar(name, value, visibility, mutability, cooldown, preserveType)
     }
 
-    override fun systemLongVar(name: String, value: Long, visible: Boolean, mutable: Boolean, cooldown : Long) {
-        systemVar(name, value, visible, mutable, cooldown)
+    override fun systemLongVar(name: String, value: Long, visible: Boolean, mutable: Boolean, cooldown : Long, preserveType: Boolean) {
+        systemVar(name, value, visible, mutable, cooldown, preserveType)
     }
 
-    override fun systemLongVar(name: String, value: Long, visibility: MutableSet<String>, mutability : MutableSet<String>, cooldown : Long) {
-        systemVar(name, value, visibility, mutability, cooldown)
+    override fun systemLongVar(name: String, value: Long, visibility: MutableSet<String>, mutability : MutableSet<String>, cooldown : Long, preserveType: Boolean) {
+        systemVar(name, value, visibility, mutability, cooldown, preserveType)
     }
 
-    override fun systemFloatVar(name: String, value: Float, visible: Boolean, mutable: Boolean, cooldown : Long) {
-        systemVar(name, value, visible, mutable, cooldown)
+    override fun systemFloatVar(name: String, value: Float, visible: Boolean, mutable: Boolean, cooldown : Long, preserveType: Boolean) {
+        systemVar(name, value, visible, mutable, cooldown, preserveType)
     }
 
-    override fun systemFloatVar(name: String, value: Float, visibility: MutableSet<String>, mutability : MutableSet<String>, cooldown : Long) {
-        systemVar(name, value, visibility, mutability, cooldown)
+    override fun systemFloatVar(name: String, value: Float, visibility: MutableSet<String>, mutability : MutableSet<String>, cooldown : Long, preserveType: Boolean) {
+        systemVar(name, value, visibility, mutability, cooldown, preserveType)
     }
 
-    override fun systemDoubleVar(name: String, value: Double, visible: Boolean, mutable: Boolean, cooldown : Long) {
-        systemVar(name, value, visible, mutable, cooldown)
+    override fun systemDoubleVar(name: String, value: Double, visible: Boolean, mutable: Boolean, cooldown : Long, preserveType: Boolean) {
+        systemVar(name, value, visible, mutable, cooldown, preserveType)
     }
 
-    override fun systemDoubleVar(name: String, value: Double, visibility: MutableSet<String>, mutability : MutableSet<String>, cooldown : Long) {
-        systemVar(name, value, visibility, mutability, cooldown)
+    override fun systemDoubleVar(name: String, value: Double, visibility: MutableSet<String>, mutability : MutableSet<String>, cooldown : Long, preserveType: Boolean) {
+        systemVar(name, value, visibility, mutability, cooldown, preserveType)
     }
 
-    override fun systemUByteVar(name: String, value: UByte, visible: Boolean, mutable: Boolean, cooldown : Long) {
-        systemVar(name, value, visible, mutable, cooldown)
+    override fun systemUByteVar(name: String, value: UByte, visible: Boolean, mutable: Boolean, cooldown : Long, preserveType: Boolean) {
+        systemVar(name, value, visible, mutable, cooldown, preserveType)
     }
 
-    override fun systemUByteVar(name: String, value: UByte, visibility: MutableSet<String>, mutability : MutableSet<String>, cooldown : Long) {
-        systemVar(name, value, visibility, mutability, cooldown)
+    override fun systemUByteVar(name: String, value: UByte, visibility: MutableSet<String>, mutability : MutableSet<String>, cooldown : Long, preserveType: Boolean) {
+        systemVar(name, value, visibility, mutability, cooldown, preserveType)
     }
 
-    override fun systemUShortVar(name: String, value: UShort, visible: Boolean, mutable: Boolean, cooldown : Long) {
-        systemVar(name, value, visible, mutable, cooldown)
+    override fun systemUShortVar(name: String, value: UShort, visible: Boolean, mutable: Boolean, cooldown : Long, preserveType: Boolean) {
+        systemVar(name, value, visible, mutable, cooldown, preserveType)
     }
 
-    override fun systemUShortVar(name: String, value: UShort, visibility: MutableSet<String>, mutability : MutableSet<String>, cooldown : Long) {
-        systemVar(name, value, visibility, mutability, cooldown)
+    override fun systemUShortVar(name: String, value: UShort, visibility: MutableSet<String>, mutability : MutableSet<String>, cooldown : Long, preserveType: Boolean) {
+        systemVar(name, value, visibility, mutability, cooldown, preserveType)
     }
 
-    override fun systemUIntVar(name: String, value: UInt, visible: Boolean, mutable: Boolean, cooldown : Long) {
-        systemVar(name, value, visible, mutable, cooldown)
+    override fun systemUIntVar(name: String, value: UInt, visible: Boolean, mutable: Boolean, cooldown : Long, preserveType: Boolean) {
+        systemVar(name, value, visible, mutable, cooldown, preserveType)
     }
 
-    override fun systemUIntVar(name: String, value: UInt, visibility: MutableSet<String>, mutability : MutableSet<String>, cooldown : Long) {
-        systemVar(name, value, visibility, mutability, cooldown)
+    override fun systemUIntVar(name: String, value: UInt, visibility: MutableSet<String>, mutability : MutableSet<String>, cooldown : Long, preserveType: Boolean) {
+        systemVar(name, value, visibility, mutability, cooldown, preserveType)
     }
 
-    override fun systemULongVar(name: String, value: ULong, visible: Boolean, mutable: Boolean, cooldown : Long) {
-        systemVar(name, value, visible, mutable, cooldown)
+    override fun systemULongVar(name: String, value: ULong, visible: Boolean, mutable: Boolean, cooldown : Long, preserveType: Boolean) {
+        systemVar(name, value, visible, mutable, cooldown, preserveType)
     }
 
-    override fun systemULongVar(name: String, value: ULong, visibility: MutableSet<String>, mutability : MutableSet<String>, cooldown : Long) {
-        systemVar(name, value, visibility, mutability, cooldown)
+    override fun systemULongVar(name: String, value: ULong, visibility: MutableSet<String>, mutability : MutableSet<String>, cooldown : Long, preserveType: Boolean) {
+        systemVar(name, value, visibility, mutability, cooldown, preserveType)
     }
 
-    override fun systemStringVar(name: String, value: String, visible: Boolean, mutable: Boolean, cooldown : Long) {
-        systemVar(name, value, visible, mutable, cooldown)
+    override fun systemStringVar(name: String, value: String, visible: Boolean, mutable: Boolean, cooldown : Long, preserveType: Boolean) {
+        systemVar(name, value, visible, mutable, cooldown, preserveType)
     }
 
-    override fun systemStringVar(name: String, value: String, visibility: MutableSet<String>, mutability : MutableSet<String>, cooldown : Long) {
-        systemVar(name, value, visibility, mutability, cooldown)
+    override fun systemStringVar(name: String, value: String, visibility: MutableSet<String>, mutability : MutableSet<String>, cooldown : Long, preserveType: Boolean) {
+        systemVar(name, value, visibility, mutability, cooldown, preserveType)
     }
 
-    override fun systemCharVar(name: String, value: Char, visible: Boolean, mutable: Boolean, cooldown : Long) {
-        systemVar(name, value, visible, mutable, cooldown)
+    override fun systemCharVar(name: String, value: Char, visible: Boolean, mutable: Boolean, cooldown : Long, preserveType: Boolean) {
+        systemVar(name, value, visible, mutable, cooldown, preserveType)
     }
 
-    override fun systemCharVar(name: String, value: Char, visibility: MutableSet<String>, mutability : MutableSet<String>, cooldown : Long) {
-        systemVar(name, value, visibility, mutability, cooldown)
+    override fun systemCharVar(name: String, value: Char, visibility: MutableSet<String>, mutability : MutableSet<String>, cooldown : Long, preserveType: Boolean) {
+        systemVar(name, value, visibility, mutability, cooldown, preserveType)
     }
 
-    override fun systemBoolVar(name: String, value: Boolean, visible: Boolean, mutable: Boolean, cooldown : Long) {
-        systemVar(name, value, visible, mutable, cooldown)
+    override fun systemBoolVar(name: String, value: Boolean, visible: Boolean, mutable: Boolean, cooldown : Long, preserveType: Boolean) {
+        systemVar(name, value, visible, mutable, cooldown, preserveType)
     }
 
-    override fun systemBoolVar(name: String, value: Boolean, visibility: MutableSet<String>, mutability : MutableSet<String>, cooldown : Long) {
-        systemVar(name, value, visibility, mutability, cooldown)
+    override fun systemBoolVar(name: String, value: Boolean, visibility: MutableSet<String>, mutability : MutableSet<String>, cooldown : Long, preserveType: Boolean) {
+        systemVar(name, value, visibility, mutability, cooldown, preserveType)
     }
 
     fun build() : SystemComponent {
