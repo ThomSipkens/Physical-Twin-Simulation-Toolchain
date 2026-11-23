@@ -68,6 +68,13 @@ import kotlin.collections.iterator
 import kotlin.system.exitProcess
 import kotlin.time.Duration.Companion.milliseconds
 
+import kotlinx.serialization.json.booleanOrNull
+import kotlinx.serialization.json.buildJsonObject
+import kotlinx.serialization.json.doubleOrNull
+import kotlinx.serialization.json.jsonObject
+import kotlinx.serialization.json.jsonPrimitive
+import kotlinx.serialization.json.put
+
 class Engine() {
 
     private var currentSession by mutableStateOf<Session?>(null)
@@ -257,7 +264,8 @@ class Engine() {
 
         snapshot.forEach { (key, value) ->
             if (value is SubsystemVariable) {
-                currentState["(${value.subsystemName}) " + key] = value
+                //currentState["(${value.subsystemName}) " + key] = value
+                currentState[key] = value
             } else {
                 currentState[key] = value
             }
@@ -619,7 +627,7 @@ class Engine() {
                         startMQTTClient(it, readSession)
                     }
                     is WebSocketComponent -> {
-                        startWebsocketServer(it, readSession)
+                        //startWebsocketServer(it, readSession)
                         startWebsocketClient(it, readSession)
                     }
                     is SocketIOComponent -> {
@@ -814,10 +822,27 @@ class Engine() {
             try {
                 client.clientWebSocket(protocol.url) {
                     Log.addToLog("[Client] - Connected successfully to ${protocol.url}.", LogType.WEBSOCKET)
+                    var mode : String = ""
+                    var startUp = true
+
+
 
                     var environment = mapOf<String, Variable>()
                     mutex.withLock {
                         environment = state.getEnvironment()
+
+                        val readMode = state.getValue("mode", " ", true)
+                        if (readMode == null) {
+                            Log.addToLog("[Client] - Set mode to Physical Mode.", LogType.WEBSOCKET)
+                            mode = "Physical Mode"
+                        } else {
+                            if (readMode == "Simulation Mode" || readMode == "Physical Mode") {
+                                mode = readMode.toString()
+                            } else {
+                                Log.addToLog("[Client] - Set mode to Physical Mode.", LogType.WEBSOCKET)
+                                mode = "Physical Mode"
+                            }
+                        }
                     }
 
                     for (variable in environment) {
@@ -847,9 +872,29 @@ class Engine() {
                                         if (currentValue == null) {
                                             Log.addToLog("[Client-Receive] - Skipped update for variable ${variable.key} to protocol ${protocol.name}.", LogType.WEBSOCKET)
                                         } else {
-                                            val payload = "[${currentValue::class.simpleName}] ${variable.key} : ${currentValue}"
-                                            send(Frame.Text(payload))
-                                            Log.addToLog("[Client-Send] - Sent on ${protocol.url} : $payload", LogType.WEBSOCKET)
+                                            if (currentValue is String && (currentValue == "Simulation Mode" || currentValue == "Physical Mode")) {
+                                                if (!startUp && currentValue != mode) {
+                                                    send(Frame.Text(currentValue))
+                                                    if (currentValue == "Physical Mode") {
+                                                        delay(50.milliseconds)
+                                                        send(Frame.Text(currentValue))
+                                                    }
+                                                    mode = currentValue
+                                                } else if (startUp) {
+                                                    send(Frame.Text(currentValue))
+                                                    if (currentValue == "Physical Mode") {
+                                                        delay(50.milliseconds)
+                                                        send(Frame.Text(currentValue))
+                                                    }
+                                                    mode = currentValue
+                                                    startUp = false
+                                                }
+
+                                            } else {
+                                                val payload = "[${currentValue::class.simpleName}] ${variable.key} : ${currentValue}"
+                                                send(Frame.Text(payload))
+                                                Log.addToLog("[Client-Send] - Sent on ${protocol.url} : $payload", LogType.WEBSOCKET)
+                                            }
                                         }
                                     }
 
@@ -859,11 +904,68 @@ class Engine() {
                         }
                     }
 
+                    val numericKeys = listOf(
+                        "Temperature_Organic", "Humidity_Organic", "Distance_Organic",
+                        "Temperature_PMD", "Humidity_PMD", "Distance_PMD",
+                        "Temperature_Paper", "Humidity_Paper", "Distance_Paper"
+                    )
+                    val boolKeys = listOf("Organic_isFull", "PMD_isFull", "Paper_isFull")
+
+                    // Special launch for JSON
+                    launch(Dispatchers.Default) {
+                        while (isActive) {
+                            if (mode == "Simulation Mode") {
+                                val jsonPayload = mutex.withLock {
+                                    buildJsonObject {
+                                        for (key in numericKeys) {
+                                            val value = state.getValue(key, " ", true)
+                                            put(key, value?.toString()?.toDoubleOrNull() ?: 0.0)
+                                        }
+                                        for (key in boolKeys) {
+                                            val value = state.getValue(key, " ", true)
+                                            put(key, value?.toString()?.toBooleanStrictOrNull() ?: false)
+                                        }
+                                    }.toString()
+                                }
+
+                                send(Frame.Text(jsonPayload))
+                                Log.addToLog("[Client-Send] - Sent JSON on ${protocol.url} : $jsonPayload", LogType.WEBSOCKET)
+                            }
+                            delay(protocol.jsonCooldown.milliseconds)
+                        }
+                    }
+
                     // Continuous message consumer loop
                     incoming.consumeEach { frame ->
                         if (frame is Frame.Text) {
                             val message = frame.readText()
                             Log.addToLog("[Client-Receive] - Received from Server: $message", LogType.WEBSOCKET)
+
+                            if (message.trim().startsWith("{")) {
+                                try {
+                                    val jsonObject = Json.parseToJsonElement(message).jsonObject
+
+                                    mutex.withLock {
+                                        jsonObject.forEach { (key, element) ->
+                                            val primitive = element.jsonPrimitive
+                                            val typedValue: Any = when {
+                                                primitive.isString -> primitive.content
+                                                primitive.booleanOrNull != null -> primitive.booleanOrNull!!
+                                                primitive.doubleOrNull != null -> primitive.doubleOrNull!!
+                                                else -> primitive.content
+                                            }
+
+                                            val result = session.state.setValue(key, typedValue, " ", true)
+                                            if (result == -1) {
+                                                Log.addToLog("[Client-Receive] - Could not update variable $key. Update skipped.", LogType.WEBSOCKET)
+                                            }
+                                        }
+                                        updateCurrentState(session.state, session.currentState)
+                                    }
+                                } catch (e: Exception) {
+                                    Log.addToLog("[Client-Receive] - Failed to parse JSON: ${e.localizedMessage}", LogType.WEBSOCKET)
+                                }
+                            }
                         }
                     }
                 }

@@ -9,11 +9,13 @@ import com.github.ThomSipkens.protocols.WebSocketComponent
 sealed interface WebsocketProtocol {
     fun local(appendix : String, customPort : Int)
     fun custom(customUrl : String, customPort : Int)
+    fun jsoncooldown(jsonCooldown : Long)
 }
 
 internal class WebsocketBuilder(val name : String) : WebsocketProtocol {
     private var url : String = "ws://localhost:8080/test"
     private var port : Int = 8080
+    private var jsonCooldown : Long = 5000
 
     override fun local(appendix: String, customPort: Int) {
         url = "ws://localhost:$customPort/$appendix"
@@ -29,5 +31,12 @@ internal class WebsocketBuilder(val name : String) : WebsocketProtocol {
         }
     }
 
-    fun build() : WebSocketComponent = WebSocketComponent(name, url, port)
+    override fun jsoncooldown(jsonCooldown: Long) {
+        if (jsonCooldown < 100) {
+            println("$ORANGE [Websocket] - Warning - Cooldown is too low. Pick at least 100 ms. 5000ms was chosen.$ENDCOLOR")
+        }
+        this.jsonCooldown = jsonCooldown
+    }
+
+    fun build() : WebSocketComponent = WebSocketComponent(name, url, port, jsonCooldown)
 }
