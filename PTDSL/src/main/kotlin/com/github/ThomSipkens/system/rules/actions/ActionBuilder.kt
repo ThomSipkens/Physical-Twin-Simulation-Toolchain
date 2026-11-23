@@ -1,5 +1,6 @@
 package com.github.ThomSipkens.system.rules.actions
 
+import com.github.ThomSipkens.system.rules.RuleOperations
 import com.github.ThomSipkens.util.DSLTag
 import com.github.ThomSipkens.system.variables.Var
 import com.github.ThomSipkens.system.rules.actions.selections.Selection
@@ -8,7 +9,7 @@ import com.github.ThomSipkens.system.rules.conditions.Condition
 import com.github.ThomSipkens.system.rules.conditions.DefaultCondition
 
 @DSLTag
-sealed interface RuleAction {
+sealed interface RuleAction : RuleOperations {
     fun update(varName : String, value : Expression)
     fun update(varName : String, value : Var)
     fun update(varName : String, value : Number)
@@ -23,7 +24,7 @@ sealed interface RuleAction {
     fun select(amount : Int, seed : Long? = null, init : Selection.() -> Unit)
 }
 
-internal class ActionBuilder(val subsystemName : String) : RuleAction {
+internal class ActionBuilder(override val subsystemName : String) : RuleAction {
     private val actionList = mutableListOf<Action>()
     private val selectionBuilders = mutableListOf<SelectionBuilder>()
 

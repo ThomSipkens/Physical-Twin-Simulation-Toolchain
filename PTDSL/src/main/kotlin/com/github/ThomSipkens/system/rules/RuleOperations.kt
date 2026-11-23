@@ -498,12 +498,12 @@ interface RuleOperations {
     infix fun Boolean.neq(target : Condition) : ConditionBoolCondition = ConditionBoolCondition(target, this, "neq")
 
     // Condition eq Variable
-    infix fun Condition.eq(target : Var) : ConditionVariableCondition = ConditionVariableCondition(this, target.name, subsystemName, "eq")
-    infix fun Var.eq(target : Condition) : ConditionVariableCondition = ConditionVariableCondition(target, this.name, subsystemName, "eq")
+    infix fun Condition.eq(target : Var) : ConditionVariableCondition = ConditionVariableCondition(this, target.name, "eq", subsystemName)
+    infix fun Var.eq(target : Condition) : ConditionVariableCondition = ConditionVariableCondition(target, this.name, "eq", subsystemName)
 
     // Condition neq Variable
-    infix fun Condition.neq(target : Var) : ConditionVariableCondition = ConditionVariableCondition(this, target.name, subsystemName, "neq")
-    infix fun Var.neq(target : Condition) : ConditionVariableCondition = ConditionVariableCondition(target, this.name, subsystemName, "neq")
+    infix fun Condition.neq(target : Var) : ConditionVariableCondition = ConditionVariableCondition(this, target.name, "neq", subsystemName)
+    infix fun Var.neq(target : Condition) : ConditionVariableCondition = ConditionVariableCondition(target, this.name, "neq", subsystemName)
 
     // Condition eq Expression
     infix fun Condition.eq(target : Expression) : ConditionExpressionCondition = ConditionExpressionCondition(this, target, "eq")
@@ -531,12 +531,12 @@ interface RuleOperations {
     infix fun Boolean.or(target : Var) : VariableBasicCondition = VariableBasicCondition(target.name, this, subsystemName, "or")
 
     // Variable and Condition
-    infix fun Var.and(target : Condition) : ConditionVariableCondition = ConditionVariableCondition(target, this.name, subsystemName, "and")
-    infix fun Condition.and(target : Var) : ConditionVariableCondition = ConditionVariableCondition(this, target.name, subsystemName, "and")
+    infix fun Var.and(target : Condition) : ConditionVariableCondition = ConditionVariableCondition(target, this.name, "and", subsystemName)
+    infix fun Condition.and(target : Var) : ConditionVariableCondition = ConditionVariableCondition(this, target.name, "and", subsystemName)
 
     // Variable or Condition
-    infix fun Var.or(target : Condition) : ConditionVariableCondition = ConditionVariableCondition(target, this.name, subsystemName, "or")
-    infix fun Condition.or(target : Var) : ConditionVariableCondition = ConditionVariableCondition(this, target.name, subsystemName, "or")
+    infix fun Var.or(target : Condition) : ConditionVariableCondition = ConditionVariableCondition(target, this.name, "or", subsystemName)
+    infix fun Condition.or(target : Var) : ConditionVariableCondition = ConditionVariableCondition(this, target.name, "or", subsystemName)
 
     // Variable and Variable
     infix fun Var.and(target : Var) : VariableVariableCondition = VariableVariableCondition(this.name, target.name, subsystemName, "and")

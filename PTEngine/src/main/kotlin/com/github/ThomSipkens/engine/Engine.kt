@@ -878,21 +878,14 @@ class Engine() {
                                                 if (currentValue is String && (currentValue == "Simulation Mode" || currentValue == "Physical Mode")) {
                                                     if (!startUp && currentValue != mode) {
                                                         send(Frame.Text(currentValue))
-                                                        if (currentValue == "Physical Mode") {
-                                                            delay(50.milliseconds)
-                                                            send(Frame.Text(currentValue))
-                                                        }
+                                                        Log.addToLog("[Client-Send] - Sent on ${protocol.url} : $currentValue", LogType.WEBSOCKET)
                                                         mode = currentValue
                                                     } else if (startUp) {
                                                         send(Frame.Text(currentValue))
-                                                        if (currentValue == "Physical Mode") {
-                                                            delay(50.milliseconds)
-                                                            send(Frame.Text(currentValue))
-                                                        }
+                                                        Log.addToLog("[Client-Send] - Sent on ${protocol.url} : $currentValue", LogType.WEBSOCKET)
                                                         mode = currentValue
                                                         startUp = false
                                                     }
-
                                                 } else {
                                                     val payload = "[${currentValue::class.simpleName}] ${variable.key} : ${currentValue}"
                                                     send(Frame.Text(payload))
