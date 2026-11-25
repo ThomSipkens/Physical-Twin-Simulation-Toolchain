@@ -12,6 +12,11 @@ import com.github.ThomSipkens.engine.Update.compute
 import com.github.ThomSipkens.engine.Update.select
 import com.github.ThomSipkens.engine.log.Log
 import com.github.ThomSipkens.engine.log.LogType
+import com.github.ThomSipkens.engine.protocols.startMQTTClient
+import com.github.ThomSipkens.engine.protocols.startSocketIOClient
+import com.github.ThomSipkens.engine.protocols.startWebsocket
+import com.github.ThomSipkens.engine.protocols.startWebsocketClient
+import com.github.ThomSipkens.engine.protocols.startWebsocketServer
 import com.github.ThomSipkens.engine.session.Session
 import com.github.ThomSipkens.engine.state.State
 import com.github.ThomSipkens.engine.state.convertNumberTypes
@@ -23,6 +28,7 @@ import com.github.ThomSipkens.engine.util.stringToAcceptableType
 import com.github.ThomSipkens.system.variables.Variable
 import com.github.ThomSipkens.system.variables.SubsystemVariable
 import com.github.ThomSipkens.protocols.MQTTComponent
+import com.github.ThomSipkens.protocols.ProtocolComponent
 import com.github.ThomSipkens.protocols.SocketIOComponent
 import com.github.ThomSipkens.protocols.WebSocketComponent
 import com.github.ThomSipkens.system.rules.actions.ConditionAction
@@ -85,7 +91,7 @@ class Engine() {
     val currentState get() = currentSession?.currentState
     val currentFileName get() = currentSession?.fileName
     val currentEmulator get() = currentSession?.emulator
-    private val mutex = Mutex()
+    val mutex = Mutex()
 
 
     fun readEmulator(filePath : String) {
@@ -149,7 +155,6 @@ class Engine() {
             }
         }
     }
-
 
     // The only place that makes items null
     private fun clearCurrentLoad() {
@@ -260,7 +265,7 @@ class Engine() {
     }
 
     // Be sure to clear it when you restart
-    private fun updateCurrentState(state : State, currentState: SnapshotStateMap<String, Variable>) {
+    fun updateCurrentState(state : State, currentState: SnapshotStateMap<String, Variable>) {
         val snapshot : Map<String, Variable> = state.getEnvironment()
 
         snapshot.forEach { (key, value) ->
@@ -622,480 +627,29 @@ class Engine() {
             currentSession = readSession
             job.start()
 
-            protocols.forEach {
-                when (it) {
-                    is MQTTComponent -> {
-                        startMQTTClient(it, readSession)
-                    }
-                    is WebSocketComponent -> {
-                        //startWebsocketServer(it, readSession)
-                        startWebsocketClient(it, readSession)
-                    }
-                    is SocketIOComponent -> {
-                        startSocketIOClient(it, readSession)
-                    }
-                }
-            }
+            startProtocols(protocols, readSession)
         }
         // We want to start fresh
         else {
             val protocols = session.usecase.protocols
             session.job.start()
+            startProtocols(protocols, session)
 
-            protocols.forEach {
-                when (it) {
-                    is MQTTComponent -> {
-                        startMQTTClient(it, session)
-                    }
-                    is WebSocketComponent -> {
-                        //startWebsocketServer(it, session)
-                        startWebsocketClient(it, session)
-                    }
-                    is SocketIOComponent -> {
-                        startSocketIOClient(it, session)
-                    }
-                }
-            }
         }
     }
 
-    private fun startMQTTClient(protocol: MQTTComponent, session : Session) {
-        val scope = CoroutineScope(Dispatchers.IO + session.job)
-
-        scope.launch {
-            val state = session.state
-            val client = Mqtt3Client.builder()
-                .identifier("tester-${java.util.UUID.randomUUID()}")
-                .serverHost(protocol.broker.host)
-                .serverPort(protocol.broker.port)
-                .buildAsync()
-
-            client.connect()
-
-            session.job.invokeOnCompletion {
-                client.disconnect()
-                Log.addToLog("[Client] - Client disconnected", LogType.MQTT)
-            }
-
-            val TOPIC = "sipkens/dsl/test"
-
-            client.subscribeWith().topicFilter("$TOPIC/in/+").callback {
-                val detailedTopic = it.topic.toString()
-                val varName = detailedTopic.substringAfterLast('/')
-
-                scope.launch(Dispatchers.Default) {
-                    mutex.withLock {
-                        val currentValue = state.getValue(varName, " ", ignoreScope = true) ?: run {
-                            Log.addToLog("[Client] - Skipped unknown variable $varName", LogType.MQTT)
-                            return@withLock
-                        }
-
-                        val isMutable = state.isMutable(varName, protocol.name) ?: run {
-                            Log.addToLog("[Client] - Skipped update for unknown variable $varName or unknown protocol ${protocol.name}.", LogType.MQTT)
-                            return@withLock
-                        }
-                        if (!isMutable) {
-                            return@withLock
-                        }
-
-                        val msg = String(it.payloadAsBytes, StandardCharsets.UTF_8)
-                        Log.addToLog("[Client-Receive] - Received on $detailedTopic: $msg", LogType.MQTT)
-
-                        scope.launch(Dispatchers.Default) {
-                            mutex.withLock {
-                                val result = state.setValue(varName, stringToAcceptableType(msg, currentValue::class), " ", true)
-                                if (result == -1) {
-                                    Log.addToLog("[Client-Receive] - Skipped update of variable $varName", LogType.MQTT)
-                                }
-                                updateCurrentState(state, session.currentState)
-                            }
-                        }
-                    }
+    private fun startProtocols(protocols : List<ProtocolComponent>, session : Session) {
+        protocols.forEach {
+            when (it) {
+                is MQTTComponent -> {
+                    startMQTTClient(it, session, this)
                 }
-            }.send()
-
-            Log.addToLog("[Client-Receive] - Subscribed to $TOPIC/in/+", LogType.MQTT)
-
-            var environment = mapOf<String, Variable>()
-            mutex.withLock {
-                environment = state.getEnvironment()
-            }
-
-            for (variable in environment) {
-
-                launch(Dispatchers.Default) {
-                    delay(variable.value.cooldown.milliseconds)
-
-                    while(isActive) {
-                        var currentValue : Any? = null
-                        var skip = false
-
-                        mutex.withLock {
-                            val isVisible = state.isVisible(variable.key, protocol.name)
-
-                            if (isVisible == null) {
-                                Log.addToLog("[Client-Receive] - Skipped update for unknown variable ${variable.key} or unknown protocol ${protocol.name}", LogType.MQTT)
-                                skip = true
-                            } else {
-                                if (isVisible) {
-                                    currentValue = state.getValue(variable.key, " ", true)
-                                } else {
-                                    skip = true
-                                }
-                            }
-                        }
-
-                        if (!skip) {
-                            if (currentValue == null) {
-                                Log.addToLog("[Client-Receive] - Skipped update for variable ${variable.key} to protocol ${protocol.name}.", LogType.MQTT)
-                            } else {
-                                val topic = TOPIC + "/out/" + variable.key
-                                client.publishWith()
-                                    .topic(topic)
-                                    .payload(currentValue.toString().toByteArray())
-                                    .send()
-                                Log.addToLog("[Client-Send] - Sent on $topic: ${currentValue}", LogType.MQTT)
-                            }
-                        }
-
-                        delay(variable.value.cooldown.milliseconds)
-                    }
+                is WebSocketComponent -> {
+                    startWebsocket(it, session, this)
                 }
-            }
-        }
-    }
-
-    private fun startWebsocketServer(protocol : WebSocketComponent, session : Session) {
-        CoroutineScope(Dispatchers.IO + session.job).launch {
-            val connectedClients = ConcurrentHashMap.newKeySet<DefaultWebSocketServerSession>()
-
-            val server = embeddedServer(ServerCIO, port = protocol.port) {
-                //val connectedClients: MutableSet<DefaultWebSocketServerSession> = Collections.synchronizedSet(LinkedHashSet())
-                install(ServerWebSockets)
-
-                routing {
-                    webSocket("/test") {
-                        connectedClients.add(this)
-                        Log.addToLog("[Server] - A new client connected. Total clients: ${connectedClients.size}", LogType.WEBSOCKET)
-
-                        try {
-                            incoming.consumeEach { frame ->
-                                if (frame is Frame.Text) {
-                                    val textReceived = frame.readText()
-                                    Log.addToLog("[Server] - Broadcasting to all clients: $textReceived", LogType.WEBSOCKET)
-
-                                    val currentSession = this
-                                    connectedClients.forEach { client ->
-                                        if (client != currentSession) {
-                                            client.send(Frame.Text(textReceived))
-                                        }
-                                    }
-                                }
-                            }
-                        } catch (e: Exception) {
-                            Log.addToLog("[Server] - Connection lost with a client.", LogType.WEBSOCKET)
-                        } finally {
-                            connectedClients.remove(this)
-                            Log.addToLog("[Server] - Client left. Total remaining: ${connectedClients.size}", LogType.WEBSOCKET)
-                        }
-                    }
+                is SocketIOComponent -> {
+                    startSocketIOClient(it, session, this)
                 }
-            }.start(wait = false)
-            Log.addToLog("[Server] - Server is listening on port ${protocol.port}.", LogType.WEBSOCKET)
-
-            session.job.invokeOnCompletion {
-                server.stop(1000, 2000)
-                Log.addToLog("[Server] - Server closed on port ${protocol.port}.", LogType.WEBSOCKET)
-            }
-        }
-    }
-
-    private fun startWebsocketClient(protocol : WebSocketComponent, session : Session) {
-        val scope = CoroutineScope(Dispatchers.IO + session.job)
-        scope.launch {
-            val state = session.state
-            // Small delay so the server can boot up
-            delay(1000.milliseconds)
-            val client = HttpClient(ClientCIO) {
-                install(ClientWebSockets)
-            }
-
-            try {
-                while(isActive) {
-                    try {
-                        client.clientWebSocket(protocol.url) {
-                            Log.addToLog("[Client] - Connected successfully to ${protocol.url}.", LogType.WEBSOCKET)
-                            var mode : String = ""
-                            var startUp = true
-
-
-
-                            var environment = mapOf<String, Variable>()
-                            mutex.withLock {
-                                environment = state.getEnvironment()
-
-                                val readMode = state.getValue("mode", " ", true)
-                                if (readMode == null) {
-                                    Log.addToLog("[Client] - Set mode to Physical Mode.", LogType.WEBSOCKET)
-                                    mode = "Physical Mode"
-                                } else {
-                                    if (readMode == "Simulation Mode" || readMode == "Physical Mode") {
-                                        mode = readMode.toString()
-                                    } else {
-                                        Log.addToLog("[Client] - Set mode to Physical Mode.", LogType.WEBSOCKET)
-                                        mode = "Physical Mode"
-                                    }
-                                }
-                            }
-
-                            for (variable in environment) {
-                                launch(Dispatchers.Default) {
-                                    while (isActive) {
-                                        var currentValue : Any? = null
-                                        var skip = false
-
-                                        mutex.withLock {
-                                            val isVisible = state.isVisible(variable.key, protocol.name)
-
-                                            if (isVisible == null) {
-                                                Log.addToLog(
-                                                    "[Client-Receive] - Skipped update for unknown variable ${variable.key} or unknown protocol ${protocol.name}",
-                                                    LogType.WEBSOCKET
-                                                )
-                                                skip = true
-                                            } else {
-                                                if (isVisible) {
-                                                    currentValue = state.getValue(variable.key, " ", true)
-                                                } else {
-                                                    skip = true
-                                                }
-                                            }
-                                        }
-                                        if (!skip) {
-                                            if (currentValue == null) {
-                                                Log.addToLog("[Client-Receive] - Skipped update for variable ${variable.key} to protocol ${protocol.name}.", LogType.WEBSOCKET)
-                                            } else {
-                                                if (currentValue is String && (currentValue == "Simulation Mode" || currentValue == "Physical Mode")) {
-                                                    if (!startUp && currentValue != mode) {
-                                                        send(Frame.Text(currentValue))
-                                                        Log.addToLog("[Client-Send] - Sent on ${protocol.url} : $currentValue", LogType.WEBSOCKET)
-                                                        mode = currentValue
-                                                    } else if (startUp) {
-                                                        send(Frame.Text(currentValue))
-                                                        Log.addToLog("[Client-Send] - Sent on ${protocol.url} : $currentValue", LogType.WEBSOCKET)
-                                                        mode = currentValue
-                                                        startUp = false
-                                                    }
-                                                } else {
-                                                    val payload = "[${currentValue::class.simpleName}] ${variable.key} : ${currentValue}"
-                                                    send(Frame.Text(payload))
-                                                    Log.addToLog("[Client-Send] - Sent on ${protocol.url} : $payload", LogType.WEBSOCKET)
-                                                }
-                                            }
-                                        }
-
-                                        delay(variable.value.cooldown.milliseconds)
-
-                                    }
-                                }
-                            }
-
-                            val numericKeys = listOf(
-                                "Temperature_Organic", "Humidity_Organic", "Distance_Organic",
-                                "Temperature_PMD", "Humidity_PMD", "Distance_PMD",
-                                "Temperature_Paper", "Humidity_Paper", "Distance_Paper"
-                            )
-                            val boolKeys = listOf("Organic_isFull", "PMD_isFull", "Paper_isFull")
-
-                            // Special launch for JSON
-                            launch(Dispatchers.Default) {
-                                while (isActive) {
-                                    if (mode == "Simulation Mode") {
-                                        val jsonPayload = mutex.withLock {
-                                            buildJsonObject {
-                                                for (key in numericKeys) {
-                                                    val value = state.getValue(key, " ", true)
-                                                    put(key, value?.toString()?.toDoubleOrNull() ?: 0.0)
-                                                }
-                                                for (key in boolKeys) {
-                                                    val value = state.getValue(key, " ", true)
-                                                    put(key, value?.toString()?.toBooleanStrictOrNull() ?: false)
-                                                }
-                                            }.toString()
-                                        }
-
-                                        send(Frame.Text(jsonPayload))
-                                        Log.addToLog("[Client-Send] - Sent JSON on ${protocol.url} : $jsonPayload", LogType.WEBSOCKET)
-                                    }
-                                    delay(protocol.jsonCooldown.milliseconds)
-                                }
-                            }
-
-                            // Continuous message consumer loop
-                            incoming.consumeEach { frame ->
-                                if (frame is Frame.Text) {
-                                    val message = frame.readText()
-                                    Log.addToLog("[Client-Receive] - Received from Server: $message", LogType.WEBSOCKET)
-
-                                    if (message.trim().startsWith("{")) {
-                                        try {
-                                            val jsonObject = Json.parseToJsonElement(message).jsonObject
-
-                                            mutex.withLock {
-                                                jsonObject.forEach { (key, element) ->
-                                                    val primitive = element.jsonPrimitive
-                                                    val typedValue: Any = when {
-                                                        primitive.isString -> primitive.content
-                                                        primitive.booleanOrNull != null -> primitive.booleanOrNull!!
-                                                        primitive.doubleOrNull != null -> primitive.doubleOrNull!!
-                                                        else -> primitive.content
-                                                    }
-
-                                                    val result = session.state.setValue(key, typedValue, " ", true)
-                                                    if (result == -1) {
-                                                        Log.addToLog("[Client-Receive] - Could not update variable $key. Update skipped.", LogType.WEBSOCKET)
-                                                    }
-                                                }
-                                                updateCurrentState(session.state, session.currentState)
-                                            }
-                                        } catch (e: CancellationException) {
-                                            throw e
-                                        } catch (e: Exception) {
-                                            Log.addToLog("[Client-Receive] - Failed to parse JSON: ${e.localizedMessage}", LogType.WEBSOCKET)
-                                        }
-                                    }
-                                }
-                            }
-                        }
-                    } catch (e: CancellationException) {
-                        throw e
-                    } catch (e: Exception) {
-                        Log.addToLog("[Client] - Critical Error : ${e.localizedMessage}", LogType.WEBSOCKET)
-                    }
-
-                    if (isActive){
-                        delay(3000.milliseconds)
-                    }
-                }
-            }
-             finally {
-                client.close()
-                Log.addToLog("[Client] - Disconnected.", LogType.WEBSOCKET)
-            }
-        }
-    }
-
-    private fun startSocketIOClient(protocol : SocketIOComponent, session : Session) {
-        val scope = CoroutineScope(Dispatchers.IO + session.job)
-        scope.launch {
-            val state = session.state
-
-            val options = IO.Options.builder().build()
-            val socket = IO.socket(protocol.url, options)
-
-            socket.on(Socket.EVENT_CONNECT) {
-                Log.addToLog("[Client] - Connected successfully to ${protocol.url}.", LogType.SOCKETIO)
-            }
-
-            socket.on(Socket.EVENT_CONNECT_ERROR) { args ->
-
-                Log.addToLog("[Connection] Connection of client to server failed.", LogType.SOCKETIO)
-            }
-
-            socket.on("inputUpdate") { args ->
-                val payload = args[0] as String
-                Log.addToLog("[Client-Receive] - Received from Server: $payload", LogType.SOCKETIO)
-
-                val received = payload.split(':')
-                if (received.size == 2) {
-                    val variable = received[0]
-                    val valueReceived = received[1]
-
-                    if (!session.state.isInEnvironment(variable)) {
-                        Log.addToLog("[Client-receive] - Received a message with an unknown variable name ($variable). Update skipped.", LogType.SOCKETIO)
-                        return@on
-                    }
-
-                    val currentType = session.state.getType(variable)
-
-                    if (currentType == null) {
-                        Log.addToLog("[Client-receive] - Received a message with an unknown variable name ($variable). Update skipped.", LogType.SOCKETIO)
-                        return@on
-                    }
-
-                    val value = stringToAcceptableType(valueReceived, currentType)
-
-                    val result = session.state.setValue(variable, value, " ", true)
-                    if (result == -1) {
-                        Log.addToLog("[Client-Receive] - Could not update variable $variable. Update skipped.", LogType.SOCKETIO)
-                    }
-                    updateCurrentState(session.state, session.currentState)
-                } else {
-                    Log.addToLog("[Client-Receive] - Recevied a message in an incorrect format '$payload'. It should be 'varName:value'.", LogType.SOCKETIO)
-                }
-            }
-
-            socket.connect()
-
-            try {
-                var environment = mapOf<String, Variable>()
-                mutex.withLock {
-                    environment = state.getEnvironment()
-                }
-
-                for (variable in environment) {
-                    launch(Dispatchers.Default) {
-                        while (isActive) {
-
-                            if (!socket.connected()) {
-                                delay(1000.milliseconds)
-                                continue
-                            }
-
-                            var currentValue : Any? = null
-                            var skip = false
-
-                            mutex.withLock {
-                                val isVisible = state.isVisible(variable.key, protocol.name)
-
-                                if (isVisible == null) {
-                                    Log.addToLog(
-                                        "[Client-Receive] - Skipped update for unknown variable ${variable.key} or unknown protocol ${protocol.name}",
-                                        LogType.SOCKETIO
-                                    )
-                                    skip = true
-                                } else {
-                                    if (isVisible) {
-                                        currentValue = state.getValue(variable.key, " ", true)
-                                    } else {
-                                        skip = true
-                                    }
-                                }
-                            }
-                            if (!skip) {
-                                if (currentValue == null) {
-                                    Log.addToLog("[Client-Receive] - Skipped update for variable ${variable.key} to protocol ${protocol.name}.", LogType.SOCKETIO)
-                                } else {
-                                    val payload = "${variable.key}:${currentValue}"
-
-                                    socket.emit(protocol.outputEvent, payload)
-
-                                    Log.addToLog("[Client-Send] - Sent on ${protocol.url} : $payload", LogType.SOCKETIO)
-                                }
-                            }
-
-                            delay(variable.value.cooldown.milliseconds)
-                        }
-                    }
-                }
-
-                kotlinx.coroutines.awaitCancellation()
-
-            } catch (e: Exception) {
-                Log.addToLog("[Client] - Critical Error : ${e.localizedMessage}", LogType.SOCKETIO)
-            } finally {
-                socket.disconnect()
-                Log.addToLog("[Client] - Disconnected.", LogType.SOCKETIO)
             }
         }
     }
