@@ -15,6 +15,7 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.withLock
+import kotlin.coroutines.cancellation.CancellationException
 import kotlin.time.Duration.Companion.milliseconds
 
 fun startSocketIOClient(protocol : SocketIOComponent, session : Session, engine : Engine) {
@@ -123,7 +124,9 @@ fun startSocketIOClient(protocol : SocketIOComponent, session : Session, engine 
 
             kotlinx.coroutines.awaitCancellation()
 
-        } catch (e: Exception) {
+        } catch (e: CancellationException) {
+            throw e
+        }catch (e: Exception) {
             Log.addToLog("[Client] - Critical Error : ${e.localizedMessage}", LogType.SOCKETIO)
         } finally {
             socket.disconnect()

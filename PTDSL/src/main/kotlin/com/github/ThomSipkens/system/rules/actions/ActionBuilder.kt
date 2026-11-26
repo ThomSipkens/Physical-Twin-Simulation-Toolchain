@@ -11,6 +11,7 @@ import com.github.ThomSipkens.system.rules.conditions.DefaultCondition
 @DSLTag
 sealed interface RuleAction : RuleOperations {
     fun update(varName : String, value : Expression)
+    fun update(varName : String, value : Condition)
     fun update(varName : String, value : Var)
     fun update(varName : String, value : Number)
     fun update(varName : String, value : UByte)
@@ -32,7 +33,7 @@ internal class ActionBuilder(override val subsystemName : String) : RuleAction {
         actionList.add(ExpressionAction(varName, value))
     }
 
-    fun update(varName : String, value : Condition) {
+    override fun update(varName : String, value : Condition) {
         actionList.add(ConditionAction(varName, value))
     }
 

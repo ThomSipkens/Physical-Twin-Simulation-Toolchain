@@ -34,7 +34,7 @@ data class ExpressionExpressionExpression(val expr1 : Expression, val expr2 : Ex
 data class ConditionStringExpression(val condition : Condition, val value : String, val operator : String) : Expression
 
 @Serializable
-class ConditionVariableExpression(val condition : Condition, val varName : String, val operator: String, val subSystemName: String) : Expression
+data class ConditionVariableExpression(val condition : Condition, val varName : String, val operator: String, val subSystemName: String) : Expression
 
 @Serializable
-class ConditionExpressionExpression(val condition : Condition, val expression : Expression, val operator : String) : Expression
+data class ConditionExpressionExpression(val condition : Condition, val expression : Expression, val operator : String) : Expression

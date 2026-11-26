@@ -16,9 +16,6 @@ data class DefaultCondition(val result : Boolean, override var typeSensitive: Bo
 data class NotVariableCondition(val varName : String, val subsystemName: String, override var typeSensitive: Boolean = false) : Condition
 
 @Serializable
-data class NotExpressionCondition(val expression : Expression, override var typeSensitive: Boolean = false) : Condition
-
-@Serializable
 data class NotConditionCondition(val condition : Condition, override var typeSensitive: Boolean = false) : Condition
 
 @Serializable

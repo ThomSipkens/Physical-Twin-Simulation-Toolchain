@@ -4,6 +4,7 @@ import com.github.ThomSipkens.engine.log.Log
 import com.github.ThomSipkens.engine.log.LogType
 import com.github.ThomSipkens.engine.util.MAX_DOUBLE_PRECISION
 import com.github.ThomSipkens.engine.util.isUnsigned
+import kotlin.math.*
 
 fun evaluateCondition(value : Any, targetValue : Any, typeSensitive : Boolean, operator : String) : Boolean? {
     when (operator) {
@@ -14,7 +15,7 @@ fun evaluateCondition(value : Any, targetValue : Any, typeSensitive : Boolean, o
                 if ((value is Number || isUnsigned(value)) && (targetValue is Number || isUnsigned(targetValue))) {
                     val valueDouble = toDouble(value) ?: return null
                     val targetDouble = toDouble(targetValue) ?: return null
-                    return if (valueDouble > MAX_DOUBLE_PRECISION || targetDouble > MAX_DOUBLE_PRECISION) {
+                    return if (abs(valueDouble) > MAX_DOUBLE_PRECISION || abs(targetDouble) > MAX_DOUBLE_PRECISION) {
                         value.toString() == targetValue.toString()
                     } else {
                         valueDouble == targetDouble
@@ -35,7 +36,7 @@ fun evaluateCondition(value : Any, targetValue : Any, typeSensitive : Boolean, o
                 if ((value is Number || isUnsigned(value)) && (targetValue is Number || isUnsigned(targetValue))) {
                     val valueDouble = toDouble(value) ?: return null
                     val targetDouble = toDouble(targetValue) ?: return null
-                    return if (valueDouble > MAX_DOUBLE_PRECISION || targetDouble > MAX_DOUBLE_PRECISION) {
+                    return if (abs(valueDouble) > MAX_DOUBLE_PRECISION || abs(targetDouble) > MAX_DOUBLE_PRECISION) {
                         value.toString() != targetValue.toString()
                     } else {
                         valueDouble != targetDouble
@@ -77,7 +78,7 @@ fun evaluateCondition(value : Any, targetValue : Any, typeSensitive : Boolean, o
                 if ((value is Number || isUnsigned(value)) && (targetValue is Number || isUnsigned(targetValue))) {
                     val valueDouble = toDouble(value) ?: return null
                     val targetDouble = toDouble(targetValue) ?: return null
-                    if (valueDouble > MAX_DOUBLE_PRECISION || targetDouble > MAX_DOUBLE_PRECISION) {
+                    if (abs(valueDouble) > MAX_DOUBLE_PRECISION || abs(targetDouble) > MAX_DOUBLE_PRECISION) {
                         when {
                             value is Long && targetValue is Long -> return value >= targetValue
                             value is ULong && targetValue is ULong -> return value >= targetValue
@@ -142,7 +143,7 @@ fun evaluateCondition(value : Any, targetValue : Any, typeSensitive : Boolean, o
                 if ((value is Number || isUnsigned(value)) && (targetValue is Number || isUnsigned(targetValue))) {
                     val valueDouble = toDouble(value) ?: return null
                     val targetDouble = toDouble(targetValue) ?: return null
-                    if (valueDouble > MAX_DOUBLE_PRECISION || targetDouble > MAX_DOUBLE_PRECISION) {
+                    if (abs(valueDouble) > MAX_DOUBLE_PRECISION || abs(targetDouble) > MAX_DOUBLE_PRECISION) {
                         when {
                             value is Long && targetValue is Long -> return value <= targetValue
                             value is ULong && targetValue is ULong -> return value <= targetValue
@@ -207,7 +208,7 @@ fun evaluateCondition(value : Any, targetValue : Any, typeSensitive : Boolean, o
                 if ((value is Number || isUnsigned(value)) && (targetValue is Number || isUnsigned(targetValue))) {
                     val valueDouble = toDouble(value) ?: return null
                     val targetDouble = toDouble(targetValue) ?: return null
-                    if (valueDouble > MAX_DOUBLE_PRECISION || targetDouble > MAX_DOUBLE_PRECISION) {
+                    if (abs(valueDouble) > MAX_DOUBLE_PRECISION || abs(targetDouble) > MAX_DOUBLE_PRECISION) {
                         when {
                             value is Long && targetValue is Long -> return value > targetValue
                             value is ULong && targetValue is ULong -> return value > targetValue
@@ -272,7 +273,7 @@ fun evaluateCondition(value : Any, targetValue : Any, typeSensitive : Boolean, o
                 if ((value is Number || isUnsigned(value)) && (targetValue is Number || isUnsigned(targetValue))) {
                     val valueDouble = toDouble(value) ?: return null
                     val targetDouble = toDouble(targetValue) ?: return null
-                    if (valueDouble > MAX_DOUBLE_PRECISION || targetDouble > MAX_DOUBLE_PRECISION) {
+                    if (abs(valueDouble) > MAX_DOUBLE_PRECISION || abs(targetDouble) > MAX_DOUBLE_PRECISION) {
                         when {
                             value is Long && targetValue is Long -> return value < targetValue
                             value is ULong && targetValue is ULong -> return value < targetValue

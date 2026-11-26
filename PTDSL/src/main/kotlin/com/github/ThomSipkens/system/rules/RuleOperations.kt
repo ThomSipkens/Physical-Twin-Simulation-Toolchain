@@ -19,7 +19,6 @@ import com.github.ThomSipkens.system.rules.conditions.DefaultCondition
 import com.github.ThomSipkens.system.rules.conditions.ExpressionBasicCondition
 import com.github.ThomSipkens.system.rules.conditions.ExpressionExpressionCondition
 import com.github.ThomSipkens.system.rules.conditions.NotConditionCondition
-import com.github.ThomSipkens.system.rules.conditions.NotExpressionCondition
 import com.github.ThomSipkens.system.rules.conditions.NotVariableCondition
 import com.github.ThomSipkens.system.rules.conditions.VariableBasicCondition
 import com.github.ThomSipkens.system.rules.conditions.VariableExpressionCondition
@@ -65,20 +64,18 @@ interface RuleOperations {
     operator fun Char.plus(v : Var) : VariableBasicExpression = VariableBasicExpression(v.name, this, "+", subsystemName)
     operator fun Boolean.plus(v : Var) : VariableBasicExpression = VariableBasicExpression(v.name, this, "+", subsystemName)
 
-    // Variables - Basic Types
+    // Variables - Basic Types. String - Var is not supported
     operator fun Var.minus(dec : Number) : VariableBasicExpression = VariableBasicExpression(this.name, dec, "-", subsystemName)
     operator fun Var.minus(dec : UByte) : VariableBasicExpression = VariableBasicExpression(this.name, dec, "-", subsystemName)
     operator fun Var.minus(dec : UShort) : VariableBasicExpression = VariableBasicExpression(this.name, dec, "-", subsystemName)
     operator fun Var.minus(dec : UInt) : VariableBasicExpression = VariableBasicExpression(this.name, dec, "-", subsystemName)
     operator fun Var.minus(dec : ULong) : VariableBasicExpression = VariableBasicExpression(this.name, dec, "-", subsystemName)
-    operator fun Var.minus(dec : String) : VariableBasicExpression = VariableBasicExpression(this.name, dec, "-", subsystemName)
     operator fun Var.minus(dec : Char) : VariableBasicExpression = VariableBasicExpression(this.name, dec, "-", subsystemName)
     operator fun Number.minus(v : Var) : VariableBasicExpression = VariableBasicExpression(v.name, this, "-", subsystemName)
     operator fun UByte.minus(v : Var) : VariableBasicExpression = VariableBasicExpression(v.name, this, "-", subsystemName)
     operator fun UShort.minus(v : Var) : VariableBasicExpression = VariableBasicExpression(v.name, this, "-", subsystemName)
     operator fun UInt.minus(v : Var) : VariableBasicExpression = VariableBasicExpression(v.name, this, "-", subsystemName)
     operator fun ULong.minus(v : Var) : VariableBasicExpression = VariableBasicExpression(v.name, this, "-", subsystemName)
-    operator fun String.minus(v : Var) : VariableBasicExpression = VariableBasicExpression(v.name, this, "-", subsystemName)
     operator fun Char.minus(v : Var) : VariableBasicExpression = VariableBasicExpression(v.name, this, "-", subsystemName)
 
     // Variable * Basic Types (Strings and Chars do not support this)
@@ -124,20 +121,18 @@ interface RuleOperations {
     operator fun Char.plus(expr : Expression) : ExpressionBasicExpression = ExpressionBasicExpression(expr, this, "+")
     operator fun Boolean.plus(expr : Expression) : ExpressionBasicExpression = ExpressionBasicExpression(expr, this, "+")
 
-    // Expression - Basic Types
+    // Expression - Basic Types. Expression - String is not supported.
     operator fun Expression.minus(dec : Number) : ExpressionBasicExpression = ExpressionBasicExpression(this, dec, "-")
     operator fun Expression.minus(dec : UByte) : ExpressionBasicExpression = ExpressionBasicExpression(this, dec, "-")
     operator fun Expression.minus(dec : UShort) : ExpressionBasicExpression = ExpressionBasicExpression(this, dec, "-")
     operator fun Expression.minus(dec : UInt) : ExpressionBasicExpression = ExpressionBasicExpression(this, dec, "-")
     operator fun Expression.minus(dec : ULong) : ExpressionBasicExpression = ExpressionBasicExpression(this, dec, "-")
-    operator fun Expression.minus(dec : String) : ExpressionBasicExpression = ExpressionBasicExpression(this, dec, "-")
     operator fun Expression.minus(dec : Char) : ExpressionBasicExpression = ExpressionBasicExpression(this, dec, "-")
     operator fun Number.minus(expr: Expression) : ExpressionBasicExpression = ExpressionBasicExpression(expr, this, "-")
     operator fun UByte.minus(expr : Expression) : ExpressionBasicExpression = ExpressionBasicExpression(expr, this, "-")
     operator fun UShort.minus(expr : Expression) : ExpressionBasicExpression = ExpressionBasicExpression(expr, this, "-")
     operator fun UInt.minus(expr : Expression) : ExpressionBasicExpression = ExpressionBasicExpression(expr, this, "-")
     operator fun ULong.minus(expr : Expression) : ExpressionBasicExpression = ExpressionBasicExpression(expr, this, "-")
-    operator fun String.minus(expr : Expression) : ExpressionBasicExpression = ExpressionBasicExpression(expr, this, "-")
     operator fun Char.minus(expr : Expression) : ExpressionBasicExpression = ExpressionBasicExpression(expr, this, "-")
 
     // Expression * Basic Types (Strings and Chars do not support this)
@@ -555,8 +550,6 @@ interface RuleOperations {
     fun not(target : Boolean) = DefaultCondition(!target)
 
     fun not(target : Var) = NotVariableCondition(target.name, subsystemName)
-
-    fun not(target : Expression) = NotExpressionCondition(target)
 
     fun not(target : Condition) = NotConditionCondition(target)
 }

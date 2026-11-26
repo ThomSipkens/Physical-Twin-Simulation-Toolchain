@@ -26,7 +26,6 @@ import com.github.ThomSipkens.system.rules.conditions.DefaultCondition
 import com.github.ThomSipkens.system.rules.conditions.ExpressionBasicCondition
 import com.github.ThomSipkens.system.rules.conditions.ExpressionExpressionCondition
 import com.github.ThomSipkens.system.rules.conditions.NotConditionCondition
-import com.github.ThomSipkens.system.rules.conditions.NotExpressionCondition
 import com.github.ThomSipkens.system.rules.conditions.NotVariableCondition
 import com.github.ThomSipkens.system.rules.conditions.VariableBasicCondition
 import com.github.ThomSipkens.system.rules.conditions.VariableExpressionCondition
@@ -148,9 +147,6 @@ private fun formatCondition(condition : Condition) : String {
         }
         is NotVariableCondition -> {
             return "${condition.varName} is false"
-        }
-        is NotExpressionCondition -> {
-            return "${formatExpression(condition.expression)} is false"
         }
         is NotConditionCondition -> {
             return "${formatCondition(condition.condition)} is false"

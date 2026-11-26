@@ -197,7 +197,14 @@ private fun safeComputeLong(var1 : Long, var2 : Long, operator : String, isUnsig
             "+" -> var1 + var2
             "-" -> var1 - var2
             "*" -> var1 * var2
-            "/" -> var1 / var2
+            "/" -> {
+                if (var2 == 0L) {
+                    Log.addToLog("[System] - Could not compute action update expression. Operation '$var1 (${var1::class.simpleName}) $operator $var2 (${var2::class.simpleName})' is not supported.", LogType.ERROR)
+                    null
+                } else {
+                    var1 / var2
+                }
+            }
             else -> {
                 Log.addToLog("[System] - Could not compute action update expression. Operation '$var1 (${var1::class.simpleName}) $operator $var2 (${var2::class.simpleName})' is not supported.", LogType.ERROR)
                 null
@@ -280,7 +287,14 @@ fun safeComputeInt(var1 : Int, var2 : Int, operator : String, isUnsigned : Boole
             "+" -> var1 + var2
             "-" -> var1 - var2
             "*" -> var1 * var2
-            "/" -> var1 / var2
+            "/" -> {
+                if (var2 == 0) {
+                    Log.addToLog("[System] - Could not compute action update expression. Operation '$var1 (${var1::class.simpleName}) $operator $var2 (${var2::class.simpleName})' is not supported.", LogType.ERROR)
+                    null
+                } else {
+                    var1 / var2
+                }
+            }
             else -> {
                 Log.addToLog("[System] - Could not compute action update expression. Operation '$var1 (${var1::class.simpleName}) $operator $var2 (${var2::class.simpleName})' is not supported.", LogType.ERROR)
                 null

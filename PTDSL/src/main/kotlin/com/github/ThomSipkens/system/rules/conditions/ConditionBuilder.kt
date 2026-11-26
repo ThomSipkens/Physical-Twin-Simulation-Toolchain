@@ -12,6 +12,7 @@ sealed interface RuleCondition : RuleOperations{
 
 internal class ConditionBuilder(override val subsystemName: String) : RuleCondition {
     private var condition : Condition = DefaultCondition(true)
+    private var typeSensitive : Boolean = false
 
     override fun evaluate() {
         this.condition = DefaultCondition(true)
@@ -27,6 +28,6 @@ internal class ConditionBuilder(override val subsystemName: String) : RuleCondit
     }
 
     fun build() : ConditionComponent {
-        return ConditionComponent(condition)
+        return ConditionComponent(condition, typeSensitive)
     }
 }

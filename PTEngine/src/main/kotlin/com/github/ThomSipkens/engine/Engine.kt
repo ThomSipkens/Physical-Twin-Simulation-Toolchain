@@ -440,7 +440,7 @@ class Engine() {
                                     try {
                                         updateCurrentState(localState, localCurrentState)
                                         val updateStash = mutableListOf<StashedUpdate>()
-                                        val ruleCond = compute(rule.condition.condition, localState)
+                                        val ruleCond = compute(rule.condition.condition, localState, rule.condition.typeSensitive)
 
                                         if (ruleCond == null) {
                                             Log.addToLog("[Update Rule] - Skipped a Rule because of an error.", LogType.WARNING)
@@ -459,7 +459,7 @@ class Engine() {
                                                         }
                                                     }
                                                     is ConditionAction -> {
-                                                        val computation = compute(action.update, localState)
+                                                        val computation = compute(action.update, localState, action.update.typeSensitive)
                                                         if (computation != null) {
                                                             updateStash.add(StashedUpdate(action.varName, computation, syst.name))
                                                         } else {
@@ -484,7 +484,7 @@ class Engine() {
                                                             }
                                                         }
                                                         is ConditionAction -> {
-                                                            val computation = compute(action.update, localState)
+                                                            val computation = compute(action.update, localState, action.update.typeSensitive)
                                                             if (computation != null) {
                                                                 updateStash.add(StashedUpdate(action.varName, computation, syst.name))
                                                             } else {
