@@ -1,18 +1,18 @@
-package com.github.ThomSipkens.emulator
+package com.github.ThomSipkens.simulator
 
 import com.github.ThomSipkens.util.DSLTag
-import com.github.ThomSipkens.emulator.usecase.UseCase
-import com.github.ThomSipkens.emulator.usecase.UseCaseBuilder
-import com.github.ThomSipkens.emulator.usecase.UseCaseComponent
+import com.github.ThomSipkens.simulator.usecase.UseCase
+import com.github.ThomSipkens.simulator.usecase.UseCaseBuilder
+import com.github.ThomSipkens.simulator.usecase.UseCaseComponent
 import java.lang.Exception
 
 @DSLTag
-sealed interface Emulator {
+sealed interface Simulator {
     fun case(name : String, init : UseCase.() -> Unit)
 }
 
 
-internal class EmulatorBuilder() : Emulator {
+internal class SimulatorBuilder() : Simulator {
     private val useCaseBuilders = mutableListOf<UseCaseBuilder>()
 
     override fun case(name: String, init: UseCase.() -> Unit) {
@@ -21,8 +21,13 @@ internal class EmulatorBuilder() : Emulator {
         useCaseBuilders.add(useCaseBuilder)
     }
 
-    fun build() : EmulatorComponent {
+    fun build() : SimulatorComponent {
         val foundNames = mutableListOf<String>()
+
+        if (useCaseBuilders.isEmpty()) {
+            throw Exception("[system] - Error - Could not build Simulator. No use cases are detected.")
+        }
+
         for (caseBuilder in useCaseBuilders) {
             if (foundNames.contains(caseBuilder.name)) {
                 throw Exception("[system] - Error - Could not register usecase ${caseBuilder.name}. A duplicate usecase name was detected.")
@@ -31,7 +36,7 @@ internal class EmulatorBuilder() : Emulator {
         }
 
         val useCases : List<UseCaseComponent> = useCaseBuilders.map { it.build() }
-        return EmulatorComponent(useCases)
+        return SimulatorComponent(useCases)
     }
 
 

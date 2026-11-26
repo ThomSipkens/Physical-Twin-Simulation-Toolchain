@@ -1,6 +1,6 @@
 package com.github.ThomSipkens.view.formatting
 
-import com.github.ThomSipkens.emulator.usecase.UseCaseComponent
+import com.github.ThomSipkens.simulator.usecase.UseCaseComponent
 import com.github.ThomSipkens.protocols.MQTTComponent
 import com.github.ThomSipkens.protocols.SocketIOComponent
 import com.github.ThomSipkens.protocols.WebSocketComponent

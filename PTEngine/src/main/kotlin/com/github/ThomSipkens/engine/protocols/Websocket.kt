@@ -15,7 +15,6 @@ import io.ktor.server.routing.*
 import io.ktor.server.websocket.webSocket
 import io.ktor.server.websocket.WebSockets as ServerWebSockets
 import io.ktor.server.application.install
-import io.ktor.server.websocket.DefaultWebSocketServerSession
 
 import io.ktor.client.plugins.websocket.WebSockets as ClientWebSockets
 import io.ktor.client.HttpClient
@@ -39,7 +38,6 @@ import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
 import kotlinx.serialization.json.put
 import java.net.URI
-import java.util.concurrent.ConcurrentHashMap
 import kotlin.coroutines.cancellation.CancellationException
 import kotlin.time.Duration.Companion.milliseconds
 
@@ -59,7 +57,7 @@ fun startWebsocketServer(protocol : WebSocketComponent, session : Session, engin
     scope.launch {
         try {
             // Delay if chosen
-            delay(protocol.delay.milliseconds)
+            delay(protocol.startDelay.milliseconds)
             val server = embeddedServer(ServerCIO, port = protocol.port) {
                 install(ServerWebSockets)
 
@@ -273,7 +271,7 @@ fun startWebsocketClient(protocol : WebSocketComponent, session : Session, engin
         scope.launch {
             val state = session.state
             // Delay if chosen
-            delay(protocol.delay.milliseconds)
+            delay(protocol.startDelay.milliseconds)
             val client = HttpClient(ClientCIO) {
                 install(ClientWebSockets)
             }

@@ -216,15 +216,6 @@ class State(val protocols : List<ProtocolComponent>, val system : SystemComponen
         }
     }
 
-    fun getPreserveType(varName : String) : Boolean? {
-        if (isInEnvironment(varName)) {
-            return environment[varName]!!.preserveType
-        } else {
-            Log.addToLog("[State-preserveType] - Could not check preserveType of variable $varName. The variable name is unknown.", LogType.ERROR)
-            return null
-        }
-    }
-
     fun getType(varName : String) : KClass<*>? {
         if (isInEnvironment(varName)) {
             return environment[varName]!!.value::class

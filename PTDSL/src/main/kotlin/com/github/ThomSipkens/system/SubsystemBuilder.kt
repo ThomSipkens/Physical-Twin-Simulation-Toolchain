@@ -181,5 +181,5 @@ internal class SubsystemBuilder(val subSystemName : String) : Subsystem {
         subsystemVar(name, value, visibility, mutability, cooldown, preserveType)
     }
 
-    fun build() : SubsystemComponent = SubsystemComponent(subSystemName, subsystemVariables, rulesBuilder.build())
+    fun build() : SubsystemComponent = SubsystemComponent(subSystemName, subsystemVariables.toList(), rulesBuilder.build())
 }

@@ -5,8 +5,8 @@ import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshots.SnapshotStateMap
-import com.github.ThomSipkens.emulator.EmulatorComponent
-import com.github.ThomSipkens.emulator.usecase.UseCaseComponent
+import com.github.ThomSipkens.simulator.SimulatorComponent
+import com.github.ThomSipkens.simulator.usecase.UseCaseComponent
 import com.github.ThomSipkens.engine.Update.StashedUpdate
 import com.github.ThomSipkens.engine.Update.compute
 import com.github.ThomSipkens.engine.Update.select
@@ -15,15 +15,9 @@ import com.github.ThomSipkens.engine.log.LogType
 import com.github.ThomSipkens.engine.protocols.startMQTTClient
 import com.github.ThomSipkens.engine.protocols.startSocketIOClient
 import com.github.ThomSipkens.engine.protocols.startWebsocket
-import com.github.ThomSipkens.engine.protocols.startWebsocketClient
-import com.github.ThomSipkens.engine.protocols.startWebsocketServer
 import com.github.ThomSipkens.engine.session.Session
 import com.github.ThomSipkens.engine.state.State
-import com.github.ThomSipkens.engine.state.convertNumberTypes
-import com.github.ThomSipkens.engine.util.ErrorObject
 import com.github.ThomSipkens.engine.util.PTException
-import com.github.ThomSipkens.engine.util.isAcceptableType
-import com.github.ThomSipkens.engine.util.isUnsigned
 import com.github.ThomSipkens.engine.util.stringToAcceptableType
 import com.github.ThomSipkens.system.variables.Variable
 import com.github.ThomSipkens.system.variables.SubsystemVariable
@@ -33,72 +27,38 @@ import com.github.ThomSipkens.protocols.SocketIOComponent
 import com.github.ThomSipkens.protocols.WebSocketComponent
 import com.github.ThomSipkens.system.rules.actions.ConditionAction
 import com.github.ThomSipkens.system.rules.actions.ExpressionAction
-import com.hivemq.client.mqtt.mqtt3.Mqtt3Client
-
-import io.socket.client.IO
-import io.socket.client.Socket
-
-import io.ktor.server.engine.*
-import io.ktor.server.cio.CIO as ServerCIO
-import io.ktor.server.routing.*
-import io.ktor.server.websocket.webSocket
-import io.ktor.server.websocket.WebSockets as ServerWebSockets
-import io.ktor.server.application.install
-import io.ktor.server.websocket.DefaultWebSocketServerSession
-
-import io.ktor.client.plugins.websocket.WebSockets as ClientWebSockets
-import io.ktor.client.HttpClient
-import io.ktor.client.engine.cio.CIO as ClientCIO
-import io.ktor.client.plugins.websocket.webSocket as clientWebSocket
-
-import io.ktor.websocket.Frame
-import io.ktor.websocket.readText
 
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
-import kotlinx.coroutines.channels.consumeEach
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.serialization.json.Json
-import sun.rmi.transport.DGCAckHandler.received
 import java.io.File
-import java.nio.charset.StandardCharsets
-import java.util.concurrent.ConcurrentHashMap
 import kotlin.collections.forEach
-import kotlin.collections.iterator
-import kotlin.system.exitProcess
 import kotlin.time.Duration.Companion.milliseconds
-
-import kotlinx.serialization.json.booleanOrNull
-import kotlinx.serialization.json.buildJsonObject
-import kotlinx.serialization.json.doubleOrNull
-import kotlinx.serialization.json.jsonObject
-import kotlinx.serialization.json.jsonPrimitive
-import kotlinx.serialization.json.put
-import kotlin.coroutines.cancellation.CancellationException
 
 class Engine() {
 
     private var currentSession by mutableStateOf<Session?>(null)
     val read get() = currentSession != null
     val currentUsecase get() = currentSession?.usecase?.name
-    val useCases get() = currentSession?.emulator?.useCases
+    val useCases get() = currentSession?.simulator?.useCases
     val currentState get() = currentSession?.currentState
     val currentFileName get() = currentSession?.fileName
-    val currentEmulator get() = currentSession?.emulator
+    val currentSimulator get() = currentSession?.simulator
     val mutex = Mutex()
 
 
-    fun readEmulator(filePath : String) {
+    fun readSimulator(filePath : String) {
         val session = currentSession
 
         if (session != null) {
-            stopEmulator()
+            stopSimulator()
         }
 
         val customJson = Json {
@@ -109,9 +69,9 @@ class Engine() {
         val file : File = File(filePath)
 
         if (file.exists() && file.canRead()) {
-            var readEmulator : EmulatorComponent? = null
+            var readEmulator : SimulatorComponent? = null
             try {
-                readEmulator = customJson.decodeFromString<EmulatorComponent>(file.readText())
+                readEmulator = customJson.decodeFromString<SimulatorComponent>(file.readText())
             } catch (e : Exception) {
                 Log.addToLog("[Loading] - Could not load emulator file at $filePath. The structure could not be read correctly. Verify that it is an emulator file and that the syntax is correct. You can utilize the DSL to verify this. Error: ${e.message}", LogType.ERROR)
                 return
@@ -119,7 +79,7 @@ class Engine() {
 
             clearCurrentLoad()
 
-            initializeEmulator(file.nameWithoutExtension, readEmulator)
+            initialiseSimulator(file.nameWithoutExtension, readEmulator)
             return
         }
 
@@ -128,13 +88,13 @@ class Engine() {
     }
 
     // Does not clear the values yet to provide them to the user while stopped.
-    fun stopEmulator() {
-        pauseEmulator(stopping = true)
+    fun stopSimulator() {
+        pauseSimulator(stopping = true)
         clearCurrentLoad()
     }
 
 
-    fun pauseEmulator(stopping : Boolean = false) {
+    fun pauseSimulator(stopping : Boolean = false) {
         val session = currentSession
 
         // If it is null, you don't have to stop anything
@@ -162,7 +122,7 @@ class Engine() {
     }
 
     // req: readEmulator != Null
-    private fun initializeEmulator(fileName : String, readEmulator: EmulatorComponent) {
+    private fun initialiseSimulator(fileName : String, readEmulator: SimulatorComponent) {
 
         with(readEmulator) {
             // No use-cases
@@ -219,7 +179,7 @@ class Engine() {
             return
         }
 
-        stopEmulator()
+        stopSimulator()
 
         val readUsecase = getUsecase(name, session)
 
@@ -238,7 +198,7 @@ class Engine() {
             }
             val readJob = generateJob(readUsecase, readState, readCurrentState)
 
-            currentSession = Session(session.fileName, session.emulator, readUsecase, readState, readJob, readCurrentState)
+            currentSession = Session(session.fileName, session.simulator, readUsecase, readState, readJob, readCurrentState)
         } catch (e : PTException) {
             clearCurrentLoad()
             Log.addToLog("[Use-Case] - Could not swap use-case. Closed the current emulator.", LogType.WARNING)
@@ -255,7 +215,7 @@ class Engine() {
             return null
         }
 
-        for (case in session.emulator.useCases) {
+        for (case in session.simulator.useCases) {
             if (case.name == name) {
                 return case
             }
@@ -597,7 +557,7 @@ class Engine() {
 
     }
 
-    fun startEmulator() {
+    fun startSimulator() {
         //TODO: What happens if an update is inbound or outbound. This can destroy the functionality of the system,
         // while at the same time, response time can be vital in DT, so you don't always want to wait for updates.
         // This is fixed with Mutex. Writing tasks share a "key" that they need to update. If the other has it, it has to wait.
@@ -622,7 +582,7 @@ class Engine() {
         if (session.job.isCancelled) {
             Log.addToLog("[Play] - Continuing session...", LogType.INFO)
             val job = generateJob(session.usecase, session.state, session.currentState)
-            val readSession = Session(session.fileName, session.emulator, session.usecase, session.state, job, session.currentState)
+            val readSession = Session(session.fileName, session.simulator, session.usecase, session.state, job, session.currentState)
             val protocols = readSession.usecase.protocols
             currentSession = readSession
             job.start()

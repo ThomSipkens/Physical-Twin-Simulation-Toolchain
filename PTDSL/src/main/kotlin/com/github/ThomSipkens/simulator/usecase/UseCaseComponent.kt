@@ -1,4 +1,4 @@
-package com.github.ThomSipkens.emulator.usecase
+package com.github.ThomSipkens.simulator.usecase
 
 import com.github.ThomSipkens.protocols.ProtocolComponent
 import com.github.ThomSipkens.settings.SettingsComponent

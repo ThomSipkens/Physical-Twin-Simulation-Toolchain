@@ -16,25 +16,25 @@ class Controller {
     val useCases get() = engine.useCases
     val currentState get() = engine.currentState
     val currentFileName get() = engine.currentFileName
-    val currentEmulator get() = engine.currentEmulator
+    val currentEmulator get() = engine.currentSimulator
     var refresh by mutableStateOf(false)
     var refreshProtocol by mutableStateOf(false)
     var showModel by mutableStateOf(false)
 
     fun loadEmulator(filePath : String) {
-        engine.readEmulator(filePath)
+        engine.readSimulator(filePath)
     }
 
     fun startEmulator() {
-        engine.startEmulator()
+        engine.startSimulator()
     }
 
     fun stopEmulator() {
-        engine.stopEmulator()
+        engine.stopSimulator()
     }
 
     fun pauseEmulator() {
-        engine.pauseEmulator()
+        engine.pauseSimulator()
     }
 
     fun swapUsecase(name : String) {

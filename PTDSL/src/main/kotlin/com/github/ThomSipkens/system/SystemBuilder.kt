@@ -194,6 +194,6 @@ internal class SystemBuilder : System {
         }
 
         val subSystems : List<SubsystemComponent> = subsystemBuilders.map { it.build() }
-        return SystemComponent(systemVariables, subSystems)
+        return SystemComponent(systemVariables.toList(), subSystems)
     }
 }

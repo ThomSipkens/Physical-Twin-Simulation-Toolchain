@@ -1,4 +1,4 @@
-package com.github.ThomSipkens.emulator.usecase
+package com.github.ThomSipkens.simulator.usecase
 
 import com.github.ThomSipkens.util.DSLTag
 import com.github.ThomSipkens.protocols.ProtocolBuilder
@@ -12,7 +12,7 @@ import com.github.ThomSipkens.util.RED
 @DSLTag
 sealed interface UseCase {
     fun protocols(init : Protocols.() -> Unit)
-    fun system(init : com.github.ThomSipkens.system.System.() -> Unit)
+    fun system(init : System.() -> Unit)
     fun settings(init : Settings.() -> Unit)
 }
 
