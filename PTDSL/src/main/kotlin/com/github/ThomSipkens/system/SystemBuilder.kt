@@ -3,9 +3,11 @@ package com.github.ThomSipkens.system
 import com.github.ThomSipkens.system.variables.DetailedSystemVariable
 import com.github.ThomSipkens.system.variables.SimplifiedSystemVariable
 import com.github.ThomSipkens.system.variables.SystemVariable
+import com.github.ThomSipkens.util.DSLTag
 import com.github.ThomSipkens.util.MIN_COOLDOWN
 import java.lang.Exception
 
+@DSLTag
 sealed interface System {
     fun subsystem(name : String, init : Subsystem.() -> Unit)
     fun s(vararg elements: String): MutableSet<String>

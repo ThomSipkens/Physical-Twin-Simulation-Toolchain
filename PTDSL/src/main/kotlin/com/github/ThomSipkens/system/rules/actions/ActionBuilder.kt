@@ -75,7 +75,7 @@ internal class ActionBuilder(override val subsystemName : String) : RuleAction {
     }
 
     override fun select(range : IntRange, seed : Long?, init : Selection.() -> Unit) {
-        if (range.first <= 0) {
+        if (range.first < 0) {
             throw Exception("[Selection] - Error - Could not register selection because the range starts at less than or equal to 0.")
         }
         val selectBuilder = SelectionBuilder(range, seed, subsystemName)

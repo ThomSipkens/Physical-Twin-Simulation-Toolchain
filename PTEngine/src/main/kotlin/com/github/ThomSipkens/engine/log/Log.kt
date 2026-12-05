@@ -16,7 +16,7 @@ object Log {
     private val privateFlowProtocol = MutableSharedFlow<String>(extraBufferCapacity = 50)
     val flow = privateFlow.asSharedFlow()
     val protocolFlow = privateFlowProtocol.asSharedFlow()
-    const val size = 250
+    const val size = 256
 
     fun addToLog(message : String, type : LogType) {
         val time = LocalDateTime.now().format(DateTimeFormatter.ofPattern("HH:mm:ss"))
@@ -46,10 +46,5 @@ object Log {
                 privateFlowProtocol.tryEmit("$time [SOCKETIO] $message")
             }
         }
-    }
-
-    fun addEmptyLineToLog() {
-        println("")
-        privateFlow.tryEmit(" ")
     }
 }

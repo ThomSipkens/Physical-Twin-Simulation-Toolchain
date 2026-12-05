@@ -10,6 +10,7 @@ import java.lang.Exception
 
 sealed interface Subsystem {
     fun rules(init : Rules.() -> Unit)
+    fun s(vararg elements: String): MutableSet<String>
     fun subsystemVar(name : String, value : Any, visible : Boolean = false, mutable : Boolean = false, cooldown : Long = 5000L, preserveType: Boolean = true)
     fun subsystemVar(name : String, value : Any, visibility : MutableSet<String>, mutability : MutableSet<String>, cooldown : Long = 5000L, preserveType: Boolean = true)
     fun subsystemByteVar(name : String, value : Byte, visible : Boolean = false, mutable : Boolean = false, cooldown : Long = 5000L, preserveType: Boolean = true)
@@ -56,6 +57,8 @@ internal class SubsystemBuilder(val subSystemName : String) : Subsystem {
     override fun rules(init: Rules.() -> Unit) {
         rulesBuilder.init()
     }
+
+    override fun s(vararg elements: String): MutableSet<String> = mutableSetOf(*elements)
 
     override fun subsystemVar(name: String, value: Any, visible : Boolean, mutable : Boolean, cooldown : Long, preserveType: Boolean) {
         if (isDefined(name)) {

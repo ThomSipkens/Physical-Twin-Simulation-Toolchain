@@ -6,21 +6,15 @@
   <component name="ChangeListManager">
     <list default="true" id="3676ba03-3307-46cd-b6c2-bb72465e42ec" name="Changes" comment="">
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/PTDSL/src/main/kotlin/com/github/ThomSipkens/emulator/EmulatorBuilder.kt" beforeDir="false" afterPath="$PROJECT_DIR$/PTDSL/src/main/kotlin/com/github/ThomSipkens/simulator/SimulatorBuilder.kt" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/PTDSL/src/main/kotlin/com/github/ThomSipkens/emulator/EmulatorComponent.kt" beforeDir="false" afterPath="$PROJECT_DIR$/PTDSL/src/main/kotlin/com/github/ThomSipkens/simulator/SimulatorComponent.kt" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/PTDSL/src/main/kotlin/com/github/ThomSipkens/emulator/usecase/UseCaseBuilder.kt" beforeDir="false" afterPath="$PROJECT_DIR$/PTDSL/src/main/kotlin/com/github/ThomSipkens/simulator/usecase/UseCaseBuilder.kt" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/PTDSL/src/main/kotlin/com/github/ThomSipkens/emulator/usecase/UseCaseComponent.kt" beforeDir="false" afterPath="$PROJECT_DIR$/PTDSL/src/main/kotlin/com/github/ThomSipkens/simulator/usecase/UseCaseComponent.kt" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/PTDSL/src/main/kotlin/com/github/ThomSipkens/protocols/ProtocolComponent.kt" beforeDir="false" afterPath="$PROJECT_DIR$/PTDSL/src/main/kotlin/com/github/ThomSipkens/protocols/ProtocolComponent.kt" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/PTDSL/src/main/kotlin/com/github/ThomSipkens/system/SubsystemBuilder.kt" beforeDir="false" afterPath="$PROJECT_DIR$/PTDSL/src/main/kotlin/com/github/ThomSipkens/system/SubsystemBuilder.kt" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/PTDSL/src/main/kotlin/com/github/ThomSipkens/system/SubsystemComponent.kt" beforeDir="false" afterPath="$PROJECT_DIR$/PTDSL/src/main/kotlin/com/github/ThomSipkens/system/SubsystemComponent.kt" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/PTDSL/src/main/kotlin/com/github/ThomSipkens/system/SystemBuilder.kt" beforeDir="false" afterPath="$PROJECT_DIR$/PTDSL/src/main/kotlin/com/github/ThomSipkens/system/SystemBuilder.kt" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/PTDSL/src/main/kotlin/com/github/ThomSipkens/system/SystemComponent.kt" beforeDir="false" afterPath="$PROJECT_DIR$/PTDSL/src/main/kotlin/com/github/ThomSipkens/system/SystemComponent.kt" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/PTEngine/src/main/kotlin/com/github/ThomSipkens/engine/Engine.kt" beforeDir="false" afterPath="$PROJECT_DIR$/PTEngine/src/main/kotlin/com/github/ThomSipkens/engine/Engine.kt" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/PTEngine/src/main/kotlin/com/github/ThomSipkens/engine/protocols/Websocket.kt" beforeDir="false" afterPath="$PROJECT_DIR$/PTEngine/src/main/kotlin/com/github/ThomSipkens/engine/protocols/Websocket.kt" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/PTEngine/src/main/kotlin/com/github/ThomSipkens/engine/session/Session.kt" beforeDir="false" afterPath="$PROJECT_DIR$/PTEngine/src/main/kotlin/com/github/ThomSipkens/engine/session/Session.kt" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/PTEngine/src/main/kotlin/com/github/ThomSipkens/engine/state/State.kt" beforeDir="false" afterPath="$PROJECT_DIR$/PTEngine/src/main/kotlin/com/github/ThomSipkens/engine/state/State.kt" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/PTDSL/src/main/kotlin/com/github/ThomSipkens/system/rules/actions/ActionBuilder.kt" beforeDir="false" afterPath="$PROJECT_DIR$/PTDSL/src/main/kotlin/com/github/ThomSipkens/system/rules/actions/ActionBuilder.kt" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/PTEngine/src/main/kotlin/com/github/ThomSipkens/Main.kt" beforeDir="false" afterPath="$PROJECT_DIR$/PTEngine/src/main/kotlin/com/github/ThomSipkens/Main.kt" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/PTEngine/src/main/kotlin/com/github/ThomSipkens/engine/Update/ComputeCondition.kt" beforeDir="false" afterPath="$PROJECT_DIR$/PTEngine/src/main/kotlin/com/github/ThomSipkens/engine/Update/ComputeCondition.kt" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/PTEngine/src/main/kotlin/com/github/ThomSipkens/engine/log/Log.kt" beforeDir="false" afterPath="$PROJECT_DIR$/PTEngine/src/main/kotlin/com/github/ThomSipkens/engine/log/Log.kt" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/PTEngine/src/main/kotlin/com/github/ThomSipkens/view/composables/PanelComposable.kt" beforeDir="false" afterPath="$PROJECT_DIR$/PTEngine/src/main/kotlin/com/github/ThomSipkens/view/composables/PanelComposable.kt" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/PTEngine/src/main/kotlin/com/github/ThomSipkens/view/composables/TaskBarComposable.kt" beforeDir="false" afterPath="$PROJECT_DIR$/PTEngine/src/main/kotlin/com/github/ThomSipkens/view/composables/TaskBarComposable.kt" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/PTEngine/src/main/kotlin/com/github/ThomSipkens/view/control/Controller.kt" beforeDir="false" afterPath="$PROJECT_DIR$/PTEngine/src/main/kotlin/com/github/ThomSipkens/view/control/Controller.kt" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/PTEngine/src/main/kotlin/com/github/ThomSipkens/view/formatting/Format.kt" beforeDir="false" afterPath="$PROJECT_DIR$/PTEngine/src/main/kotlin/com/github/ThomSipkens/view/formatting/Format.kt" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -122,61 +116,61 @@
 }</component>
   <component name="NextEditCompletionFeaturesState">
     <decayedCancelled>
-      <entry key="MS100" value="1.0000000433317577" />
-      <entry key="MS500" value="1.0336791607826148" />
-      <entry key="S2" value="1.4283909773842849" />
-      <entry key="S5" value="1.712420037840268" />
-      <entry key="S10" value="1.8440497839822132" />
-      <entry key="S30" value="1.9451687610420851" />
-      <entry key="S60" value="1.9982738311888493" />
-      <entry key="M2" value="2.472130539971399" />
-      <entry key="M5" value="5.582532890843916" />
-      <entry key="M10" value="9.589816542991409" />
-      <entry key="M15" value="11.883896255770999" />
-      <entry key="M30" value="15.782057074740322" />
-      <entry key="H1" value="27.300417227024614" />
-      <entry key="H2" value="71.78311638768606" />
-      <entry key="H4" value="158.05324243564382" />
-      <entry key="D1" value="349.10592070298384" />
-      <entry key="W1" value="403.95024773817136" />
+      <entry key="MS100" value="1.0" />
+      <entry key="MS500" value="1.0000930264178673" />
+      <entry key="S2" value="1.0982090645834475" />
+      <entry key="S5" value="1.3952397626384903" />
+      <entry key="S10" value="1.6286809704758767" />
+      <entry key="S30" value="1.8566631896604986" />
+      <entry key="S60" value="1.9257477585295324" />
+      <entry key="M2" value="2.0310610129207554" />
+      <entry key="M5" value="4.915876669184483" />
+      <entry key="M10" value="13.902485920009935" />
+      <entry key="M15" value="22.23831037215972" />
+      <entry key="M30" value="38.90033762034059" />
+      <entry key="H1" value="59.23454109834618" />
+      <entry key="H2" value="104.82989583048283" />
+      <entry key="H4" value="191.92903394785026" />
+      <entry key="D1" value="396.7127672028595" />
+      <entry key="W1" value="457.7321117291869" />
     </decayedCancelled>
     <decayedSelected>
       <entry key="MS100" value="0.0" />
       <entry key="MS500" value="0.0" />
-      <entry key="S2" value="0.0" />
-      <entry key="S5" value="0.0" />
-      <entry key="S10" value="3.289758861894573E-188" />
-      <entry key="S30" value="3.2042128308566456E-63" />
-      <entry key="S60" value="5.66057672649126E-32" />
-      <entry key="M2" value="2.37952719602269E-16" />
-      <entry key="M5" value="5.917480657820491E-7" />
-      <entry key="M10" value="0.0010589145276856424" />
-      <entry key="M15" value="0.016392483375784833" />
-      <entry key="M30" value="0.4048735410747448" />
-      <entry key="H1" value="3.1842847169558004" />
-      <entry key="H2" value="13.086200109096323" />
-      <entry key="H4" value="31.655256359790172" />
-      <entry key="D1" value="72.9000761720596" />
-      <entry key="W1" value="84.81367053144052" />
+      <entry key="S2" value="2.1865801624767495E-145" />
+      <entry key="S5" value="1.6255297030843617E-58" />
+      <entry key="S10" value="1.6825591206460388E-29" />
+      <entry key="S30" value="4.08536820709873E-10" />
+      <entry key="S60" value="3.1500898253633984E-5" />
+      <entry key="M2" value="0.009802663041592682" />
+      <entry key="M5" value="0.34311728017661874" />
+      <entry key="M10" value="1.1593558865798488" />
+      <entry key="M15" value="1.7499645587826722" />
+      <entry key="M30" value="2.7985387641301926" />
+      <entry key="H1" value="5.238420801653633" />
+      <entry key="H2" value="13.948563968360292" />
+      <entry key="H4" value="31.940845064693587" />
+      <entry key="D1" value="75.4508314905241" />
+      <entry key="W1" value="88.57161022707537" />
     </decayedSelected>
     <decayedShown>
-      <entry key="MS100" value="0.8645372314037438" />
-      <entry key="MS500" value="0.981223674338663" />
-      <entry key="S2" value="1.3083113834683369" />
-      <entry key="S5" value="1.6275194782206641" />
-      <entry key="S10" value="1.792539444048138" />
-      <entry key="S30" value="1.9256184445819255" />
-      <entry key="S60" value="1.9880224841366378" />
-      <entry key="M2" value="2.4656012162885985" />
-      <entry key="M5" value="5.5764892807696915" />
-      <entry key="M10" value="9.585714721034917" />
-      <entry key="M15" value="11.896019881967426" />
-      <entry key="M30" value="16.183639186714608" />
-      <entry key="H1" value="30.479627779424522" />
-      <entry key="H2" value="84.85980963032664" />
-      <entry key="H4" value="189.69702437553423" />
-      <entry key="D1" value="422.00160657871777" />
-      <entry key="W1" value="488.76318941847325" />
+      <entry key="MS100" value="5.827250835224562E-17" />
+      <entry key="MS500" value="6.35025373579851E-4" />
+      <entry key="S2" value="0.24529774202771887" />
+      <entry key="S5" value="0.8569087411092262" />
+      <entry key="S10" value="1.3073144085353976" />
+      <entry key="S30" value="1.7351852156520373" />
+      <entry key="S60" value="1.8630358812107541" />
+      <entry key="M2" value="2.0083813709389853" />
+      <entry key="M5" value="5.236827925386231" />
+      <entry key="M10" value="15.038273591693969" />
+      <entry key="M15" value="23.965805353827104" />
+      <entry key="M30" value="41.681561872504076" />
+      <entry key="H1" value="64.45992317307078" />
+      <entry key="H2" value="118.7654487790664" />
+      <entry key="H4" value="223.85677411299744" />
+      <entry key="D1" value="472.15878679193764" />
+      <entry key="W1" value="546.3029221625815" />
     </decayedShown>
   </component>
   <component name="ProjectColorInfo">{

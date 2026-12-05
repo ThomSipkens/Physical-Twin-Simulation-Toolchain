@@ -16,24 +16,24 @@ class Controller {
     val useCases get() = engine.useCases
     val currentState get() = engine.currentState
     val currentFileName get() = engine.currentFileName
-    val currentEmulator get() = engine.currentSimulator
+    val currentSimulator get() = engine.currentSimulator
     var refresh by mutableStateOf(false)
     var refreshProtocol by mutableStateOf(false)
     var showModel by mutableStateOf(false)
 
-    fun loadEmulator(filePath : String) {
+    fun loadSimulator(filePath : String) {
         engine.readSimulator(filePath)
     }
 
-    fun startEmulator() {
+    fun startSimulator() {
         engine.startSimulator()
     }
 
-    fun stopEmulator() {
+    fun stopSimulator() {
         engine.stopSimulator()
     }
 
-    fun pauseEmulator() {
+    fun pauseSimulator() {
         engine.pauseSimulator()
     }
 
@@ -86,7 +86,7 @@ class Controller {
     }
 
     fun getFormattedModel() : List<String> {
-        val emulator = currentEmulator
+        val emulator = currentSimulator
         val useCaseName = currentUseCase
         val formattedList = mutableListOf<String>()
 

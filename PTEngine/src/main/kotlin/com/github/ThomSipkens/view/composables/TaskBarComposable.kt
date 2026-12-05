@@ -28,12 +28,9 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.window.Popup
-import androidx.compose.ui.window.PopupProperties
 import com.github.ThomSipkens.engine.log.Log
 import com.github.ThomSipkens.engine.log.LogType
 import com.github.ThomSipkens.view.control.Controller
@@ -51,16 +48,16 @@ import java.awt.Frame
 // TODO The ToolTipArea composable is experimental, so we need to accept that it may break in future Kotlin versions!
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
-fun taskBarComposable(controller : Controller, modifier : Modifier = Modifier) {
+fun taskBarComposable(controller : Controller) {
     Row(horizontalArrangement = Arrangement.SpaceBetween, modifier = Modifier.fillMaxWidth()) {
         cardComposable(modifier = standardModifier.padding(start = 4.dp, top = 4.dp), elevation = 0.dp) {
 
             Row(verticalAlignment = Alignment.CenterVertically) {
                 textComposable("Physical Twin Emulator", style = MaterialTheme.typography.subtitle1)
 
-                TooltipArea(tooltip = { tooltipComposable("Open Emulator") }) {
+                TooltipArea(tooltip = { tooltipComposable("Open Simulator") }) {
                     iconButtonComposable(modifier = standardModifier.size(28.dp).background(canvasColor, shape = CircleShape).border(0.5.dp, Color.Gray, shape = CircleShape), onClick = {
-                        val dialog = FileDialog(null as Frame?, "Select Emulator File", FileDialog.LOAD)
+                        val dialog = FileDialog(null as Frame?, "Select Simulator File", FileDialog.LOAD)
                         dialog.isVisible = true
 
                         val folder = dialog.directory
@@ -68,7 +65,7 @@ fun taskBarComposable(controller : Controller, modifier : Modifier = Modifier) {
 
                         if (folder != null && fileName != null) {
                             val fullPath = folder + fileName
-                            controller.loadEmulator(fullPath)
+                            controller.loadSimulator(fullPath)
                         }
                     }) {
                         Icon(Icons.Outlined.FileOpen, contentDescription = "Open", tint = Color.Gray)
@@ -131,27 +128,27 @@ fun taskBarComposable(controller : Controller, modifier : Modifier = Modifier) {
                 }
 
 
-                TooltipArea(tooltip = { tooltipComposable("Start Emulator") }) {
+                TooltipArea(tooltip = { tooltipComposable("Start Simulator") }) {
                     iconButtonComposable(
                         modifier = standardModifier.size(28.dp).background(startColor, shape = CircleShape).border(0.5.dp, Color.Gray, shape = CircleShape),
                         onClick = {
-                            controller.startEmulator()
+                            controller.startSimulator()
                         }) {
                         Icon(Icons.Default.PlayArrow, contentDescription = "Start", tint = canvasColor)
                     }
                 }
 
-                TooltipArea(tooltip = { tooltipComposable("Stop Emulator") }) {
+                TooltipArea(tooltip = { tooltipComposable("Stop Simulator") }) {
                     iconButtonComposable(modifier = standardModifier.size(28.dp).background(stopColor, shape = CircleShape).border(0.5.dp, Color.Gray, shape = CircleShape), onClick = {
-                        controller.stopEmulator()
+                        controller.stopSimulator()
                     }) {
                         Icon(Icons.Default.Stop, contentDescription = "Stop", tint = canvasColor)
                     }
                 }
 
-                TooltipArea(tooltip = { tooltipComposable("Pause Emulator") }) {
+                TooltipArea(tooltip = { tooltipComposable("Pause Simulator") }) {
                     iconButtonComposable(modifier = standardModifier.size(28.dp).background(Color(0xFFcfa742), shape = CircleShape).border(0.5.dp, Color.Gray, shape = CircleShape), onClick = {
-                        controller.pauseEmulator()
+                        controller.pauseSimulator()
                     }) {
                         Icon(Icons.Default.Pause, contentDescription = "Pause", tint = canvasColor)
                     }

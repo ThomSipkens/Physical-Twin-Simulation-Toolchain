@@ -50,7 +50,7 @@ fun panelComposable(controller : Controller, modifier: Modifier = Modifier) {
         } else {
             cardComposable(modifier = modifier.padding(start = 4.dp, top = 8.dp, bottom = 8.dp, end = 12.dp).fillMaxHeight().weight(1f), shape = RoundedCornerShape(8.dp)) {
                 Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                    textComposable("Open an emulator to start...", style = MaterialTheme.typography.h5, textAlign = TextAlign.Center)
+                    textComposable("Open a simulator to start...", style = MaterialTheme.typography.h5, textAlign = TextAlign.Center)
                 }
 
             }

@@ -63,6 +63,18 @@ fun evaluateCondition(value : Any, targetValue : Any, typeSensitive : Boolean, o
                             value is Float && targetValue is Float -> return value >= targetValue
                         }
                     }
+                    value is UInt -> {
+                        return value >= targetValue as UInt
+                    }
+                    value is ULong -> {
+                        return value >= targetValue as ULong
+                    }
+                    value is UByte -> {
+                        return value >= targetValue as UByte
+                    }
+                    value is UShort -> {
+                        return value >= targetValue as UShort
+                    }
                     value is String -> {
                         return value >= targetValue.toString()
                     }
@@ -80,8 +92,6 @@ fun evaluateCondition(value : Any, targetValue : Any, typeSensitive : Boolean, o
                     val targetDouble = toDouble(targetValue) ?: return null
                     if (abs(valueDouble) > MAX_DOUBLE_PRECISION || abs(targetDouble) > MAX_DOUBLE_PRECISION) {
                         when {
-                            value is Long && targetValue is Long -> return value >= targetValue
-                            value is ULong && targetValue is ULong -> return value >= targetValue
                             value is ULong && targetValue is Long -> {
                                 if (value > Long.MAX_VALUE.toULong()) {
                                     return true
@@ -126,7 +136,21 @@ fun evaluateCondition(value : Any, targetValue : Any, typeSensitive : Boolean, o
                             value is Long && targetValue is Long -> return value <= targetValue
                             value is Byte && targetValue is Byte -> return value <= targetValue
                             value is Short && targetValue is Short -> return value <= targetValue
+                            value is Double && targetValue is Double -> return value <= targetValue
+                            value is Float && targetValue is Float -> return value <= targetValue
                         }
+                    }
+                    value is UInt -> {
+                        return value <= targetValue as UInt
+                    }
+                    value is ULong -> {
+                        return value <= targetValue as ULong
+                    }
+                    value is UByte -> {
+                        return value <= targetValue as UByte
+                    }
+                    value is UShort -> {
+                        return value <= targetValue as UShort
                     }
                     value is String -> {
                         return value <= targetValue.toString()
@@ -145,8 +169,6 @@ fun evaluateCondition(value : Any, targetValue : Any, typeSensitive : Boolean, o
                     val targetDouble = toDouble(targetValue) ?: return null
                     if (abs(valueDouble) > MAX_DOUBLE_PRECISION || abs(targetDouble) > MAX_DOUBLE_PRECISION) {
                         when {
-                            value is Long && targetValue is Long -> return value <= targetValue
-                            value is ULong && targetValue is ULong -> return value <= targetValue
                             value is ULong && targetValue is Long -> {
                                 if (value > Long.MAX_VALUE.toULong()) {
                                     return false
@@ -191,7 +213,21 @@ fun evaluateCondition(value : Any, targetValue : Any, typeSensitive : Boolean, o
                             value is Long && targetValue is Long -> return value > targetValue
                             value is Byte && targetValue is Byte -> return value > targetValue
                             value is Short && targetValue is Short -> return value > targetValue
+                            value is Double && targetValue is Double -> return value > targetValue
+                            value is Float && targetValue is Float -> return value > targetValue
                         }
+                    }
+                    value is UInt -> {
+                        return value > targetValue as UInt
+                    }
+                    value is ULong -> {
+                        return value > targetValue as ULong
+                    }
+                    value is UByte -> {
+                        return value > targetValue as UByte
+                    }
+                    value is UShort -> {
+                        return value > targetValue as UShort
                     }
                     value is String -> {
                         return value > targetValue.toString()
@@ -210,8 +246,6 @@ fun evaluateCondition(value : Any, targetValue : Any, typeSensitive : Boolean, o
                     val targetDouble = toDouble(targetValue) ?: return null
                     if (abs(valueDouble) > MAX_DOUBLE_PRECISION || abs(targetDouble) > MAX_DOUBLE_PRECISION) {
                         when {
-                            value is Long && targetValue is Long -> return value > targetValue
-                            value is ULong && targetValue is ULong -> return value > targetValue
                             value is ULong && targetValue is Long -> {
                                 if (value > Long.MAX_VALUE.toULong()) {
                                     return true
@@ -256,7 +290,21 @@ fun evaluateCondition(value : Any, targetValue : Any, typeSensitive : Boolean, o
                             value is Long && targetValue is Long -> return value < targetValue
                             value is Byte && targetValue is Byte -> return value < targetValue
                             value is Short && targetValue is Short -> return value < targetValue
+                            value is Double && targetValue is Double -> return value < targetValue
+                            value is Float && targetValue is Float -> return value < targetValue
                         }
+                    }
+                    value is UInt -> {
+                        return value < targetValue as UInt
+                    }
+                    value is ULong -> {
+                        return value < targetValue as ULong
+                    }
+                    value is UByte -> {
+                        return value < targetValue as UByte
+                    }
+                    value is UShort -> {
+                        return value < targetValue as UShort
                     }
                     value is String -> {
                         return value < targetValue.toString()
@@ -275,8 +323,6 @@ fun evaluateCondition(value : Any, targetValue : Any, typeSensitive : Boolean, o
                     val targetDouble = toDouble(targetValue) ?: return null
                     if (abs(valueDouble) > MAX_DOUBLE_PRECISION || abs(targetDouble) > MAX_DOUBLE_PRECISION) {
                         when {
-                            value is Long && targetValue is Long -> return value < targetValue
-                            value is ULong && targetValue is ULong -> return value < targetValue
                             value is ULong && targetValue is Long -> {
                                 if (value > Long.MAX_VALUE.toULong()) {
                                     return false
