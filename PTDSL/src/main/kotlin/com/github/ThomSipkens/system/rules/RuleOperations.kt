@@ -55,14 +55,14 @@ interface RuleOperations {
     operator fun Var.plus(inc : String) : VariableBasicExpression = VariableBasicExpression(this.name, inc, "+", subsystemName)
     operator fun Var.plus(inc : Char) : VariableBasicExpression = VariableBasicExpression(this.name, inc, "+", subsystemName)
     operator fun Var.plus(inc : Boolean) : VariableBasicExpression = VariableBasicExpression(this.name, inc, "+", subsystemName)
-    operator fun Number.plus(v : Var) : VariableBasicExpression = VariableBasicExpression(v.name, this, "+", subsystemName)
-    operator fun UByte.plus(v : Var) : VariableBasicExpression = VariableBasicExpression(v.name, this, "+", subsystemName)
-    operator fun UShort.plus(v : Var) : VariableBasicExpression = VariableBasicExpression(v.name, this, "+", subsystemName)
-    operator fun UInt.plus(v : Var) : VariableBasicExpression = VariableBasicExpression(v.name, this, "+", subsystemName)
-    operator fun ULong.plus(v : Var) : VariableBasicExpression = VariableBasicExpression(v.name, this, "+", subsystemName)
-    operator fun String.plus(v : Var) : VariableBasicExpression = VariableBasicExpression(v.name, this, "+", subsystemName)
-    operator fun Char.plus(v : Var) : VariableBasicExpression = VariableBasicExpression(v.name, this, "+", subsystemName)
-    operator fun Boolean.plus(v : Var) : VariableBasicExpression = VariableBasicExpression(v.name, this, "+", subsystemName)
+    operator fun Number.plus(v : Var) : VariableBasicExpression = VariableBasicExpression(v.name, this, "+", subsystemName, inverted = true)
+    operator fun UByte.plus(v : Var) : VariableBasicExpression = VariableBasicExpression(v.name, this, "+", subsystemName, inverted = true)
+    operator fun UShort.plus(v : Var) : VariableBasicExpression = VariableBasicExpression(v.name, this, "+", subsystemName, inverted = true)
+    operator fun UInt.plus(v : Var) : VariableBasicExpression = VariableBasicExpression(v.name, this, "+", subsystemName, inverted = true)
+    operator fun ULong.plus(v : Var) : VariableBasicExpression = VariableBasicExpression(v.name, this, "+", subsystemName, inverted = true)
+    operator fun String.plus(v : Var) : VariableBasicExpression = VariableBasicExpression(v.name, this, "+", subsystemName, inverted = true)
+    operator fun Char.plus(v : Var) : VariableBasicExpression = VariableBasicExpression(v.name, this, "+", subsystemName, inverted = true)
+    operator fun Boolean.plus(v : Var) : VariableBasicExpression = VariableBasicExpression(v.name, this, "+", subsystemName, inverted = true)
 
     // Variables - Basic Types. String - Var is not supported
     operator fun Var.minus(dec : Number) : VariableBasicExpression = VariableBasicExpression(this.name, dec, "-", subsystemName)
@@ -71,12 +71,12 @@ interface RuleOperations {
     operator fun Var.minus(dec : UInt) : VariableBasicExpression = VariableBasicExpression(this.name, dec, "-", subsystemName)
     operator fun Var.minus(dec : ULong) : VariableBasicExpression = VariableBasicExpression(this.name, dec, "-", subsystemName)
     operator fun Var.minus(dec : Char) : VariableBasicExpression = VariableBasicExpression(this.name, dec, "-", subsystemName)
-    operator fun Number.minus(v : Var) : VariableBasicExpression = VariableBasicExpression(v.name, this, "-", subsystemName)
-    operator fun UByte.minus(v : Var) : VariableBasicExpression = VariableBasicExpression(v.name, this, "-", subsystemName)
-    operator fun UShort.minus(v : Var) : VariableBasicExpression = VariableBasicExpression(v.name, this, "-", subsystemName)
-    operator fun UInt.minus(v : Var) : VariableBasicExpression = VariableBasicExpression(v.name, this, "-", subsystemName)
-    operator fun ULong.minus(v : Var) : VariableBasicExpression = VariableBasicExpression(v.name, this, "-", subsystemName)
-    operator fun Char.minus(v : Var) : VariableBasicExpression = VariableBasicExpression(v.name, this, "-", subsystemName)
+    operator fun Number.minus(v : Var) : VariableBasicExpression = VariableBasicExpression(v.name, this, "-", subsystemName, inverted = true)
+    operator fun UByte.minus(v : Var) : VariableBasicExpression = VariableBasicExpression(v.name, this, "-", subsystemName, inverted = true)
+    operator fun UShort.minus(v : Var) : VariableBasicExpression = VariableBasicExpression(v.name, this, "-", subsystemName, inverted = true)
+    operator fun UInt.minus(v : Var) : VariableBasicExpression = VariableBasicExpression(v.name, this, "-", subsystemName, inverted = true)
+    operator fun ULong.minus(v : Var) : VariableBasicExpression = VariableBasicExpression(v.name, this, "-", subsystemName, inverted = true)
+    operator fun Char.minus(v : Var) : VariableBasicExpression = VariableBasicExpression(v.name, this, "-", subsystemName, inverted = true)
 
     // Variable * Basic Types (Strings and Chars do not support this)
     operator fun Var.times(mul : Number) : VariableBasicExpression = VariableBasicExpression(this.name, mul, "*", subsystemName)
@@ -84,11 +84,11 @@ interface RuleOperations {
     operator fun Var.times(mul : UShort) : VariableBasicExpression = VariableBasicExpression(this.name, mul, "*", subsystemName)
     operator fun Var.times(mul : UInt) : VariableBasicExpression = VariableBasicExpression(this.name, mul, "*", subsystemName)
     operator fun Var.times(mul : ULong) : VariableBasicExpression = VariableBasicExpression(this.name, mul, "*", subsystemName)
-    operator fun Number.times(v : Var) : VariableBasicExpression = VariableBasicExpression(v.name, this, "*", subsystemName)
-    operator fun UByte.times(v : Var) : VariableBasicExpression = VariableBasicExpression(v.name, this, "*", subsystemName)
-    operator fun UShort.times(v : Var) : VariableBasicExpression = VariableBasicExpression(v.name, this, "*", subsystemName)
-    operator fun UInt.times(v : Var) : VariableBasicExpression = VariableBasicExpression(v.name, this, "*", subsystemName)
-    operator fun ULong.times(v : Var) : VariableBasicExpression = VariableBasicExpression(v.name, this, "*", subsystemName)
+    operator fun Number.times(v : Var) : VariableBasicExpression = VariableBasicExpression(v.name, this, "*", subsystemName, inverted = true)
+    operator fun UByte.times(v : Var) : VariableBasicExpression = VariableBasicExpression(v.name, this, "*", subsystemName, inverted = true)
+    operator fun UShort.times(v : Var) : VariableBasicExpression = VariableBasicExpression(v.name, this, "*", subsystemName, inverted = true)
+    operator fun UInt.times(v : Var) : VariableBasicExpression = VariableBasicExpression(v.name, this, "*", subsystemName, inverted = true)
+    operator fun ULong.times(v : Var) : VariableBasicExpression = VariableBasicExpression(v.name, this, "*", subsystemName, inverted = true)
 
     // Variable / Basic Types (Strings and Chars do not support this)
     operator fun Var.div(dv : Number) : VariableBasicExpression = VariableBasicExpression(this.name, dv, "/", subsystemName)
@@ -96,11 +96,11 @@ interface RuleOperations {
     operator fun Var.div(dv: UShort) : VariableBasicExpression = VariableBasicExpression(this.name, dv, "/", subsystemName)
     operator fun Var.div(dv : UInt) : VariableBasicExpression = VariableBasicExpression(this.name, dv, "/", subsystemName)
     operator fun Var.div(dv : ULong) : VariableBasicExpression = VariableBasicExpression(this.name, dv, "/", subsystemName)
-    operator fun Number.div(v : Var) : VariableBasicExpression = VariableBasicExpression(v.name, this, "/", subsystemName)
-    operator fun UByte.div(v : Var) : VariableBasicExpression = VariableBasicExpression(v.name, this, "/", subsystemName)
-    operator fun UShort.div(v : Var) : VariableBasicExpression = VariableBasicExpression(v.name, this, "/", subsystemName)
-    operator fun UInt.div(v : Var) : VariableBasicExpression = VariableBasicExpression(v.name, this, "/", subsystemName)
-    operator fun ULong.div(v : Var) : VariableBasicExpression = VariableBasicExpression(v.name, this, "/", subsystemName)
+    operator fun Number.div(v : Var) : VariableBasicExpression = VariableBasicExpression(v.name, this, "/", subsystemName, inverted = true)
+    operator fun UByte.div(v : Var) : VariableBasicExpression = VariableBasicExpression(v.name, this, "/", subsystemName, inverted = true)
+    operator fun UShort.div(v : Var) : VariableBasicExpression = VariableBasicExpression(v.name, this, "/", subsystemName, inverted = true)
+    operator fun UInt.div(v : Var) : VariableBasicExpression = VariableBasicExpression(v.name, this, "/", subsystemName, inverted = true)
+    operator fun ULong.div(v : Var) : VariableBasicExpression = VariableBasicExpression(v.name, this, "/", subsystemName, inverted = true)
 
     // Expression + Basic Types
     // Boolean is only relevant for String + Boolean
@@ -112,14 +112,14 @@ interface RuleOperations {
     operator fun Expression.plus(inc : String) : ExpressionBasicExpression = ExpressionBasicExpression(this, inc, "+")
     operator fun Expression.plus(inc : Char) : ExpressionBasicExpression = ExpressionBasicExpression(this, inc, "+")
     operator fun Expression.plus(inc : Boolean) : ExpressionBasicExpression = ExpressionBasicExpression(this, inc, "+")
-    operator fun Number.plus(expr: Expression) : ExpressionBasicExpression = ExpressionBasicExpression(expr, this, "+")
-    operator fun UByte.plus(expr : Expression) : ExpressionBasicExpression = ExpressionBasicExpression(expr, this, "+")
-    operator fun UShort.plus(expr : Expression) : ExpressionBasicExpression = ExpressionBasicExpression(expr, this, "+")
-    operator fun UInt.plus(expr : Expression) : ExpressionBasicExpression = ExpressionBasicExpression(expr, this, "+")
-    operator fun ULong.plus(expr : Expression) : ExpressionBasicExpression = ExpressionBasicExpression(expr, this, "+")
-    operator fun String.plus(expr : Expression) : ExpressionBasicExpression = ExpressionBasicExpression(expr, this, "+")
-    operator fun Char.plus(expr : Expression) : ExpressionBasicExpression = ExpressionBasicExpression(expr, this, "+")
-    operator fun Boolean.plus(expr : Expression) : ExpressionBasicExpression = ExpressionBasicExpression(expr, this, "+")
+    operator fun Number.plus(expr: Expression) : ExpressionBasicExpression = ExpressionBasicExpression(expr, this, "+", inverted = true)
+    operator fun UByte.plus(expr : Expression) : ExpressionBasicExpression = ExpressionBasicExpression(expr, this, "+", inverted = true)
+    operator fun UShort.plus(expr : Expression) : ExpressionBasicExpression = ExpressionBasicExpression(expr, this, "+", inverted = true)
+    operator fun UInt.plus(expr : Expression) : ExpressionBasicExpression = ExpressionBasicExpression(expr, this, "+", inverted = true)
+    operator fun ULong.plus(expr : Expression) : ExpressionBasicExpression = ExpressionBasicExpression(expr, this, "+", inverted = true)
+    operator fun String.plus(expr : Expression) : ExpressionBasicExpression = ExpressionBasicExpression(expr, this, "+", inverted = true)
+    operator fun Char.plus(expr : Expression) : ExpressionBasicExpression = ExpressionBasicExpression(expr, this, "+", inverted = true)
+    operator fun Boolean.plus(expr : Expression) : ExpressionBasicExpression = ExpressionBasicExpression(expr, this, "+", inverted = true)
 
     // Expression - Basic Types. Expression - String is not supported.
     operator fun Expression.minus(dec : Number) : ExpressionBasicExpression = ExpressionBasicExpression(this, dec, "-")
@@ -128,12 +128,12 @@ interface RuleOperations {
     operator fun Expression.minus(dec : UInt) : ExpressionBasicExpression = ExpressionBasicExpression(this, dec, "-")
     operator fun Expression.minus(dec : ULong) : ExpressionBasicExpression = ExpressionBasicExpression(this, dec, "-")
     operator fun Expression.minus(dec : Char) : ExpressionBasicExpression = ExpressionBasicExpression(this, dec, "-")
-    operator fun Number.minus(expr: Expression) : ExpressionBasicExpression = ExpressionBasicExpression(expr, this, "-")
-    operator fun UByte.minus(expr : Expression) : ExpressionBasicExpression = ExpressionBasicExpression(expr, this, "-")
-    operator fun UShort.minus(expr : Expression) : ExpressionBasicExpression = ExpressionBasicExpression(expr, this, "-")
-    operator fun UInt.minus(expr : Expression) : ExpressionBasicExpression = ExpressionBasicExpression(expr, this, "-")
-    operator fun ULong.minus(expr : Expression) : ExpressionBasicExpression = ExpressionBasicExpression(expr, this, "-")
-    operator fun Char.minus(expr : Expression) : ExpressionBasicExpression = ExpressionBasicExpression(expr, this, "-")
+    operator fun Number.minus(expr: Expression) : ExpressionBasicExpression = ExpressionBasicExpression(expr, this, "-", inverted = true)
+    operator fun UByte.minus(expr : Expression) : ExpressionBasicExpression = ExpressionBasicExpression(expr, this, "-", inverted = true)
+    operator fun UShort.minus(expr : Expression) : ExpressionBasicExpression = ExpressionBasicExpression(expr, this, "-", inverted = true)
+    operator fun UInt.minus(expr : Expression) : ExpressionBasicExpression = ExpressionBasicExpression(expr, this, "-", inverted = true)
+    operator fun ULong.minus(expr : Expression) : ExpressionBasicExpression = ExpressionBasicExpression(expr, this, "-", inverted = true)
+    operator fun Char.minus(expr : Expression) : ExpressionBasicExpression = ExpressionBasicExpression(expr, this, "-", inverted = true)
 
     // Expression * Basic Types (Strings and Chars do not support this)
     operator fun Expression.times(mul : Number) : ExpressionBasicExpression = ExpressionBasicExpression(this, mul, "*")
@@ -141,11 +141,11 @@ interface RuleOperations {
     operator fun Expression.times(mul : UShort) : ExpressionBasicExpression = ExpressionBasicExpression(this, mul, "*")
     operator fun Expression.times(mul : UInt) : ExpressionBasicExpression = ExpressionBasicExpression(this, mul, "*")
     operator fun Expression.times(mul : ULong) : ExpressionBasicExpression = ExpressionBasicExpression(this, mul, "*")
-    operator fun Number.times(expr: Expression) : ExpressionBasicExpression = ExpressionBasicExpression(expr, this, "*")
-    operator fun UByte.times(expr : Expression) : ExpressionBasicExpression = ExpressionBasicExpression(expr, this, "*")
-    operator fun UShort.times(expr : Expression) : ExpressionBasicExpression = ExpressionBasicExpression(expr, this, "*")
-    operator fun UInt.times(expr : Expression) : ExpressionBasicExpression = ExpressionBasicExpression(expr, this, "*")
-    operator fun ULong.times(expr : Expression) : ExpressionBasicExpression = ExpressionBasicExpression(expr, this, "*")
+    operator fun Number.times(expr: Expression) : ExpressionBasicExpression = ExpressionBasicExpression(expr, this, "*", inverted = true)
+    operator fun UByte.times(expr : Expression) : ExpressionBasicExpression = ExpressionBasicExpression(expr, this, "*", inverted = true)
+    operator fun UShort.times(expr : Expression) : ExpressionBasicExpression = ExpressionBasicExpression(expr, this, "*", inverted = true)
+    operator fun UInt.times(expr : Expression) : ExpressionBasicExpression = ExpressionBasicExpression(expr, this, "*", inverted = true)
+    operator fun ULong.times(expr : Expression) : ExpressionBasicExpression = ExpressionBasicExpression(expr, this, "*", inverted = true)
 
     // Expression / Basic Types (Strings and Chars do not support this)
     operator fun Expression.div(dv : Number) : ExpressionBasicExpression = ExpressionBasicExpression(this, dv, "/")
@@ -153,11 +153,11 @@ interface RuleOperations {
     operator fun Expression.div(dv : UShort) : ExpressionBasicExpression = ExpressionBasicExpression(this, dv, "/")
     operator fun Expression.div(dv : UInt) : ExpressionBasicExpression = ExpressionBasicExpression(this, dv, "/")
     operator fun Expression.div(dv : ULong) : ExpressionBasicExpression = ExpressionBasicExpression(this, dv, "/")
-    operator fun Number.div(expr: Expression) : ExpressionBasicExpression = ExpressionBasicExpression(expr, this, "/")
-    operator fun UByte.div(expr : Expression) : ExpressionBasicExpression = ExpressionBasicExpression(expr, this, "/")
-    operator fun UShort.div(expr : Expression) : ExpressionBasicExpression = ExpressionBasicExpression(expr, this, "/")
-    operator fun UInt.div(expr : Expression) : ExpressionBasicExpression = ExpressionBasicExpression(expr, this, "/")
-    operator fun ULong.div(expr : Expression) : ExpressionBasicExpression = ExpressionBasicExpression(expr, this, "/")
+    operator fun Number.div(expr: Expression) : ExpressionBasicExpression = ExpressionBasicExpression(expr, this, "/", inverted = true)
+    operator fun UByte.div(expr : Expression) : ExpressionBasicExpression = ExpressionBasicExpression(expr, this, "/", inverted = true)
+    operator fun UShort.div(expr : Expression) : ExpressionBasicExpression = ExpressionBasicExpression(expr, this, "/", inverted = true)
+    operator fun UInt.div(expr : Expression) : ExpressionBasicExpression = ExpressionBasicExpression(expr, this, "/", inverted = true)
+    operator fun ULong.div(expr : Expression) : ExpressionBasicExpression = ExpressionBasicExpression(expr, this, "/", inverted = true)
 
     // Variables + Variables
     operator fun Var.plus(v : Var) : VariableVariableExpression = VariableVariableExpression(this.name, v.name, "+", subsystemName)
@@ -173,19 +173,19 @@ interface RuleOperations {
 
     // Variables + Expression
     operator fun Var.plus(expr : Expression) : VariableExpressionExpression = VariableExpressionExpression(this.name, expr, "+", subsystemName)
-    operator fun Expression.plus(v : Var) : VariableExpressionExpression = VariableExpressionExpression(v.name, this, "+", subsystemName)
+    operator fun Expression.plus(v : Var) : VariableExpressionExpression = VariableExpressionExpression(v.name, this, "+", subsystemName, inverted = true)
 
     // Variables - Expression
     operator fun Var.minus(expr : Expression) : VariableExpressionExpression = VariableExpressionExpression(this.name, expr, "-", subsystemName)
-    operator fun Expression.minus(v : Var) : VariableExpressionExpression = VariableExpressionExpression(v.name, this, "-", subsystemName)
+    operator fun Expression.minus(v : Var) : VariableExpressionExpression = VariableExpressionExpression(v.name, this, "-", subsystemName, inverted = true)
 
     // Variables * Expression
     operator fun Var.times(expr : Expression) : VariableExpressionExpression = VariableExpressionExpression(this.name, expr, "*", subsystemName)
-    operator fun Expression.times(v : Var) : VariableExpressionExpression = VariableExpressionExpression(v.name, this, "*", subsystemName)
+    operator fun Expression.times(v : Var) : VariableExpressionExpression = VariableExpressionExpression(v.name, this, "*", subsystemName, inverted = true)
 
     // Variables / Expression
     operator fun Var.div(expr : Expression) : VariableExpressionExpression = VariableExpressionExpression(this.name, expr, "/", subsystemName)
-    operator fun Expression.div(v : Var) : VariableExpressionExpression = VariableExpressionExpression(v.name, this, "/", subsystemName)
+    operator fun Expression.div(v : Var) : VariableExpressionExpression = VariableExpressionExpression(v.name, this, "/", subsystemName, inverted = true)
 
     // Expression + Expression
     operator fun Expression.plus(expr : Expression) : ExpressionExpressionExpression = ExpressionExpressionExpression(this, expr, "+")
@@ -203,15 +203,15 @@ interface RuleOperations {
 
     // Condition + String
     operator fun Condition.plus(value : String) : ConditionStringExpression = ConditionStringExpression(this, value, "+")
-    operator fun String.plus(value : Condition) : ConditionStringExpression = ConditionStringExpression(value, this, "+")
+    operator fun String.plus(value : Condition) : ConditionStringExpression = ConditionStringExpression(value, this, "+", inverted = true)
 
     // Condition + Variable
     operator fun Condition.plus(v : Var) : ConditionVariableExpression = ConditionVariableExpression(this, v.name, "+", subsystemName)
-    operator fun Var.plus(cond : Condition) : ConditionVariableExpression = ConditionVariableExpression(cond, this.name, "+", subsystemName)
+    operator fun Var.plus(cond : Condition) : ConditionVariableExpression = ConditionVariableExpression(cond, this.name, "+", subsystemName, inverted = true)
 
     // Condition + Expression
     operator fun Condition.plus(expr : Expression) : ConditionExpressionExpression = ConditionExpressionExpression(this, expr, "+")
-    operator fun Expression.plus(cond : Condition) : ConditionExpressionExpression = ConditionExpressionExpression(cond, this, "+")
+    operator fun Expression.plus(cond : Condition) : ConditionExpressionExpression = ConditionExpressionExpression(cond, this, "+", inverted = true)
 
     // Above this line: Expressions
     //++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
@@ -226,14 +226,14 @@ interface RuleOperations {
     infix fun Var.eq(target : String) : VariableBasicCondition = VariableBasicCondition(this.name, target, subsystemName, "eq")
     infix fun Var.eq(target : Char) : VariableBasicCondition = VariableBasicCondition(this.name, target, subsystemName, "eq")
     infix fun Var.eq(target : Boolean) : VariableBasicCondition = VariableBasicCondition(this.name, target, subsystemName, "eq")
-    infix fun Number.eq(target : Var) : VariableBasicCondition = VariableBasicCondition(target.name, this, subsystemName, "eq")
-    infix fun UByte.eq(target : Var) : VariableBasicCondition = VariableBasicCondition(target.name, this, subsystemName, "eq")
-    infix fun UShort.eq(target : Var) : VariableBasicCondition = VariableBasicCondition(target.name, this, subsystemName, "eq")
-    infix fun UInt.eq(target : Var) : VariableBasicCondition = VariableBasicCondition(target.name, this, subsystemName, "eq")
-    infix fun ULong.eq(target : Var) : VariableBasicCondition = VariableBasicCondition(target.name, this, subsystemName, "eq")
-    infix fun String.eq(target : Var) : VariableBasicCondition = VariableBasicCondition(target.name, this, subsystemName, "eq")
-    infix fun Char.eq(target : Var) : VariableBasicCondition = VariableBasicCondition(target.name, this, subsystemName, "eq")
-    infix fun Boolean.eq(target : Var) : VariableBasicCondition = VariableBasicCondition(target.name, this, subsystemName, "eq")
+    infix fun Number.eq(target : Var) : VariableBasicCondition = VariableBasicCondition(target.name, this, subsystemName, "eq", inverted = true)
+    infix fun UByte.eq(target : Var) : VariableBasicCondition = VariableBasicCondition(target.name, this, subsystemName, "eq", inverted = true)
+    infix fun UShort.eq(target : Var) : VariableBasicCondition = VariableBasicCondition(target.name, this, subsystemName, "eq", inverted = true)
+    infix fun UInt.eq(target : Var) : VariableBasicCondition = VariableBasicCondition(target.name, this, subsystemName, "eq", inverted = true)
+    infix fun ULong.eq(target : Var) : VariableBasicCondition = VariableBasicCondition(target.name, this, subsystemName, "eq", inverted = true)
+    infix fun String.eq(target : Var) : VariableBasicCondition = VariableBasicCondition(target.name, this, subsystemName, "eq", inverted = true)
+    infix fun Char.eq(target : Var) : VariableBasicCondition = VariableBasicCondition(target.name, this, subsystemName, "eq", inverted = true)
+    infix fun Boolean.eq(target : Var) : VariableBasicCondition = VariableBasicCondition(target.name, this, subsystemName, "eq", inverted = true)
 
     // Variable neq Basic
     infix fun Var.neq(target : Number) : VariableBasicCondition = VariableBasicCondition(this.name, target, subsystemName, "neq")
@@ -244,14 +244,14 @@ interface RuleOperations {
     infix fun Var.neq(target : String) : VariableBasicCondition = VariableBasicCondition(this.name, target, subsystemName, "neq")
     infix fun Var.neq(target : Char) : VariableBasicCondition = VariableBasicCondition(this.name, target, subsystemName, "neq")
     infix fun Var.neq(target : Boolean) : VariableBasicCondition = VariableBasicCondition(this.name, target, subsystemName, "neq")
-    infix fun Number.neq(target : Var) : VariableBasicCondition = VariableBasicCondition(target.name, this, subsystemName, "neq")
-    infix fun UByte.neq(target : Var) : VariableBasicCondition = VariableBasicCondition(target.name, this, subsystemName, "neq")
-    infix fun UShort.neq(target : Var) : VariableBasicCondition = VariableBasicCondition(target.name, this, subsystemName, "neq")
-    infix fun UInt.neq(target : Var) : VariableBasicCondition = VariableBasicCondition(target.name, this, subsystemName, "neq")
-    infix fun ULong.neq(target : Var) : VariableBasicCondition = VariableBasicCondition(target.name, this, subsystemName, "neq")
-    infix fun String.neq(target : Var) : VariableBasicCondition = VariableBasicCondition(target.name, this, subsystemName, "neq")
-    infix fun Char.neq(target : Var) : VariableBasicCondition = VariableBasicCondition(target.name, this, subsystemName, "neq")
-    infix fun Boolean.neq(target : Var) : VariableBasicCondition = VariableBasicCondition(target.name, this, subsystemName, "neq")
+    infix fun Number.neq(target : Var) : VariableBasicCondition = VariableBasicCondition(target.name, this, subsystemName, "neq", inverted = true)
+    infix fun UByte.neq(target : Var) : VariableBasicCondition = VariableBasicCondition(target.name, this, subsystemName, "neq", inverted = true)
+    infix fun UShort.neq(target : Var) : VariableBasicCondition = VariableBasicCondition(target.name, this, subsystemName, "neq", inverted = true)
+    infix fun UInt.neq(target : Var) : VariableBasicCondition = VariableBasicCondition(target.name, this, subsystemName, "neq", inverted = true)
+    infix fun ULong.neq(target : Var) : VariableBasicCondition = VariableBasicCondition(target.name, this, subsystemName, "neq", inverted = true)
+    infix fun String.neq(target : Var) : VariableBasicCondition = VariableBasicCondition(target.name, this, subsystemName, "neq", inverted = true)
+    infix fun Char.neq(target : Var) : VariableBasicCondition = VariableBasicCondition(target.name, this, subsystemName, "neq", inverted = true)
+    infix fun Boolean.neq(target : Var) : VariableBasicCondition = VariableBasicCondition(target.name, this, subsystemName, "neq", inverted = true)
 
     // Variable geq Basic
     // Booleans are not included
@@ -262,13 +262,13 @@ interface RuleOperations {
     infix fun Var.geq(target : ULong) : VariableBasicCondition = VariableBasicCondition(this.name, target, subsystemName, "geq")
     infix fun Var.geq(target : String) : VariableBasicCondition = VariableBasicCondition(this.name, target, subsystemName, "geq")
     infix fun Var.geq(target : Char) : VariableBasicCondition = VariableBasicCondition(this.name, target, subsystemName, "geq")
-    infix fun Number.geq(target : Var) : VariableBasicCondition = VariableBasicCondition(target.name, this, subsystemName, "geq")
-    infix fun UByte.geq(target : Var) : VariableBasicCondition = VariableBasicCondition(target.name, this, subsystemName, "geq")
-    infix fun UShort.geq(target : Var) : VariableBasicCondition = VariableBasicCondition(target.name, this, subsystemName, "geq")
-    infix fun UInt.geq(target : Var) : VariableBasicCondition = VariableBasicCondition(target.name, this, subsystemName, "geq")
-    infix fun ULong.geq(target : Var) : VariableBasicCondition = VariableBasicCondition(target.name, this, subsystemName, "geq")
-    infix fun String.geq(target : Var) : VariableBasicCondition = VariableBasicCondition(target.name, this, subsystemName, "geq")
-    infix fun Char.geq(target : Var) : VariableBasicCondition = VariableBasicCondition(target.name, this, subsystemName, "geq")
+    infix fun Number.geq(target : Var) : VariableBasicCondition = VariableBasicCondition(target.name, this, subsystemName, "geq", inverted = true)
+    infix fun UByte.geq(target : Var) : VariableBasicCondition = VariableBasicCondition(target.name, this, subsystemName, "geq", inverted = true)
+    infix fun UShort.geq(target : Var) : VariableBasicCondition = VariableBasicCondition(target.name, this, subsystemName, "geq", inverted = true)
+    infix fun UInt.geq(target : Var) : VariableBasicCondition = VariableBasicCondition(target.name, this, subsystemName, "geq", inverted = true)
+    infix fun ULong.geq(target : Var) : VariableBasicCondition = VariableBasicCondition(target.name, this, subsystemName, "geq", inverted = true)
+    infix fun String.geq(target : Var) : VariableBasicCondition = VariableBasicCondition(target.name, this, subsystemName, "geq", inverted = true)
+    infix fun Char.geq(target : Var) : VariableBasicCondition = VariableBasicCondition(target.name, this, subsystemName, "geq", inverted = true)
 
     // Variable leq Basic
     // Booleans are not included
@@ -279,13 +279,13 @@ interface RuleOperations {
     infix fun Var.leq(target : ULong) : VariableBasicCondition = VariableBasicCondition(this.name, target, subsystemName, "leq")
     infix fun Var.leq(target : String) : VariableBasicCondition = VariableBasicCondition(this.name, target, subsystemName, "leq")
     infix fun Var.leq(target : Char) : VariableBasicCondition = VariableBasicCondition(this.name, target, subsystemName, "leq")
-    infix fun Number.leq(target : Var) : VariableBasicCondition = VariableBasicCondition(target.name, this, subsystemName, "leq")
-    infix fun UByte.leq(target : Var) : VariableBasicCondition = VariableBasicCondition(target.name, this, subsystemName, "leq")
-    infix fun UShort.leq(target : Var) : VariableBasicCondition = VariableBasicCondition(target.name, this, subsystemName, "leq")
-    infix fun UInt.leq(target : Var) : VariableBasicCondition = VariableBasicCondition(target.name, this, subsystemName, "leq")
-    infix fun ULong.leq(target : Var) : VariableBasicCondition = VariableBasicCondition(target.name, this, subsystemName, "leq")
-    infix fun String.leq(target : Var) : VariableBasicCondition = VariableBasicCondition(target.name, this, subsystemName, "leq")
-    infix fun Char.leq(target : Var) : VariableBasicCondition = VariableBasicCondition(target.name, this, subsystemName, "leq")
+    infix fun Number.leq(target : Var) : VariableBasicCondition = VariableBasicCondition(target.name, this, subsystemName, "leq", inverted = true)
+    infix fun UByte.leq(target : Var) : VariableBasicCondition = VariableBasicCondition(target.name, this, subsystemName, "leq", inverted = true)
+    infix fun UShort.leq(target : Var) : VariableBasicCondition = VariableBasicCondition(target.name, this, subsystemName, "leq", inverted = true)
+    infix fun UInt.leq(target : Var) : VariableBasicCondition = VariableBasicCondition(target.name, this, subsystemName, "leq", inverted = true)
+    infix fun ULong.leq(target : Var) : VariableBasicCondition = VariableBasicCondition(target.name, this, subsystemName, "leq", inverted = true)
+    infix fun String.leq(target : Var) : VariableBasicCondition = VariableBasicCondition(target.name, this, subsystemName, "leq", inverted = true)
+    infix fun Char.leq(target : Var) : VariableBasicCondition = VariableBasicCondition(target.name, this, subsystemName, "leq", inverted = true)
 
     // Variable gt Basic
     // Booleans are not included
@@ -296,13 +296,13 @@ interface RuleOperations {
     infix fun Var.gt(target : ULong) : VariableBasicCondition = VariableBasicCondition(this.name, target, subsystemName, "gt")
     infix fun Var.gt(target : String) : VariableBasicCondition = VariableBasicCondition(this.name, target, subsystemName, "gt")
     infix fun Var.gt(target : Char) : VariableBasicCondition = VariableBasicCondition(this.name, target, subsystemName, "gt")
-    infix fun Number.gt(target : Var) : VariableBasicCondition = VariableBasicCondition(target.name, this, subsystemName, "gt")
-    infix fun UByte.gt(target : Var) : VariableBasicCondition = VariableBasicCondition(target.name, this, subsystemName, "gt")
-    infix fun UShort.gt(target : Var) : VariableBasicCondition = VariableBasicCondition(target.name, this, subsystemName, "gt")
-    infix fun UInt.gt(target : Var) : VariableBasicCondition = VariableBasicCondition(target.name, this, subsystemName, "gt")
-    infix fun ULong.gt(target : Var) : VariableBasicCondition = VariableBasicCondition(target.name, this, subsystemName, "gt")
-    infix fun String.gt(target : Var) : VariableBasicCondition = VariableBasicCondition(target.name, this, subsystemName, "gt")
-    infix fun Char.gt(target : Var) : VariableBasicCondition = VariableBasicCondition(target.name, this, subsystemName, "gt")
+    infix fun Number.gt(target : Var) : VariableBasicCondition = VariableBasicCondition(target.name, this, subsystemName, "gt", inverted = true)
+    infix fun UByte.gt(target : Var) : VariableBasicCondition = VariableBasicCondition(target.name, this, subsystemName, "gt", inverted = true)
+    infix fun UShort.gt(target : Var) : VariableBasicCondition = VariableBasicCondition(target.name, this, subsystemName, "gt", inverted = true)
+    infix fun UInt.gt(target : Var) : VariableBasicCondition = VariableBasicCondition(target.name, this, subsystemName, "gt", inverted = true)
+    infix fun ULong.gt(target : Var) : VariableBasicCondition = VariableBasicCondition(target.name, this, subsystemName, "gt", inverted = true)
+    infix fun String.gt(target : Var) : VariableBasicCondition = VariableBasicCondition(target.name, this, subsystemName, "gt", inverted = true)
+    infix fun Char.gt(target : Var) : VariableBasicCondition = VariableBasicCondition(target.name, this, subsystemName, "gt", inverted = true)
 
     // Variable lt Basic
     infix fun Var.lt(target : Number) : VariableBasicCondition = VariableBasicCondition(this.name, target, subsystemName, "lt")
@@ -312,13 +312,13 @@ interface RuleOperations {
     infix fun Var.lt(target : ULong) : VariableBasicCondition = VariableBasicCondition(this.name, target, subsystemName, "lt")
     infix fun Var.lt(target : String) : VariableBasicCondition = VariableBasicCondition(this.name, target, subsystemName, "lt")
     infix fun Var.lt(target : Char) : VariableBasicCondition = VariableBasicCondition(this.name, target, subsystemName, "lt")
-    infix fun Number.lt(target : Var) : VariableBasicCondition = VariableBasicCondition(target.name, this, subsystemName, "lt")
-    infix fun UByte.lt(target : Var) : VariableBasicCondition = VariableBasicCondition(target.name, this, subsystemName, "lt")
-    infix fun UShort.lt(target : Var) : VariableBasicCondition = VariableBasicCondition(target.name, this, subsystemName, "lt")
-    infix fun UInt.lt(target : Var) : VariableBasicCondition = VariableBasicCondition(target.name, this, subsystemName, "lt")
-    infix fun ULong.lt(target : Var) : VariableBasicCondition = VariableBasicCondition(target.name, this, subsystemName, "lt")
-    infix fun String.lt(target : Var) : VariableBasicCondition = VariableBasicCondition(target.name, this, subsystemName, "lt")
-    infix fun Char.lt(target : Var) : VariableBasicCondition = VariableBasicCondition(target.name, this, subsystemName, "lt")
+    infix fun Number.lt(target : Var) : VariableBasicCondition = VariableBasicCondition(target.name, this, subsystemName, "lt", inverted = true)
+    infix fun UByte.lt(target : Var) : VariableBasicCondition = VariableBasicCondition(target.name, this, subsystemName, "lt", inverted = true)
+    infix fun UShort.lt(target : Var) : VariableBasicCondition = VariableBasicCondition(target.name, this, subsystemName, "lt", inverted = true)
+    infix fun UInt.lt(target : Var) : VariableBasicCondition = VariableBasicCondition(target.name, this, subsystemName, "lt", inverted = true)
+    infix fun ULong.lt(target : Var) : VariableBasicCondition = VariableBasicCondition(target.name, this, subsystemName, "lt", inverted = true)
+    infix fun String.lt(target : Var) : VariableBasicCondition = VariableBasicCondition(target.name, this, subsystemName, "lt", inverted = true)
+    infix fun Char.lt(target : Var) : VariableBasicCondition = VariableBasicCondition(target.name, this, subsystemName, "lt", inverted = true)
 
     // Expression eq Basic
     infix fun Expression.eq(target : Number) : ExpressionBasicCondition = ExpressionBasicCondition(this, target, "eq")
@@ -329,14 +329,14 @@ interface RuleOperations {
     infix fun Expression.eq(target : String) : ExpressionBasicCondition = ExpressionBasicCondition(this, target, "eq")
     infix fun Expression.eq(target : Char) : ExpressionBasicCondition = ExpressionBasicCondition(this, target, "eq")
     infix fun Expression.eq(target : Boolean) : ExpressionBasicCondition = ExpressionBasicCondition(this, target, "eq")
-    infix fun Number.eq(target : Expression) : ExpressionBasicCondition = ExpressionBasicCondition(target, this, "eq")
-    infix fun UByte.eq(target : Expression) : ExpressionBasicCondition = ExpressionBasicCondition(target, this, "eq")
-    infix fun UShort.eq(target : Expression) : ExpressionBasicCondition = ExpressionBasicCondition(target, this, "eq")
-    infix fun UInt.eq(target : Expression) : ExpressionBasicCondition = ExpressionBasicCondition(target, this, "eq")
-    infix fun ULong.eq(target : Expression) : ExpressionBasicCondition = ExpressionBasicCondition(target, this, "eq")
-    infix fun String.eq(target : Expression) : ExpressionBasicCondition = ExpressionBasicCondition(target, this, "eq")
-    infix fun Char.eq(target : Expression) : ExpressionBasicCondition = ExpressionBasicCondition(target, this, "eq")
-    infix fun Boolean.eq(target : Expression) : ExpressionBasicCondition = ExpressionBasicCondition(target, this, "eq")
+    infix fun Number.eq(target : Expression) : ExpressionBasicCondition = ExpressionBasicCondition(target, this, "eq", inverted = true)
+    infix fun UByte.eq(target : Expression) : ExpressionBasicCondition = ExpressionBasicCondition(target, this, "eq", inverted = true)
+    infix fun UShort.eq(target : Expression) : ExpressionBasicCondition = ExpressionBasicCondition(target, this, "eq", inverted = true)
+    infix fun UInt.eq(target : Expression) : ExpressionBasicCondition = ExpressionBasicCondition(target, this, "eq", inverted = true)
+    infix fun ULong.eq(target : Expression) : ExpressionBasicCondition = ExpressionBasicCondition(target, this, "eq", inverted = true)
+    infix fun String.eq(target : Expression) : ExpressionBasicCondition = ExpressionBasicCondition(target, this, "eq", inverted = true)
+    infix fun Char.eq(target : Expression) : ExpressionBasicCondition = ExpressionBasicCondition(target, this, "eq", inverted = true)
+    infix fun Boolean.eq(target : Expression) : ExpressionBasicCondition = ExpressionBasicCondition(target, this, "eq", inverted = true)
 
     // Expression neq Basic
     infix fun Expression.neq(target : Number) : ExpressionBasicCondition = ExpressionBasicCondition(this, target, "neq")
@@ -347,14 +347,14 @@ interface RuleOperations {
     infix fun Expression.neq(target : String) : ExpressionBasicCondition = ExpressionBasicCondition(this, target, "neq")
     infix fun Expression.neq(target : Char) : ExpressionBasicCondition = ExpressionBasicCondition(this, target, "neq")
     infix fun Expression.neq(target : Boolean) : ExpressionBasicCondition = ExpressionBasicCondition(this, target, "neq")
-    infix fun Number.neq(target : Expression) : ExpressionBasicCondition = ExpressionBasicCondition(target, this, "neq")
-    infix fun UByte.neq(target : Expression) : ExpressionBasicCondition = ExpressionBasicCondition(target, this, "neq")
-    infix fun UShort.neq(target : Expression) : ExpressionBasicCondition = ExpressionBasicCondition(target, this, "neq")
-    infix fun UInt.neq(target : Expression) : ExpressionBasicCondition = ExpressionBasicCondition(target, this, "neq")
-    infix fun ULong.neq(target : Expression) : ExpressionBasicCondition = ExpressionBasicCondition(target, this, "neq")
-    infix fun String.neq(target : Expression) : ExpressionBasicCondition = ExpressionBasicCondition(target, this, "neq")
-    infix fun Char.neq(target : Expression) : ExpressionBasicCondition = ExpressionBasicCondition(target, this, "neq")
-    infix fun Boolean.neq(target : Expression) : ExpressionBasicCondition = ExpressionBasicCondition(target, this, "neq")
+    infix fun Number.neq(target : Expression) : ExpressionBasicCondition = ExpressionBasicCondition(target, this, "neq", inverted = true)
+    infix fun UByte.neq(target : Expression) : ExpressionBasicCondition = ExpressionBasicCondition(target, this, "neq", inverted = true)
+    infix fun UShort.neq(target : Expression) : ExpressionBasicCondition = ExpressionBasicCondition(target, this, "neq", inverted = true)
+    infix fun UInt.neq(target : Expression) : ExpressionBasicCondition = ExpressionBasicCondition(target, this, "neq", inverted = true)
+    infix fun ULong.neq(target : Expression) : ExpressionBasicCondition = ExpressionBasicCondition(target, this, "neq", inverted = true)
+    infix fun String.neq(target : Expression) : ExpressionBasicCondition = ExpressionBasicCondition(target, this, "neq", inverted = true)
+    infix fun Char.neq(target : Expression) : ExpressionBasicCondition = ExpressionBasicCondition(target, this, "neq", inverted = true)
+    infix fun Boolean.neq(target : Expression) : ExpressionBasicCondition = ExpressionBasicCondition(target, this, "neq", inverted = true)
 
     // Expression geq Basic
     // Booleans are not included
@@ -365,13 +365,13 @@ interface RuleOperations {
     infix fun Expression.geq(target : ULong) : ExpressionBasicCondition = ExpressionBasicCondition(this, target, "geq")
     infix fun Expression.geq(target : String) : ExpressionBasicCondition = ExpressionBasicCondition(this, target, "geq")
     infix fun Expression.geq(target : Char) : ExpressionBasicCondition = ExpressionBasicCondition(this, target, "geq")
-    infix fun Number.geq(target : Expression) : ExpressionBasicCondition = ExpressionBasicCondition(target, this, "geq")
-    infix fun UByte.geq(target : Expression) : ExpressionBasicCondition = ExpressionBasicCondition(target, this, "geq")
-    infix fun UShort.geq(target : Expression) : ExpressionBasicCondition = ExpressionBasicCondition(target, this, "geq")
-    infix fun UInt.geq(target : Expression) : ExpressionBasicCondition = ExpressionBasicCondition(target, this, "geq")
-    infix fun ULong.geq(target : Expression) : ExpressionBasicCondition = ExpressionBasicCondition(target, this, "geq")
-    infix fun String.geq(target : Expression) : ExpressionBasicCondition = ExpressionBasicCondition(target, this, "geq")
-    infix fun Char.geq(target : Expression) : ExpressionBasicCondition = ExpressionBasicCondition(target, this, "geq")
+    infix fun Number.geq(target : Expression) : ExpressionBasicCondition = ExpressionBasicCondition(target, this, "geq", inverted = true)
+    infix fun UByte.geq(target : Expression) : ExpressionBasicCondition = ExpressionBasicCondition(target, this, "geq", inverted = true)
+    infix fun UShort.geq(target : Expression) : ExpressionBasicCondition = ExpressionBasicCondition(target, this, "geq", inverted = true)
+    infix fun UInt.geq(target : Expression) : ExpressionBasicCondition = ExpressionBasicCondition(target, this, "geq", inverted = true)
+    infix fun ULong.geq(target : Expression) : ExpressionBasicCondition = ExpressionBasicCondition(target, this, "geq", inverted = true)
+    infix fun String.geq(target : Expression) : ExpressionBasicCondition = ExpressionBasicCondition(target, this, "geq", inverted = true)
+    infix fun Char.geq(target : Expression) : ExpressionBasicCondition = ExpressionBasicCondition(target, this, "geq", inverted = true)
 
     // Expression leq Basic
     // Booleans are not included
@@ -382,13 +382,13 @@ interface RuleOperations {
     infix fun Expression.leq(target : ULong) : ExpressionBasicCondition = ExpressionBasicCondition(this, target, "leq")
     infix fun Expression.leq(target : String) : ExpressionBasicCondition = ExpressionBasicCondition(this, target, "leq")
     infix fun Expression.leq(target : Char) : ExpressionBasicCondition = ExpressionBasicCondition(this, target, "leq")
-    infix fun Number.leq(target : Expression) : ExpressionBasicCondition = ExpressionBasicCondition(target, this, "leq")
-    infix fun UByte.leq(target : Expression) : ExpressionBasicCondition = ExpressionBasicCondition(target, this, "leq")
-    infix fun UShort.leq(target : Expression) : ExpressionBasicCondition = ExpressionBasicCondition(target, this, "leq")
-    infix fun UInt.leq(target : Expression) : ExpressionBasicCondition = ExpressionBasicCondition(target, this, "leq")
-    infix fun ULong.leq(target : Expression) : ExpressionBasicCondition = ExpressionBasicCondition(target, this, "leq")
-    infix fun String.leq(target : Expression) : ExpressionBasicCondition = ExpressionBasicCondition(target, this, "leq")
-    infix fun Char.leq(target : Expression) : ExpressionBasicCondition = ExpressionBasicCondition(target, this, "leq")
+    infix fun Number.leq(target : Expression) : ExpressionBasicCondition = ExpressionBasicCondition(target, this, "leq", inverted = true)
+    infix fun UByte.leq(target : Expression) : ExpressionBasicCondition = ExpressionBasicCondition(target, this, "leq", inverted = true)
+    infix fun UShort.leq(target : Expression) : ExpressionBasicCondition = ExpressionBasicCondition(target, this, "leq", inverted = true)
+    infix fun UInt.leq(target : Expression) : ExpressionBasicCondition = ExpressionBasicCondition(target, this, "leq", inverted = true)
+    infix fun ULong.leq(target : Expression) : ExpressionBasicCondition = ExpressionBasicCondition(target, this, "leq", inverted = true)
+    infix fun String.leq(target : Expression) : ExpressionBasicCondition = ExpressionBasicCondition(target, this, "leq", inverted = true)
+    infix fun Char.leq(target : Expression) : ExpressionBasicCondition = ExpressionBasicCondition(target, this, "leq", inverted = true)
 
     // Expression gt Basic
     // Booleans are not included
@@ -399,13 +399,13 @@ interface RuleOperations {
     infix fun Expression.gt(target : ULong) : ExpressionBasicCondition = ExpressionBasicCondition(this, target, "gt")
     infix fun Expression.gt(target : String) : ExpressionBasicCondition = ExpressionBasicCondition(this, target, "gt")
     infix fun Expression.gt(target : Char) : ExpressionBasicCondition = ExpressionBasicCondition(this, target, "gt")
-    infix fun Number.gt(target : Expression) : ExpressionBasicCondition = ExpressionBasicCondition(target, this, "gt")
-    infix fun UByte.gt(target : Expression) : ExpressionBasicCondition = ExpressionBasicCondition(target, this, "gt")
-    infix fun UShort.gt(target : Expression) : ExpressionBasicCondition = ExpressionBasicCondition(target, this, "gt")
-    infix fun UInt.gt(target : Expression) : ExpressionBasicCondition = ExpressionBasicCondition(target, this, "gt")
-    infix fun ULong.gt(target : Expression) : ExpressionBasicCondition = ExpressionBasicCondition(target, this, "gt")
-    infix fun String.gt(target : Expression) : ExpressionBasicCondition = ExpressionBasicCondition(target, this, "gt")
-    infix fun Char.gt(target : Expression) : ExpressionBasicCondition = ExpressionBasicCondition(target, this, "gt")
+    infix fun Number.gt(target : Expression) : ExpressionBasicCondition = ExpressionBasicCondition(target, this, "gt", inverted = true)
+    infix fun UByte.gt(target : Expression) : ExpressionBasicCondition = ExpressionBasicCondition(target, this, "gt", inverted = true)
+    infix fun UShort.gt(target : Expression) : ExpressionBasicCondition = ExpressionBasicCondition(target, this, "gt", inverted = true)
+    infix fun UInt.gt(target : Expression) : ExpressionBasicCondition = ExpressionBasicCondition(target, this, "gt", inverted = true)
+    infix fun ULong.gt(target : Expression) : ExpressionBasicCondition = ExpressionBasicCondition(target, this, "gt", inverted = true)
+    infix fun String.gt(target : Expression) : ExpressionBasicCondition = ExpressionBasicCondition(target, this, "gt", inverted = true)
+    infix fun Char.gt(target : Expression) : ExpressionBasicCondition = ExpressionBasicCondition(target, this, "gt", inverted = true)
 
     // Expression lt Basic
     // Booleans are not included
@@ -416,13 +416,13 @@ interface RuleOperations {
     infix fun Expression.lt(target : ULong) : ExpressionBasicCondition = ExpressionBasicCondition(this, target, "lt")
     infix fun Expression.lt(target : String) : ExpressionBasicCondition = ExpressionBasicCondition(this, target, "lt")
     infix fun Expression.lt(target : Char) : ExpressionBasicCondition = ExpressionBasicCondition(this, target, "lt")
-    infix fun Number.lt(target : Expression) : ExpressionBasicCondition = ExpressionBasicCondition(target, this, "lt")
-    infix fun UByte.lt(target : Expression) : ExpressionBasicCondition = ExpressionBasicCondition(target, this, "lt")
-    infix fun UShort.lt(target : Expression) : ExpressionBasicCondition = ExpressionBasicCondition(target, this, "lt")
-    infix fun UInt.lt(target : Expression) : ExpressionBasicCondition = ExpressionBasicCondition(target, this, "lt")
-    infix fun ULong.lt(target : Expression) : ExpressionBasicCondition = ExpressionBasicCondition(target, this, "lt")
-    infix fun String.lt(target : Expression) : ExpressionBasicCondition = ExpressionBasicCondition(target, this, "lt")
-    infix fun Char.lt(target : Expression) : ExpressionBasicCondition = ExpressionBasicCondition(target, this, "lt")
+    infix fun Number.lt(target : Expression) : ExpressionBasicCondition = ExpressionBasicCondition(target, this, "lt", inverted = true)
+    infix fun UByte.lt(target : Expression) : ExpressionBasicCondition = ExpressionBasicCondition(target, this, "lt", inverted = true)
+    infix fun UShort.lt(target : Expression) : ExpressionBasicCondition = ExpressionBasicCondition(target, this, "lt", inverted = true)
+    infix fun UInt.lt(target : Expression) : ExpressionBasicCondition = ExpressionBasicCondition(target, this, "lt", inverted = true)
+    infix fun ULong.lt(target : Expression) : ExpressionBasicCondition = ExpressionBasicCondition(target, this, "lt", inverted = true)
+    infix fun String.lt(target : Expression) : ExpressionBasicCondition = ExpressionBasicCondition(target, this, "lt", inverted = true)
+    infix fun Char.lt(target : Expression) : ExpressionBasicCondition = ExpressionBasicCondition(target, this, "lt", inverted = true)
 
     // Variable eq Variable
     infix fun Var.eq(target : Var) : VariableVariableCondition = VariableVariableCondition(this.name, target.name, subsystemName, "eq")
@@ -444,27 +444,27 @@ interface RuleOperations {
 
     // Variable eq Expression
     infix fun Var.eq(target : Expression) : VariableExpressionCondition = VariableExpressionCondition(this.name, target, subsystemName, "eq")
-    infix fun Expression.eq(target : Var) : VariableExpressionCondition = VariableExpressionCondition(target.name, this, subsystemName, "eq")
+    infix fun Expression.eq(target : Var) : VariableExpressionCondition = VariableExpressionCondition(target.name, this, subsystemName, "eq", inverted = true)
 
     // Variable neq Expression
     infix fun Var.neq(target : Expression) : VariableExpressionCondition = VariableExpressionCondition(this.name, target, subsystemName, "neq")
-    infix fun Expression.neq(target : Var) : VariableExpressionCondition = VariableExpressionCondition(target.name, this, subsystemName, "neq")
+    infix fun Expression.neq(target : Var) : VariableExpressionCondition = VariableExpressionCondition(target.name, this, subsystemName, "neq", inverted = true)
 
     // Variable geq Expression
     infix fun Var.geq(target : Expression) : VariableExpressionCondition = VariableExpressionCondition(this.name, target, subsystemName, "geq")
-    infix fun Expression.geq(target : Var) : VariableExpressionCondition = VariableExpressionCondition(target.name, this, subsystemName, "geq")
+    infix fun Expression.geq(target : Var) : VariableExpressionCondition = VariableExpressionCondition(target.name, this, subsystemName, "geq", inverted = true)
 
     // Variable leq Expression
     infix fun Var.leq(target : Expression) : VariableExpressionCondition = VariableExpressionCondition(this.name, target, subsystemName, "leq")
-    infix fun Expression.leq(target : Var) : VariableExpressionCondition = VariableExpressionCondition(target.name, this, subsystemName, "leq")
+    infix fun Expression.leq(target : Var) : VariableExpressionCondition = VariableExpressionCondition(target.name, this, subsystemName, "leq", inverted = true)
 
     // Variable gt Expression
     infix fun Var.gt(target : Expression) : VariableExpressionCondition = VariableExpressionCondition(this.name, target, subsystemName, "gt")
-    infix fun Expression.gt(target : Var) : VariableExpressionCondition = VariableExpressionCondition(target.name, this, subsystemName, "gt")
+    infix fun Expression.gt(target : Var) : VariableExpressionCondition = VariableExpressionCondition(target.name, this, subsystemName, "gt", inverted = true)
 
     // Variable lt Expression
     infix fun Var.lt(target : Expression) : VariableExpressionCondition = VariableExpressionCondition(this.name, target, subsystemName, "lt")
-    infix fun Expression.lt(target : Var) : VariableExpressionCondition = VariableExpressionCondition(target.name, this, subsystemName, "lt")
+    infix fun Expression.lt(target : Var) : VariableExpressionCondition = VariableExpressionCondition(target.name, this, subsystemName, "lt", inverted = true)
 
     // Expression eq Expression
     infix fun Expression.eq(target : Expression) : ExpressionExpressionCondition = ExpressionExpressionCondition(this, target, "eq")
@@ -486,27 +486,27 @@ interface RuleOperations {
 
     // Condition eq bool
     infix fun Condition.eq(target : Boolean) : ConditionBoolCondition = ConditionBoolCondition(this, target, "eq")
-    infix fun Boolean.eq(target : Condition) : ConditionBoolCondition = ConditionBoolCondition(target, this, "eq")
+    infix fun Boolean.eq(target : Condition) : ConditionBoolCondition = ConditionBoolCondition(target, this, "eq", inverted = true)
 
     // Condition neq bool
     infix fun Condition.neq(target : Boolean) : ConditionBoolCondition = ConditionBoolCondition(this, target, "neq")
-    infix fun Boolean.neq(target : Condition) : ConditionBoolCondition = ConditionBoolCondition(target, this, "neq")
+    infix fun Boolean.neq(target : Condition) : ConditionBoolCondition = ConditionBoolCondition(target, this, "neq", inverted = true)
 
     // Condition eq Variable
     infix fun Condition.eq(target : Var) : ConditionVariableCondition = ConditionVariableCondition(this, target.name, "eq", subsystemName)
-    infix fun Var.eq(target : Condition) : ConditionVariableCondition = ConditionVariableCondition(target, this.name, "eq", subsystemName)
+    infix fun Var.eq(target : Condition) : ConditionVariableCondition = ConditionVariableCondition(target, this.name, "eq", subsystemName, inverted = true)
 
     // Condition neq Variable
     infix fun Condition.neq(target : Var) : ConditionVariableCondition = ConditionVariableCondition(this, target.name, "neq", subsystemName)
-    infix fun Var.neq(target : Condition) : ConditionVariableCondition = ConditionVariableCondition(target, this.name, "neq", subsystemName)
+    infix fun Var.neq(target : Condition) : ConditionVariableCondition = ConditionVariableCondition(target, this.name, "neq", subsystemName, inverted = true)
 
     // Condition eq Expression
     infix fun Condition.eq(target : Expression) : ConditionExpressionCondition = ConditionExpressionCondition(this, target, "eq")
-    infix fun Expression.eq(target : Condition) : ConditionExpressionCondition = ConditionExpressionCondition(target, this, "eq")
+    infix fun Expression.eq(target : Condition) : ConditionExpressionCondition = ConditionExpressionCondition(target, this, "eq", inverted = true)
 
     // Condition neq Expression
     infix fun Condition.neq(target : Expression) : ConditionExpressionCondition = ConditionExpressionCondition(this, target, "neq")
-    infix fun Expression.neq(target : Condition) : ConditionExpressionCondition = ConditionExpressionCondition(target, this, "neq")
+    infix fun Expression.neq(target : Condition) : ConditionExpressionCondition = ConditionExpressionCondition(target, this, "neq", inverted = true)
 
     // Condition eq Condition
     infix fun Condition.eq(target : Condition) : ConditionConditionCondition = ConditionConditionCondition(this, target, "eq")
@@ -519,18 +519,18 @@ interface RuleOperations {
 
     // Variable and bool
     infix fun Var.and(target : Boolean) : VariableBasicCondition = VariableBasicCondition(this.name, target, subsystemName, "and")
-    infix fun Boolean.and(target : Var) : VariableBasicCondition = VariableBasicCondition(target.name, this, subsystemName, "and")
+    infix fun Boolean.and(target : Var) : VariableBasicCondition = VariableBasicCondition(target.name, this, subsystemName, "and", inverted = true)
 
     // Variable or bool
     infix fun Var.or(target : Boolean) : VariableBasicCondition = VariableBasicCondition(this.name, target, subsystemName, "or")
-    infix fun Boolean.or(target : Var) : VariableBasicCondition = VariableBasicCondition(target.name, this, subsystemName, "or")
+    infix fun Boolean.or(target : Var) : VariableBasicCondition = VariableBasicCondition(target.name, this, subsystemName, "or", inverted = true)
 
     // Variable and Condition
-    infix fun Var.and(target : Condition) : ConditionVariableCondition = ConditionVariableCondition(target, this.name, "and", subsystemName)
+    infix fun Var.and(target : Condition) : ConditionVariableCondition = ConditionVariableCondition(target, this.name, "and", subsystemName, inverted = true)
     infix fun Condition.and(target : Var) : ConditionVariableCondition = ConditionVariableCondition(this, target.name, "and", subsystemName)
 
     // Variable or Condition
-    infix fun Var.or(target : Condition) : ConditionVariableCondition = ConditionVariableCondition(target, this.name, "or", subsystemName)
+    infix fun Var.or(target : Condition) : ConditionVariableCondition = ConditionVariableCondition(target, this.name, "or", subsystemName, inverted = true)
     infix fun Condition.or(target : Var) : ConditionVariableCondition = ConditionVariableCondition(this, target.name, "or", subsystemName)
 
     // Variable and Variable

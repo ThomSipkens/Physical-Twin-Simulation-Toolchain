@@ -41,14 +41,133 @@ private fun computeRecursive(expression : Expression, state : State) : Any {
     return when (expression) {
         is DefaultExpression -> expression.v
         is VariableExpression -> state.getValue(expression.v.name, expression.subsystemName) ?: throw PTException()
-        is VariableBasicExpression -> computeExpression(state.getValue(expression.varName, expression.subsystemName) ?: throw PTException(), expression.value, expression.operator, state.getOverflowSetting()) ?: throw PTException()
-        is ExpressionBasicExpression -> computeExpression(computeRecursive(expression.expression, state), expression.value, expression.operator, state.getOverflowSetting()) ?: throw PTException()
-        is VariableVariableExpression -> computeExpression(state.getValue(expression.varName1, expression.subsystemName) ?: throw PTException(), state.getValue(expression.varName2, expression.subsystemName) ?: throw PTException(), expression.operator, state.getOverflowSetting()) ?: throw PTException()
-        is VariableExpressionExpression -> computeExpression(state.getValue(expression.varName, expression.subsystemName) ?: throw PTException(), computeRecursive(expression.expression, state), expression.operator, state.getOverflowSetting()) ?: throw PTException()
-        is ExpressionExpressionExpression -> computeExpression(computeRecursive(expression.expr1, state), computeRecursive(expression.expr2, state), expression.operator, state.getOverflowSetting()) ?: throw PTException()
-        is ConditionStringExpression -> computeExpression(computeRecursive(expression.condition, state, expression.condition.typeSensitive), expression.value, expression.operator, state.getOverflowSetting()) ?: throw PTException()
-        is ConditionVariableExpression -> computeExpression(computeRecursive(expression.condition, state, expression.condition.typeSensitive), state.getValue(expression.varName, expression.subSystemName) ?: throw PTException(), expression.operator, state.getOverflowSetting()) ?: throw PTException()
-        is ConditionExpressionExpression -> computeExpression(computeRecursive(expression.condition, state, expression.condition.typeSensitive), computeRecursive(expression.expression, state), expression.operator, state.getOverflowSetting()) ?: throw PTException()
+        is VariableBasicExpression -> {
+            if (!expression.inverted) {
+                computeExpression(state.getValue(expression.varName, expression.subsystemName) ?: throw PTException(), expression.value, expression.operator, state.getOverflowSetting()) ?: throw PTException()
+            } else {
+                computeExpression(expression.value, state.getValue(expression.varName, expression.subsystemName) ?: throw PTException(), expression.operator, state.getOverflowSetting()) ?: throw PTException()
+            }
+
+        }
+        is ExpressionBasicExpression -> {
+            if (!expression.inverted) {
+                computeExpression(
+                    computeRecursive(expression.expression, state),
+                    expression.value,
+                    expression.operator,
+                    state.getOverflowSetting()
+                ) ?: throw PTException()
+            } else {
+                computeExpression(
+                    expression.value,
+                    computeRecursive(expression.expression, state),
+                    expression.operator,
+                    state.getOverflowSetting()
+                ) ?: throw PTException()
+            }
+        }
+        is VariableVariableExpression -> {
+            if (!expression.inverted) {
+                computeExpression(
+                    state.getValue(expression.varName1, expression.subsystemName) ?: throw PTException(),
+                    state.getValue(expression.varName2, expression.subsystemName) ?: throw PTException(),
+                    expression.operator,
+                    state.getOverflowSetting()
+                ) ?: throw PTException()
+            } else {
+                computeExpression(
+                    state.getValue(expression.varName2, expression.subsystemName) ?: throw PTException(),
+                    state.getValue(expression.varName1, expression.subsystemName) ?: throw PTException(),
+                    expression.operator,
+                    state.getOverflowSetting()
+                ) ?: throw PTException()
+            }
+        }
+        is VariableExpressionExpression -> {
+            if (!expression.inverted) {
+                computeExpression(
+                    state.getValue(expression.varName, expression.subsystemName) ?: throw PTException(),
+                    computeRecursive(expression.expression, state),
+                    expression.operator,
+                    state.getOverflowSetting()
+                ) ?: throw PTException()
+            } else {
+                computeExpression(
+                    computeRecursive(expression.expression, state),
+                    state.getValue(expression.varName, expression.subsystemName) ?: throw PTException(),
+                    expression.operator,
+                    state.getOverflowSetting()
+                ) ?: throw PTException()
+            }
+        }
+        is ExpressionExpressionExpression -> {
+            if (!expression.inverted) {
+                computeExpression(
+                    computeRecursive(expression.expr1, state),
+                    computeRecursive(expression.expr2, state),
+                    expression.operator,
+                    state.getOverflowSetting()
+                ) ?: throw PTException()
+            } else {
+                computeExpression(
+                    computeRecursive(expression.expr2, state),
+                    computeRecursive(expression.expr1, state),
+                    expression.operator,
+                    state.getOverflowSetting()
+                ) ?: throw PTException()
+            }
+        }
+        is ConditionStringExpression -> {
+            if (!expression.inverted) {
+                computeExpression(
+                    computeRecursive(expression.condition, state, expression.condition.typeSensitive),
+                    expression.value,
+                    expression.operator,
+                    state.getOverflowSetting()
+                ) ?: throw PTException()
+            } else {
+                computeExpression(
+                    expression.value,
+                    computeRecursive(expression.condition, state, expression.condition.typeSensitive),
+                    expression.operator,
+                    state.getOverflowSetting()
+                ) ?: throw PTException()
+            }
+        }
+        is ConditionVariableExpression -> {
+            if (!expression.inverted) {
+                computeExpression(
+                    computeRecursive(expression.condition, state, expression.condition.typeSensitive),
+                    state.getValue(expression.varName, expression.subSystemName) ?: throw PTException(),
+                    expression.operator,
+                    state.getOverflowSetting()
+                ) ?: throw PTException()
+            } else {
+                computeExpression(
+                    state.getValue(expression.varName, expression.subSystemName) ?: throw PTException(),
+                    computeRecursive(expression.condition, state, expression.condition.typeSensitive),
+                    expression.operator,
+                    state.getOverflowSetting()
+                ) ?: throw PTException()
+            }
+        }
+        is ConditionExpressionExpression -> {
+            if (!expression.inverted) {
+                computeExpression(
+                    computeRecursive(expression.condition, state, expression.condition.typeSensitive),
+                    computeRecursive(expression.expression, state),
+                    expression.operator,
+                    state.getOverflowSetting()
+                ) ?: throw PTException()
+            } else {
+                computeExpression(
+                    computeRecursive(expression.expression, state),
+                    computeRecursive(expression.condition, state, expression.condition.typeSensitive),
+                    expression.operator,
+                    state.getOverflowSetting()
+                ) ?: throw PTException()
+            }
+        }
     }
 }
 
@@ -74,14 +193,158 @@ private fun computeRecursive(condition : Condition, state :State, typeSensitive:
 
         }
         is NotConditionCondition -> !computeRecursive(condition.condition, state, typeSensitive)
-        is VariableBasicCondition -> evaluateCondition(state.getValue(condition.varName, condition.subsystemName) ?: throw PTException(), condition.targetValue, typeSensitive, condition.operator) ?: throw PTException()
-        is VariableVariableCondition -> evaluateCondition(state.getValue(condition.varName1, condition.subsystemName) ?: throw PTException(), state.getValue(condition.varName2,condition.subsystemName) ?: throw PTException(), typeSensitive, condition.operator) ?: throw PTException()
-        is VariableExpressionCondition -> evaluateCondition(state.getValue(condition.varName, condition.subsystemName) ?: throw PTException(), computeRecursive(condition.expression, state), typeSensitive, condition.operator) ?: throw PTException()
-        is ExpressionExpressionCondition -> evaluateCondition(computeRecursive(condition.expression1, state), computeRecursive(condition.expression2, state), typeSensitive, condition.operator) ?: throw PTException()
-        is ExpressionBasicCondition -> evaluateCondition(computeRecursive(condition.expression, state), condition.targetValue, typeSensitive, condition.operator) ?: throw PTException()
-        is ConditionBoolCondition -> evaluateCondition(computeRecursive(condition.condition, state, typeSensitive), condition.targetValue, typeSensitive, condition.operator) ?: throw PTException()
-        is ConditionVariableCondition -> evaluateCondition(computeRecursive(condition.condition, state, typeSensitive), state.getValue(condition.varName, condition.subsystemName) ?: throw PTException(), typeSensitive, condition.operator) ?: throw PTException()
-        is ConditionExpressionCondition -> evaluateCondition(computeRecursive(condition.condition, state, typeSensitive), computeRecursive(condition.expression, state), typeSensitive, condition.operator) ?: throw PTException()
-        is ConditionConditionCondition -> evaluateCondition(computeRecursive(condition.condition1, state, typeSensitive), computeRecursive(condition.condition2, state, typeSensitive), typeSensitive, condition.operator) ?: throw PTException()
+        is VariableBasicCondition -> {
+            if (!condition.inverted) {
+                evaluateCondition(
+                    state.getValue(condition.varName, condition.subsystemName) ?: throw PTException(),
+                    condition.targetValue,
+                    typeSensitive,
+                    condition.operator
+                ) ?: throw PTException()
+            } else {
+                evaluateCondition(
+                    condition.targetValue,
+                    state.getValue(condition.varName, condition.subsystemName) ?: throw PTException(),
+                    typeSensitive,
+                    condition.operator
+                ) ?: throw PTException()
+            }
+        }
+        is VariableVariableCondition -> {
+            if (!condition.inverted) {
+                evaluateCondition(
+                    state.getValue(condition.varName1, condition.subsystemName) ?: throw PTException(),
+                    state.getValue(condition.varName2, condition.subsystemName) ?: throw PTException(),
+                    typeSensitive,
+                    condition.operator
+                ) ?: throw PTException()
+            } else {
+                evaluateCondition(
+                    state.getValue(condition.varName2, condition.subsystemName) ?: throw PTException(),
+                    state.getValue(condition.varName1, condition.subsystemName) ?: throw PTException(),
+                    typeSensitive,
+                    condition.operator
+                ) ?: throw PTException()
+            }
+        }
+        is VariableExpressionCondition -> {
+            if (!condition.inverted) {
+                evaluateCondition(
+                    state.getValue(condition.varName, condition.subsystemName) ?: throw PTException(),
+                    computeRecursive(condition.expression, state),
+                    typeSensitive,
+                    condition.operator
+                ) ?: throw PTException()
+            } else {
+                evaluateCondition(
+                    computeRecursive(condition.expression, state),
+                    state.getValue(condition.varName, condition.subsystemName) ?: throw PTException(),
+                    typeSensitive,
+                    condition.operator
+                ) ?: throw PTException()
+            }
+        }
+        is ExpressionExpressionCondition -> {
+            if (!condition.inverted) {
+                evaluateCondition(
+                    computeRecursive(condition.expression1, state),
+                    computeRecursive(condition.expression2, state),
+                    typeSensitive,
+                    condition.operator
+                ) ?: throw PTException()
+            } else {
+                evaluateCondition(
+                    computeRecursive(condition.expression2, state),
+                    computeRecursive(condition.expression1, state),
+                    typeSensitive,
+                    condition.operator
+                ) ?: throw PTException()
+            }
+        }
+        is ExpressionBasicCondition -> {
+            if (!condition.inverted) {
+                evaluateCondition(
+                    computeRecursive(condition.expression, state),
+                    condition.targetValue,
+                    typeSensitive,
+                    condition.operator
+                ) ?: throw PTException()
+            } else {
+                evaluateCondition(
+                    condition.targetValue,
+                    computeRecursive(condition.expression, state),
+                    typeSensitive,
+                    condition.operator
+                ) ?: throw PTException()
+            }
+        }
+        is ConditionBoolCondition -> {
+            if (!condition.inverted) {
+                evaluateCondition(
+                    computeRecursive(condition.condition, state, typeSensitive),
+                    condition.targetValue,
+                    typeSensitive,
+                    condition.operator
+                ) ?: throw PTException()
+            } else {
+                evaluateCondition(
+                    condition.targetValue,
+                    computeRecursive(condition.condition, state, typeSensitive),
+                    typeSensitive,
+                    condition.operator
+                ) ?: throw PTException()
+            }
+        }
+        is ConditionVariableCondition -> {
+            if (!condition.inverted) {
+                evaluateCondition(
+                    computeRecursive(condition.condition, state, typeSensitive),
+                    state.getValue(condition.varName, condition.subsystemName) ?: throw PTException(),
+                    typeSensitive,
+                    condition.operator
+                ) ?: throw PTException()
+            } else {
+                evaluateCondition(
+                    state.getValue(condition.varName, condition.subsystemName) ?: throw PTException(),
+                    computeRecursive(condition.condition, state, typeSensitive),
+                    typeSensitive,
+                    condition.operator
+                ) ?: throw PTException()
+            }
+        }
+        is ConditionExpressionCondition -> {
+            if (!condition.inverted) {
+                evaluateCondition(
+                    computeRecursive(condition.condition, state, typeSensitive),
+                    computeRecursive(condition.expression, state),
+                    typeSensitive,
+                    condition.operator
+                ) ?: throw PTException()
+            } else {
+                evaluateCondition(
+                    computeRecursive(condition.expression, state),
+                    computeRecursive(condition.condition, state, typeSensitive),
+                    typeSensitive,
+                    condition.operator
+                ) ?: throw PTException()
+            }
+        }
+        is ConditionConditionCondition -> {
+            if (!condition.inverted) {
+                evaluateCondition(
+                    computeRecursive(condition.condition1, state, typeSensitive),
+                    computeRecursive(condition.condition2, state, typeSensitive),
+                    typeSensitive,
+                    condition.operator
+                ) ?: throw PTException()
+            } else {
+                evaluateCondition(
+                    computeRecursive(condition.condition2, state, typeSensitive),
+                    computeRecursive(condition.condition1, state, typeSensitive),
+                    typeSensitive,
+                    condition.operator
+                ) ?: throw PTException()
+            }
+        }
     }
 }

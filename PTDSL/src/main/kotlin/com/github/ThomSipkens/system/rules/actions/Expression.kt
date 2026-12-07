@@ -16,25 +16,25 @@ data class DefaultExpression(@Serializable(AnySupportedTypeSerializer::class) va
 data class VariableExpression(val v : Var, val subsystemName: String) : Expression
 
 @Serializable
-data class VariableBasicExpression(val varName : String, @Serializable(AnySupportedTypeSerializer::class) val value : Any, val operator : String, val subsystemName: String) : Expression
+data class VariableBasicExpression(val varName : String, @Serializable(AnySupportedTypeSerializer::class) val value : Any, val operator : String, val subsystemName: String, val inverted : Boolean = false) : Expression
 
 @Serializable
-data class ExpressionBasicExpression(val expression : Expression, @Serializable(AnySupportedTypeSerializer::class) val value : Any, val operator : String) : Expression
+data class ExpressionBasicExpression(val expression : Expression, @Serializable(AnySupportedTypeSerializer::class) val value : Any, val operator : String, val inverted : Boolean = false) : Expression
 
 @Serializable
-data class VariableVariableExpression(val varName1 : String, val varName2 : String, val operator : String, val subsystemName: String) : Expression
+data class VariableVariableExpression(val varName1 : String, val varName2 : String, val operator : String, val subsystemName: String, val inverted : Boolean = false) : Expression
 
 @Serializable
-data class VariableExpressionExpression(val varName : String, val expression : Expression, val operator : String, val subsystemName: String) : Expression
+data class VariableExpressionExpression(val varName : String, val expression : Expression, val operator : String, val subsystemName: String, val inverted : Boolean = false) : Expression
 
 @Serializable
-data class ExpressionExpressionExpression(val expr1 : Expression, val expr2 : Expression, val operator : String) : Expression
+data class ExpressionExpressionExpression(val expr1 : Expression, val expr2 : Expression, val operator : String, val inverted : Boolean = false) : Expression
 
 @Serializable
-data class ConditionStringExpression(val condition : Condition, val value : String, val operator : String) : Expression
+data class ConditionStringExpression(val condition : Condition, val value : String, val operator : String, val inverted : Boolean = false) : Expression
 
 @Serializable
-data class ConditionVariableExpression(val condition : Condition, val varName : String, val operator: String, val subSystemName: String) : Expression
+data class ConditionVariableExpression(val condition : Condition, val varName : String, val operator: String, val subSystemName: String, val inverted : Boolean = false) : Expression
 
 @Serializable
-data class ConditionExpressionExpression(val condition : Condition, val expression : Expression, val operator : String) : Expression
+data class ConditionExpressionExpression(val condition : Condition, val expression : Expression, val operator : String, val inverted : Boolean = false) : Expression

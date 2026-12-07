@@ -53,7 +53,7 @@ fun taskBarComposable(controller : Controller) {
         cardComposable(modifier = standardModifier.padding(start = 4.dp, top = 4.dp), elevation = 0.dp) {
 
             Row(verticalAlignment = Alignment.CenterVertically) {
-                textComposable("Physical Twin Emulator", style = MaterialTheme.typography.subtitle1)
+                textComposable("Physical Twin Simulator", style = MaterialTheme.typography.subtitle1)
 
                 TooltipArea(tooltip = { tooltipComposable("Open Simulator") }) {
                     iconButtonComposable(modifier = standardModifier.size(28.dp).background(canvasColor, shape = CircleShape).border(0.5.dp, Color.Gray, shape = CircleShape), onClick = {
