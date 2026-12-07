@@ -7,6 +7,10 @@ import com.github.ThomSipkens.engine.util.ENDCOLOR
 import com.github.ThomSipkens.engine.util.ErrorObject
 import com.github.ThomSipkens.engine.util.ORANGE
 
+fun isNumber(var1 : Any) : Boolean {
+    return (var1 is Number || var1 is UShort || var1 is UByte || var1 is UInt || var1 is ULong)
+}
+
 // Returns ErrorObject
 fun toDouble(var1 : Any) : Double? {
     return when (var1) {
@@ -17,6 +21,19 @@ fun toDouble(var1 : Any) : Double? {
         is UShort -> var1.toDouble()
         else -> {
             Log.addToLog("[System] - Could not transform type ${var1::class.simpleName} to double. This is likely a backend issue.", LogType.ERROR)
+            null
+        }
+    }
+}
+
+fun toLong(var1 : Any) : Long? {
+    return when (var1) {
+        is Number -> var1.toLong()
+        is UByte -> var1.toLong()
+        is UShort -> var1.toLong()
+        is UInt -> var1.toLong()
+        else -> {
+            Log.addToLog("[System] - Could not convert type ${var1::class.simpleName} to Long. This function is meant for Number, UByte, UShort, UInt only. This is a backend error.", LogType.ERROR)
             null
         }
     }
