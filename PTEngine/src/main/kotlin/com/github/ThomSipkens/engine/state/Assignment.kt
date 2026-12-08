@@ -248,12 +248,12 @@ fun convertNumberTypes(var1 : Any, var2 : Any, checkedFit : Boolean, overflowSet
 // Going from smallest to largest. The order is mixed up intentionally to put (expected) most common ones on top
 fun getNumberTypeSize(var1 : Any) : Int {
     return when (var1) {
-        is Int, UInt -> 3
+        is Int, is UInt -> 3
         is Double -> 6
         is Float -> 5
-        is Long, ULong -> 4
-        is Byte, UByte -> 1
-        is Short, UShort -> 2
+        is Long, is ULong -> 4
+        is Byte, is UByte -> 1
+        is Short, is UShort -> 2
         else -> -1
     }
 }
