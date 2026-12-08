@@ -10,7 +10,7 @@
           <set>
             <option value="$PROJECT_DIR$" />
             <option value="$PROJECT_DIR$/PTDSL" />
-            <option value="$PROJECT_DIR$/PTEngine" />
+            <option value="$PROJECT_DIR$/PTS" />
           </set>
         </option>
       </GradleProjectSettings>

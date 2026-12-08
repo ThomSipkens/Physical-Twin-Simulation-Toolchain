@@ -5,32 +5,45 @@
   </component>
   <component name="ChangeListManager">
     <list default="true" id="3676ba03-3307-46cd-b6c2-bb72465e42ec" name="Changes" comment="">
-      <change beforePath="$PROJECT_DIR$/PTDSL/src/main/kotlin/com/github/ThomSipkens/protocols/ProtocolBuilder.kt" beforeDir="false" afterPath="$PROJECT_DIR$/PTDSL/src/main/kotlin/com/github/ThomSipkens/protocols/ProtocolBuilder.kt" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/PTDSL/src/main/kotlin/com/github/ThomSipkens/protocols/mqtt/MQTTBuilder.kt" beforeDir="false" afterPath="$PROJECT_DIR$/PTDSL/src/main/kotlin/com/github/ThomSipkens/protocols/mqtt/MQTTBuilder.kt" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/PTDSL/src/main/kotlin/com/github/ThomSipkens/protocols/websockets/WebsocketBuilder.kt" beforeDir="false" afterPath="$PROJECT_DIR$/PTDSL/src/main/kotlin/com/github/ThomSipkens/protocols/websockets/WebsocketBuilder.kt" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/PTDSL/src/main/kotlin/com/github/ThomSipkens/simulator/SimulatorComponent.kt" beforeDir="false" afterPath="$PROJECT_DIR$/PTDSL/src/main/kotlin/com/github/ThomSipkens/simulator/SimulatorComponent.kt" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/PTDSL/src/main/kotlin/com/github/ThomSipkens/system/SubsystemComponent.kt" beforeDir="false" afterPath="$PROJECT_DIR$/PTDSL/src/main/kotlin/com/github/ThomSipkens/system/SubsystemComponent.kt" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/PTDSL/src/main/kotlin/com/github/ThomSipkens/system/SystemBuilder.kt" beforeDir="false" afterPath="$PROJECT_DIR$/PTDSL/src/main/kotlin/com/github/ThomSipkens/system/SystemBuilder.kt" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/PTDSL/src/main/kotlin/com/github/ThomSipkens/system/rules/actions/ActionBuilder.kt" beforeDir="false" afterPath="$PROJECT_DIR$/PTDSL/src/main/kotlin/com/github/ThomSipkens/system/rules/actions/ActionBuilder.kt" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/PTDSL/src/main/kotlin/com/github/ThomSipkens/system/rules/actions/selections/SelectionComponent.kt" beforeDir="false" afterPath="$PROJECT_DIR$/PTDSL/src/main/kotlin/com/github/ThomSipkens/system/rules/actions/selections/SelectionComponent.kt" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/PTDSL/src/main/kotlin/com/github/ThomSipkens/system/rules/conditions/Condition.kt" beforeDir="false" afterPath="$PROJECT_DIR$/PTDSL/src/main/kotlin/com/github/ThomSipkens/system/rules/conditions/Condition.kt" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/PTDSL/src/main/kotlin/com/github/ThomSipkens/system/variables/Variable.kt" beforeDir="false" afterPath="$PROJECT_DIR$/PTDSL/src/main/kotlin/com/github/ThomSipkens/system/variables/Variable.kt" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/PTEngine/src/main/kotlin/com/github/ThomSipkens/Main.kt" beforeDir="false" afterPath="$PROJECT_DIR$/PTEngine/src/main/kotlin/com/github/ThomSipkens/Main.kt" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/PTEngine/src/main/kotlin/com/github/ThomSipkens/engine/Engine.kt" beforeDir="false" afterPath="$PROJECT_DIR$/PTEngine/src/main/kotlin/com/github/ThomSipkens/engine/Engine.kt" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/PTEngine/src/main/kotlin/com/github/ThomSipkens/engine/Update/ComputeExpression.kt" beforeDir="false" afterPath="$PROJECT_DIR$/PTEngine/src/main/kotlin/com/github/ThomSipkens/engine/Update/ComputeExpression.kt" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/PTEngine/src/main/kotlin/com/github/ThomSipkens/engine/Update/Evaluate.kt" beforeDir="false" afterPath="$PROJECT_DIR$/PTEngine/src/main/kotlin/com/github/ThomSipkens/engine/Update/Evaluate.kt" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/PTEngine/src/main/kotlin/com/github/ThomSipkens/engine/log/Log.kt" beforeDir="false" afterPath="$PROJECT_DIR$/PTEngine/src/main/kotlin/com/github/ThomSipkens/engine/log/Log.kt" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/PTEngine/src/main/kotlin/com/github/ThomSipkens/engine/protocols/MQTT.kt" beforeDir="false" afterPath="$PROJECT_DIR$/PTEngine/src/main/kotlin/com/github/ThomSipkens/engine/protocols/MQTT.kt" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/PTEngine/src/main/kotlin/com/github/ThomSipkens/engine/protocols/SocketIO.kt" beforeDir="false" afterPath="$PROJECT_DIR$/PTEngine/src/main/kotlin/com/github/ThomSipkens/engine/protocols/SocketIO.kt" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/PTEngine/src/main/kotlin/com/github/ThomSipkens/engine/state/Assignment.kt" beforeDir="false" afterPath="$PROJECT_DIR$/PTEngine/src/main/kotlin/com/github/ThomSipkens/engine/state/Assignment.kt" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/PTEngine/src/main/kotlin/com/github/ThomSipkens/engine/state/State.kt" beforeDir="false" afterPath="$PROJECT_DIR$/PTEngine/src/main/kotlin/com/github/ThomSipkens/engine/state/State.kt" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/PTEngine/src/main/kotlin/com/github/ThomSipkens/engine/util/EngineUtil.kt" beforeDir="false" afterPath="$PROJECT_DIR$/PTEngine/src/main/kotlin/com/github/ThomSipkens/engine/util/EngineUtil.kt" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/PTEngine/src/main/kotlin/com/github/ThomSipkens/view/composables/ModelPopupComposable.kt" beforeDir="false" afterPath="$PROJECT_DIR$/PTEngine/src/main/kotlin/com/github/ThomSipkens/view/composables/ModelPopupComposable.kt" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/PTEngine/src/main/kotlin/com/github/ThomSipkens/view/composables/PanelComposable.kt" beforeDir="false" afterPath="$PROJECT_DIR$/PTEngine/src/main/kotlin/com/github/ThomSipkens/view/composables/PanelComposable.kt" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/PTEngine/src/main/kotlin/com/github/ThomSipkens/view/composables/ProtocolComposable.kt" beforeDir="false" afterPath="$PROJECT_DIR$/PTEngine/src/main/kotlin/com/github/ThomSipkens/view/composables/ProtocolComposable.kt" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/PTEngine/src/main/kotlin/com/github/ThomSipkens/view/composables/StateComposable.kt" beforeDir="false" afterPath="$PROJECT_DIR$/PTEngine/src/main/kotlin/com/github/ThomSipkens/view/composables/StateComposable.kt" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/PTEngine/src/main/kotlin/com/github/ThomSipkens/view/composables/StateValueComposable.kt" beforeDir="false" afterPath="$PROJECT_DIR$/PTEngine/src/main/kotlin/com/github/ThomSipkens/view/composables/StateValueComposable.kt" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/PTEngine/src/main/kotlin/com/github/ThomSipkens/view/composables/StateVariableSettingsComposable.kt" beforeDir="false" afterPath="$PROJECT_DIR$/PTEngine/src/main/kotlin/com/github/ThomSipkens/view/composables/StateVariableSettingsComposable.kt" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/.idea/.name" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/.name" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/.idea/gradle.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/gradle.xml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/PTEngine/build.gradle.kts" beforeDir="false" afterPath="$PROJECT_DIR$/PTS/build.gradle.kts" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/PTEngine/src/main/kotlin/com/github/ThomSipkens/Main.kt" beforeDir="false" afterPath="$PROJECT_DIR$/PTS/src/main/kotlin/com/github/ThomSipkens/Main.kt" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/PTEngine/src/main/kotlin/com/github/ThomSipkens/engine/Engine.kt" beforeDir="false" afterPath="$PROJECT_DIR$/PTS/src/main/kotlin/com/github/ThomSipkens/engine/Engine.kt" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/PTEngine/src/main/kotlin/com/github/ThomSipkens/engine/Update/ComputeCondition.kt" beforeDir="false" afterPath="$PROJECT_DIR$/PTS/src/main/kotlin/com/github/ThomSipkens/engine/Update/ComputeCondition.kt" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/PTEngine/src/main/kotlin/com/github/ThomSipkens/engine/Update/ComputeExpression.kt" beforeDir="false" afterPath="$PROJECT_DIR$/PTS/src/main/kotlin/com/github/ThomSipkens/engine/Update/ComputeExpression.kt" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/PTEngine/src/main/kotlin/com/github/ThomSipkens/engine/Update/Evaluate.kt" beforeDir="false" afterPath="$PROJECT_DIR$/PTS/src/main/kotlin/com/github/ThomSipkens/engine/Update/Evaluate.kt" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/PTEngine/src/main/kotlin/com/github/ThomSipkens/engine/Update/Select.kt" beforeDir="false" afterPath="$PROJECT_DIR$/PTS/src/main/kotlin/com/github/ThomSipkens/engine/Update/Select.kt" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/PTEngine/src/main/kotlin/com/github/ThomSipkens/engine/Update/StashedUpdate.kt" beforeDir="false" afterPath="$PROJECT_DIR$/PTS/src/main/kotlin/com/github/ThomSipkens/engine/Update/StashedUpdate.kt" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/PTEngine/src/main/kotlin/com/github/ThomSipkens/engine/log/Log.kt" beforeDir="false" afterPath="$PROJECT_DIR$/PTS/src/main/kotlin/com/github/ThomSipkens/engine/log/Log.kt" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/PTEngine/src/main/kotlin/com/github/ThomSipkens/engine/log/LogType.kt" beforeDir="false" afterPath="$PROJECT_DIR$/PTS/src/main/kotlin/com/github/ThomSipkens/engine/log/LogType.kt" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/PTEngine/src/main/kotlin/com/github/ThomSipkens/engine/protocols/MQTT.kt" beforeDir="false" afterPath="$PROJECT_DIR$/PTS/src/main/kotlin/com/github/ThomSipkens/engine/protocols/MQTT.kt" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/PTEngine/src/main/kotlin/com/github/ThomSipkens/engine/protocols/OPCUA.kt" beforeDir="false" afterPath="$PROJECT_DIR$/PTS/src/main/kotlin/com/github/ThomSipkens/engine/protocols/OPCUA.kt" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/PTEngine/src/main/kotlin/com/github/ThomSipkens/engine/protocols/SocketIO.kt" beforeDir="false" afterPath="$PROJECT_DIR$/PTS/src/main/kotlin/com/github/ThomSipkens/engine/protocols/SocketIO.kt" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/PTEngine/src/main/kotlin/com/github/ThomSipkens/engine/protocols/Websocket.kt" beforeDir="false" afterPath="$PROJECT_DIR$/PTS/src/main/kotlin/com/github/ThomSipkens/engine/protocols/Websocket.kt" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/PTEngine/src/main/kotlin/com/github/ThomSipkens/engine/session/Session.kt" beforeDir="false" afterPath="$PROJECT_DIR$/PTS/src/main/kotlin/com/github/ThomSipkens/engine/session/Session.kt" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/PTEngine/src/main/kotlin/com/github/ThomSipkens/engine/state/Assignment.kt" beforeDir="false" afterPath="$PROJECT_DIR$/PTS/src/main/kotlin/com/github/ThomSipkens/engine/state/Assignment.kt" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/PTEngine/src/main/kotlin/com/github/ThomSipkens/engine/state/State.kt" beforeDir="false" afterPath="$PROJECT_DIR$/PTS/src/main/kotlin/com/github/ThomSipkens/engine/state/State.kt" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/PTEngine/src/main/kotlin/com/github/ThomSipkens/engine/util/EngineUtil.kt" beforeDir="false" afterPath="$PROJECT_DIR$/PTS/src/main/kotlin/com/github/ThomSipkens/engine/util/EngineUtil.kt" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/PTEngine/src/main/kotlin/com/github/ThomSipkens/engine/util/PTException.kt" beforeDir="false" afterPath="$PROJECT_DIR$/PTS/src/main/kotlin/com/github/ThomSipkens/engine/util/PTException.kt" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/PTEngine/src/main/kotlin/com/github/ThomSipkens/view/composables/LogComposable.kt" beforeDir="false" afterPath="$PROJECT_DIR$/PTS/src/main/kotlin/com/github/ThomSipkens/view/composables/LogComposable.kt" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/PTEngine/src/main/kotlin/com/github/ThomSipkens/view/composables/ModelPopupComposable.kt" beforeDir="false" afterPath="$PROJECT_DIR$/PTS/src/main/kotlin/com/github/ThomSipkens/view/composables/ModelPopupComposable.kt" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/PTEngine/src/main/kotlin/com/github/ThomSipkens/view/composables/PanelComposable.kt" beforeDir="false" afterPath="$PROJECT_DIR$/PTS/src/main/kotlin/com/github/ThomSipkens/view/composables/PanelComposable.kt" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/PTEngine/src/main/kotlin/com/github/ThomSipkens/view/composables/ProtocolComposable.kt" beforeDir="false" afterPath="$PROJECT_DIR$/PTS/src/main/kotlin/com/github/ThomSipkens/view/composables/ProtocolComposable.kt" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/PTEngine/src/main/kotlin/com/github/ThomSipkens/view/composables/StateComposable.kt" beforeDir="false" afterPath="$PROJECT_DIR$/PTS/src/main/kotlin/com/github/ThomSipkens/view/composables/StateComposable.kt" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/PTEngine/src/main/kotlin/com/github/ThomSipkens/view/composables/StateValueComposable.kt" beforeDir="false" afterPath="$PROJECT_DIR$/PTS/src/main/kotlin/com/github/ThomSipkens/view/composables/StateValueComposable.kt" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/PTEngine/src/main/kotlin/com/github/ThomSipkens/view/composables/StateVariableSettingsComposable.kt" beforeDir="false" afterPath="$PROJECT_DIR$/PTS/src/main/kotlin/com/github/ThomSipkens/view/composables/StateVariableSettingsComposable.kt" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/PTEngine/src/main/kotlin/com/github/ThomSipkens/view/composables/TaskBarComposable.kt" beforeDir="false" afterPath="$PROJECT_DIR$/PTS/src/main/kotlin/com/github/ThomSipkens/view/composables/TaskBarComposable.kt" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/PTEngine/src/main/kotlin/com/github/ThomSipkens/view/control/Controller.kt" beforeDir="false" afterPath="$PROJECT_DIR$/PTS/src/main/kotlin/com/github/ThomSipkens/view/control/Controller.kt" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/PTEngine/src/main/kotlin/com/github/ThomSipkens/view/formatting/Format.kt" beforeDir="false" afterPath="$PROJECT_DIR$/PTS/src/main/kotlin/com/github/ThomSipkens/view/formatting/Format.kt" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/PTEngine/src/main/kotlin/com/github/ThomSipkens/view/modifiers/Colors.kt" beforeDir="false" afterPath="$PROJECT_DIR$/PTS/src/main/kotlin/com/github/ThomSipkens/view/modifiers/Colors.kt" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/PTEngine/src/main/kotlin/com/github/ThomSipkens/view/modifiers/Components.kt" beforeDir="false" afterPath="$PROJECT_DIR$/PTS/src/main/kotlin/com/github/ThomSipkens/view/modifiers/Components.kt" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/PTEngine/src/main/resources/tabler_edit.svg" beforeDir="false" afterPath="$PROJECT_DIR$/PTS/src/main/resources/tabler_edit.svg" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/PTEngine/src/main/resources/tabler_eye_edit.svg" beforeDir="false" afterPath="$PROJECT_DIR$/PTS/src/main/resources/tabler_eye_edit.svg" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/PTEngine/src/main/resources/vscode-codicons_eye.svg" beforeDir="false" afterPath="$PROJECT_DIR$/PTS/src/main/resources/vscode-codicons_eye.svg" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/TODO.txt" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/settings.gradle.kts" beforeDir="false" afterPath="$PROJECT_DIR$/settings.gradle.kts" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -132,61 +145,61 @@
 }</component>
   <component name="NextEditCompletionFeaturesState">
     <decayedCancelled>
-      <entry key="MS100" value="1.0047421079859844" />
-      <entry key="MS500" value="1.6912216092329526" />
-      <entry key="S2" value="4.572847643024336" />
-      <entry key="S5" value="8.809918704770721" />
-      <entry key="S10" value="12.221781469193587" />
-      <entry key="S30" value="16.096539824722193" />
-      <entry key="S60" value="19.680104186704526" />
-      <entry key="M2" value="34.02645952876867" />
-      <entry key="M5" value="97.69078305797473" />
-      <entry key="M10" value="219.07475051237108" />
-      <entry key="M15" value="342.73729579880944" />
-      <entry key="M30" value="670.7844549606981" />
-      <entry key="H1" value="1109.9657769851885" />
-      <entry key="H2" value="1580.8149443449634" />
-      <entry key="H4" value="2031.2720185579901" />
-      <entry key="D1" value="2862.8218828897957" />
-      <entry key="W1" value="3128.1439404884527" />
+      <entry key="MS100" value="1.585128439455196" />
+      <entry key="MS500" value="2.5178883921922344" />
+      <entry key="S2" value="5.450886934505852" />
+      <entry key="S5" value="9.715169397789685" />
+      <entry key="S10" value="13.1558821254394" />
+      <entry key="S30" value="17.067557043589147" />
+      <entry key="S60" value="20.66237860273978" />
+      <entry key="M2" value="35.011132507872944" />
+      <entry key="M5" value="98.67317898069125" />
+      <entry key="M10" value="220.05501076581575" />
+      <entry key="M15" value="343.7167072433991" />
+      <entry key="M30" value="671.7643073279527" />
+      <entry key="H1" value="1110.9491074346374" />
+      <entry key="H2" value="1581.8030739007968" />
+      <entry key="H4" value="2032.2643920655805" />
+      <entry key="D1" value="2863.820091457029" />
+      <entry key="W1" value="3129.143660851223" />
     </decayedCancelled>
     <decayedSelected>
-      <entry key="MS100" value="2.3039623222444343E-54" />
-      <entry key="MS500" value="1.872818393210854E-11" />
-      <entry key="S2" value="0.0021563554544032073" />
-      <entry key="S5" value="0.11527558480517429" />
-      <entry key="S10" value="0.5768112075323778" />
-      <entry key="S30" value="2.7072930382137765" />
-      <entry key="S60" value="5.200891133275046" />
-      <entry key="M2" value="8.084382183180415" />
-      <entry key="M5" value="11.22545250108395" />
-      <entry key="M10" value="12.81402736745825" />
-      <entry key="M15" value="13.48983415986122" />
-      <entry key="M30" value="15.030888798562998" />
-      <entry key="H1" value="21.291494988600046" />
-      <entry key="H2" value="40.1816208395367" />
-      <entry key="H4" value="74.11620936470834" />
-      <entry key="D1" value="176.63320811420007" />
-      <entry key="W1" value="216.9827537045435" />
+      <entry key="MS100" value="1.341751149337976E-54" />
+      <entry key="MS500" value="1.6808733309812527E-11" />
+      <entry key="S2" value="0.0020988441048969773" />
+      <entry key="S5" value="0.11403581379954522" />
+      <entry key="S10" value="0.573701065190015" />
+      <entry key="S30" value="2.7024183954368826" />
+      <entry key="S60" value="5.196206766180249" />
+      <entry key="M2" value="8.080740620221276" />
+      <entry key="M5" value="11.223429651771198" />
+      <entry key="M10" value="12.812872758577056" />
+      <entry key="M15" value="13.489023812690133" />
+      <entry key="M30" value="15.030437331888256" />
+      <entry key="H1" value="21.29117523130718" />
+      <entry key="H2" value="40.18131911308326" />
+      <entry key="H4" value="74.11593109242231" />
+      <entry key="D1" value="176.63309758461435" />
+      <entry key="W1" value="216.98273430759207" />
     </decayedSelected>
     <decayedShown>
-      <entry key="MS100" value="0.8508474914260616" />
-      <entry key="MS500" value="1.6369241684245412" />
-      <entry key="S2" value="4.53050560535583" />
-      <entry key="S5" value="8.873913093298937" />
-      <entry key="S10" value="12.721559927002156" />
-      <entry key="S30" value="18.67956262956488" />
-      <entry key="S60" value="24.744785256754387" />
-      <entry key="M2" value="41.9938556419142" />
-      <entry key="M5" value="108.84352448324464" />
-      <entry key="M10" value="231.84109505330932" />
-      <entry key="M15" value="356.1896180849799" />
-      <entry key="M30" value="685.7884989455222" />
-      <entry key="H1" value="1131.2326764949773" />
-      <entry key="H2" value="1620.9701622521022" />
-      <entry key="H4" value="2105.3626999276717" />
-      <entry key="D1" value="3039.4446059276897" />
-      <entry key="W1" value="3345.1248461132336" />
+      <entry key="MS100" value="1.0778721183474105" />
+      <entry key="MS500" value="2.3666659440084366" />
+      <entry key="S2" value="5.383003559639619" />
+      <entry key="S5" value="9.767720691969009" />
+      <entry key="S10" value="13.647573839396806" />
+      <entry key="S30" value="19.64412840191735" />
+      <entry key="S60" value="25.721597302646337" />
+      <entry key="M2" value="42.97448930956763" />
+      <entry key="M5" value="109.82373045730317" />
+      <entry key="M10" value="232.8201148892636" />
+      <entry key="M15" value="357.16816136482106" />
+      <entry key="M30" value="686.7678706164842" />
+      <entry key="H1" value="1132.2156725384339" />
+      <entry key="H2" value="1621.9579827706775" />
+      <entry key="H4" value="2106.354791504282" />
+      <entry key="D1" value="3040.4427033461407" />
+      <entry key="W1" value="3346.124546989824" />
     </decayedShown>
   </component>
   <component name="ProjectColorInfo">{
@@ -197,47 +210,47 @@
     <option name="hideEmptyMiddlePackages" value="true" />
     <option name="showLibraryContents" value="true" />
   </component>
-  <component name="PropertiesComponent">{
-  &quot;keyToString&quot;: {
-    &quot;Gradle.Build DSLPrototype.executor&quot;: &quot;Run&quot;,
-    &quot;Gradle.Build PTEmulator.executor&quot;: &quot;Run&quot;,
-    &quot;Gradle.DSLPrototype [:com.github.thomSipkens.MainKt.main()].executor&quot;: &quot;Run&quot;,
-    &quot;Gradle.PTEmulator [:PTDSL:com.github.ThomSipkens.MainKt.main()].executor&quot;: &quot;Run&quot;,
-    &quot;Gradle.PTEmulator [:PTEngine:com.github.ThomSipkens.MainKt.main()].executor&quot;: &quot;Run&quot;,
-    &quot;Gradle.PTEmulator [:PTEngine:hotRun].executor&quot;: &quot;Run&quot;,
-    &quot;Gradle.PTEmulator [:PTView:com.github.ThomSipkens.MainKt.main()].executor&quot;: &quot;Run&quot;,
-    &quot;Gradle.PTEmulator [:PTView:hotRun].executor&quot;: &quot;Run&quot;,
-    &quot;Gradle.Preview: com.github.ThomSipkens.MainKt.app.executor&quot;: &quot;Run&quot;,
-    &quot;Gradle.Preview: com.github.ThomSipkens.MainKt.bootView.executor&quot;: &quot;Run&quot;,
-    &quot;Kotlin.MainKt.executor&quot;: &quot;Run&quot;,
-    &quot;ModuleVcsDetector.initialDetectionPerformed&quot;: &quot;true&quot;,
-    &quot;RunOnceActivity.ShowReadmeOnStart&quot;: &quot;true&quot;,
-    &quot;RunOnceActivity.TerminalTabsStorage.copyFrom.TerminalArrangementManager.252&quot;: &quot;true&quot;,
-    &quot;RunOnceActivity.cidr.known.project.marker&quot;: &quot;true&quot;,
-    &quot;RunOnceActivity.git.unshallow&quot;: &quot;true&quot;,
-    &quot;RunOnceActivity.readMode.enableVisualFormatting&quot;: &quot;true&quot;,
-    &quot;RunOnceActivity.typescript.service.memoryLimit.init&quot;: &quot;true&quot;,
-    &quot;cidr.known.project.marker&quot;: &quot;true&quot;,
-    &quot;codeWithMe.voiceChat.enabledByDefault&quot;: &quot;false&quot;,
-    &quot;git-widget-placeholder&quot;: &quot;master&quot;,
-    &quot;ignore.virus.scanning.warn.message&quot;: &quot;true&quot;,
-    &quot;kotlin-language-version-configured&quot;: &quot;true&quot;,
-    &quot;last_opened_file_path&quot;: &quot;E:/IntelliJ projects/DSLPrototype&quot;,
-    &quot;node.js.detected.package.eslint&quot;: &quot;true&quot;,
-    &quot;node.js.detected.package.jshint&quot;: &quot;true&quot;,
-    &quot;node.js.detected.package.tslint&quot;: &quot;true&quot;,
-    &quot;node.js.selected.package.eslint&quot;: &quot;(autodetect)&quot;,
-    &quot;node.js.selected.package.jshint&quot;: &quot;&quot;,
-    &quot;node.js.selected.package.tslint&quot;: &quot;(autodetect)&quot;,
-    &quot;nodejs_package_manager_path&quot;: &quot;npm&quot;,
-    &quot;onboarding.tips.debug.path&quot;: &quot;C:/Users/Thom/IdeaProjects/Kotlin/PTEmulator/PTEngine/src/main/java/com/github/ThomSipkens/Main.java&quot;,
-    &quot;project.structure.last.edited&quot;: &quot;Modules&quot;,
-    &quot;project.structure.proportion&quot;: &quot;0.15&quot;,
-    &quot;project.structure.side.proportion&quot;: &quot;0.0&quot;,
-    &quot;settings.editor.selected.configurable&quot;: &quot;reference.settingsdialog.project.gradle&quot;,
-    &quot;vue.rearranger.settings.migration&quot;: &quot;true&quot;
+  <component name="PropertiesComponent"><![CDATA[{
+  "keyToString": {
+    "Gradle.Build DSLPrototype.executor": "Run",
+    "Gradle.Build PTEmulator.executor": "Run",
+    "Gradle.DSLPrototype [:com.github.thomSipkens.MainKt.main()].executor": "Run",
+    "Gradle.PTEmulator [:PTDSL:com.github.ThomSipkens.MainKt.main()].executor": "Run",
+    "Gradle.PTEmulator [:PTEngine:com.github.ThomSipkens.MainKt.main()].executor": "Run",
+    "Gradle.PTEmulator [:PTEngine:hotRun].executor": "Run",
+    "Gradle.PTEmulator [:PTView:com.github.ThomSipkens.MainKt.main()].executor": "Run",
+    "Gradle.PTEmulator [:PTView:hotRun].executor": "Run",
+    "Gradle.Preview: com.github.ThomSipkens.MainKt.app.executor": "Run",
+    "Gradle.Preview: com.github.ThomSipkens.MainKt.bootView.executor": "Run",
+    "Kotlin.MainKt.executor": "Run",
+    "ModuleVcsDetector.initialDetectionPerformed": "true",
+    "RunOnceActivity.ShowReadmeOnStart": "true",
+    "RunOnceActivity.TerminalTabsStorage.copyFrom.TerminalArrangementManager.252": "true",
+    "RunOnceActivity.cidr.known.project.marker": "true",
+    "RunOnceActivity.git.unshallow": "true",
+    "RunOnceActivity.readMode.enableVisualFormatting": "true",
+    "RunOnceActivity.typescript.service.memoryLimit.init": "true",
+    "cidr.known.project.marker": "true",
+    "codeWithMe.voiceChat.enabledByDefault": "false",
+    "git-widget-placeholder": "master",
+    "ignore.virus.scanning.warn.message": "true",
+    "kotlin-language-version-configured": "true",
+    "last_opened_file_path": "E:/IntelliJ projects/PTST",
+    "node.js.detected.package.eslint": "true",
+    "node.js.detected.package.jshint": "true",
+    "node.js.detected.package.tslint": "true",
+    "node.js.selected.package.eslint": "(autodetect)",
+    "node.js.selected.package.jshint": "",
+    "node.js.selected.package.tslint": "(autodetect)",
+    "nodejs_package_manager_path": "npm",
+    "onboarding.tips.debug.path": "C:/Users/Thom/IdeaProjects/Kotlin/PTEmulator/PTEngine/src/main/java/com/github/ThomSipkens/Main.java",
+    "project.structure.last.edited": "Modules",
+    "project.structure.proportion": "0.15",
+    "project.structure.side.proportion": "0.0",
+    "settings.editor.selected.configurable": "reference.settingsdialog.project.gradle",
+    "vue.rearranger.settings.migration": "true"
   }
-}</component>
+}]]></component>
   <component name="RecentsManager">
     <key name="K2MoveDeclarationsDialog.RECENT_PACKAGE_KEY">
       <recent name="com.github.ThomSipkens.system.variables" />
@@ -418,7 +431,7 @@
           <option name="timeStamp" value="1" />
         </line-breakpoint>
         <line-breakpoint enabled="true" type="java-line">
-          <url>file://$PROJECT_DIR$/PTEngine/src/main/kotlin/com/github/ThomSipkens/Main.java</url>
+          <url>file://$PROJECT_DIR$/PTS/src/main/kotlin/com/github/ThomSipkens/Main.java</url>
           <line>13</line>
           <option name="timeStamp" value="2" />
         </line-breakpoint>
