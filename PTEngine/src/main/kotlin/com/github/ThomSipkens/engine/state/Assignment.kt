@@ -35,7 +35,7 @@ fun getTypeCompatibleValue(var1 : Any, var2 : Any, overflowSetting : Feedback) :
                 }
 
                 // The type can be converted because the target type is wider than the update type
-                if (sizeVar1 > sizeVar2) {
+                if (sizeVar1 > sizeVar2 && !(isUnsigned(var1) && var2 is Number)) {
                     val convertedVar2 = convertNumberTypes(var1, var2, true, overflowSetting)
                     if (convertedVar2 is ErrorObject) {
                         return ErrorObject
@@ -67,7 +67,7 @@ fun getTypeCompatibleValue(var1 : Any, var2 : Any, overflowSetting : Feedback) :
         return ErrorObject
 
     } else {
-        Log.addToLog("[State] - Could not update variable. An invalid type was padded (${var2::class.simpleName}).", LogType.ERROR)
+        Log.addToLog("[State] - Could not update variable. An invalid type was passed (${var2::class.simpleName}).", LogType.ERROR)
         return ErrorObject
     }
 }
@@ -241,7 +241,7 @@ fun convertNumberTypes(var1 : Any, var2 : Any, checkedFit : Boolean, overflowSet
         }
     }
 
-    Log.addToLog("[State] - Could not convert type of variable to preserve types for update $var1 (${var1::class.simpleName}) with $var2 (${var2::class.simpleName}). An invalid types was used. This is likely a backend issue.", LogType.ERROR)
+    Log.addToLog("[State] - Could not convert type of variable to preserve types for update $var1 (${var1::class.simpleName}) with $var2 (${var2::class.simpleName}). An invalid type was used. This is likely a backend issue.", LogType.ERROR)
     return ErrorObject
 }
 
