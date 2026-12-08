@@ -15,110 +15,130 @@ import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.withLock
 import java.nio.charset.StandardCharsets
+import kotlin.coroutines.cancellation.CancellationException
 import kotlin.time.Duration.Companion.milliseconds
 
-fun startMQTTClient(protocol: MQTTComponent, session : Session, engine : Engine) {
+fun startMQTTClient(protocol: MQTTComponent, session: Session, engine: Engine) {
     val scope = CoroutineScope(Dispatchers.IO + session.job)
 
     scope.launch {
         val state = session.state
         val client = Mqtt3Client.builder()
-            .identifier("tester-${java.util.UUID.randomUUID()}")
-            .serverHost(protocol.broker.host)
-            .serverPort(protocol.broker.port)
+            .identifier("simulator-${java.util.UUID.randomUUID()}")
+            .serverHost(protocol.host)
+            .serverPort(protocol.port)
+            .automaticReconnectWithDefaultConfig()
             .buildAsync()
 
-        client.connect()
+        try {
+            client.connect().join()
+            Log.addToLog("[Client] - Connected successfully to ${protocol.host}:${protocol.port}.", LogType.MQTT)
 
-        session.job.invokeOnCompletion {
-            client.disconnect()
-            Log.addToLog("[Client] - Client disconnected", LogType.MQTT)
-        }
+            val topic = protocol.topic
 
-        val TOPIC = "sipkens/dsl/test"
-
-        client.subscribeWith().topicFilter("$TOPIC/in/+").callback {
-            val detailedTopic = it.topic.toString()
-            val varName = detailedTopic.substringAfterLast('/')
-
-            scope.launch(Dispatchers.Default) {
-                engine.mutex.withLock {
-                    val currentValue = state.getValue(varName, " ", ignoreScope = true) ?: run {
-                        Log.addToLog("[Client] - Skipped unknown variable $varName", LogType.MQTT)
-                        return@withLock
-                    }
-
-                    val isMutable = state.isMutable(varName, protocol.name) ?: run {
-                        Log.addToLog("[Client] - Skipped update for unknown variable $varName or unknown protocol ${protocol.name}.", LogType.MQTT)
-                        return@withLock
-                    }
-                    if (!isMutable) {
-                        return@withLock
-                    }
-
-                    val msg = String(it.payloadAsBytes, StandardCharsets.UTF_8)
+            client.subscribeWith()
+                .topicFilter("$topic/in/+")
+                .callback { publish ->
+                    val detailedTopic = publish.topic.toString()
+                    val varName = detailedTopic.substringAfterLast('/')
+                    val msg = String(publish.payloadAsBytes, StandardCharsets.UTF_8)
                     Log.addToLog("[Client-Receive] - Received on $detailedTopic: $msg", LogType.MQTT)
 
                     scope.launch(Dispatchers.Default) {
                         engine.mutex.withLock {
-                            val result = state.setValue(varName, stringToAcceptableType(msg, currentValue::class), " ", true)
+                            val currentType = state.getType(varName) ?: run {
+                                Log.addToLog("[Client-Receive] - Skipped unknown variable $varName.", LogType.MQTT)
+                                return@withLock
+                            }
+
+                            val isMutable = state.isMutable(varName, protocol.name) ?: run {
+                                Log.addToLog(
+                                    "[Client-Receive] - Skipped update for unknown variable $varName or unknown protocol ${protocol.name}.",
+                                    LogType.MQTT
+                                )
+                                return@withLock
+                            }
+                            if (!isMutable) return@withLock
+
+                            val value = stringToAcceptableType(msg, currentType)
+                            val result = state.setValue(varName, value, " ", true)
                             if (result == -1) {
-                                Log.addToLog("[Client-Receive] - Skipped update of variable $varName", LogType.MQTT)
+                                Log.addToLog("[Client-Receive] - Could not update variable $varName. Update skipped.", LogType.MQTT)
                             }
                             engine.updateCurrentState(state, session.currentState)
                         }
                     }
                 }
-            }
-        }.send()
+                .send()
+                .join()
 
-        Log.addToLog("[Client-Receive] - Subscribed to $TOPIC/in/+", LogType.MQTT)
+            Log.addToLog("[Client-Receive] - Subscribed to $topic/in/+", LogType.MQTT)
 
-        var environment = mapOf<String, Variable>()
-        engine.mutex.withLock {
-            environment = state.getEnvironment()
-        }
+            val environment = engine.mutex.withLock { state.getEnvironment() }
 
-        for (variable in environment) {
+            for ((key, variable) in environment) {
+                launch(Dispatchers.Default) {
+                    delay(variable.cooldown.milliseconds)
 
-            launch(Dispatchers.Default) {
-                delay(variable.value.cooldown.milliseconds)
+                    while (isActive) {
+                        if (!client.state.isConnected) {
+                            delay(1000.milliseconds)
+                            continue
+                        }
 
-                while(isActive) {
-                    var currentValue : Any? = null
-                    var skip = false
+                        var currentValue: Any? = null
+                        var skip = false
 
-                    engine.mutex.withLock {
-                        val isVisible = state.isVisible(variable.key, protocol.name)
-
-                        if (isVisible == null) {
-                            Log.addToLog("[Client-Receive] - Skipped update for unknown variable ${variable.key} or unknown protocol ${protocol.name}", LogType.MQTT)
-                            skip = true
-                        } else {
-                            if (isVisible) {
-                                currentValue = state.getValue(variable.key, " ", true)
+                        engine.mutex.withLock {
+                            val isVisible = state.isVisible(key, protocol.name)
+                            if (isVisible == null) {
+                                Log.addToLog(
+                                    "[Client-Send] - Skipped update for unknown variable $key or unknown protocol ${protocol.name}.",
+                                    LogType.MQTT
+                                )
+                                skip = true
+                            } else if (isVisible) {
+                                currentValue = state.getValue(key, " ", true)
                             } else {
                                 skip = true
                             }
                         }
-                    }
 
-                    if (!skip) {
-                        if (currentValue == null) {
-                            Log.addToLog("[Client-Receive] - Skipped update for variable ${variable.key} to protocol ${protocol.name}.", LogType.MQTT)
-                        } else {
-                            val topic = TOPIC + "/out/" + variable.key
-                            client.publishWith()
-                                .topic(topic)
-                                .payload(currentValue.toString().toByteArray())
-                                .send()
-                            Log.addToLog("[Client-Send] - Sent on $topic: ${currentValue}", LogType.MQTT)
+                        if (!skip) {
+                            if (currentValue == null) {
+                                Log.addToLog(
+                                    "[Client-Send] - Skipped update for variable $key to protocol ${protocol.name}.",
+                                    LogType.MQTT
+                                )
+                            } else {
+                                val outTopic = "$topic/out/$key"
+                                client.publishWith()
+                                    .topic(outTopic)
+                                    .payload(currentValue.toString().toByteArray(StandardCharsets.UTF_8))
+                                    .send()
+                                Log.addToLog("[Client-Send] - Sent on $outTopic: $currentValue", LogType.MQTT)
+                            }
                         }
-                    }
 
-                    delay(variable.value.cooldown.milliseconds)
+                        delay(variable.cooldown.milliseconds)
+                    }
                 }
             }
+
+            kotlinx.coroutines.awaitCancellation()
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            Log.addToLog("[Client] - Critical Error : ${e.localizedMessage}", LogType.MQTT)
+        } finally {
+            try {
+                if (client.state.isConnectedOrReconnect) {
+                    client.disconnect().join()
+                }
+            } catch (_: Exception) {
+                // Ignore disconnect errors during shutdown
+            }
+            Log.addToLog("[Client] - Disconnected.", LogType.MQTT)
         }
     }
 }

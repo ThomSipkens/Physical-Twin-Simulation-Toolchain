@@ -35,34 +35,48 @@ fun startSocketIOClient(protocol : SocketIOComponent, session : Session, engine 
             Log.addToLog("[Connection] Connection of client to server failed.", LogType.SOCKETIO)
         }
 
-        socket.on("inputUpdate") { args ->
-            val payload = args[0] as String
+        socket.on(protocol.inputEvent) { args ->
+            val payload = args.firstOrNull() as? String ?: return@on
             Log.addToLog("[Client-Receive] - Received from Server: $payload", LogType.SOCKETIO)
 
-            val received = payload.split(':')
+            val received = payload.split(':', limit = 2)
             if (received.size == 2) {
                 val variable = received[0]
                 val valueReceived = received[1]
 
-                if (!session.state.isInEnvironment(variable)) {
-                    Log.addToLog("[Client-receive] - Received a message with an unknown variable name ($variable). Update skipped.", LogType.SOCKETIO)
-                    return@on
+                scope.launch {
+                    engine.mutex.withLock {
+                        if (!session.state.isInEnvironment(variable)) {
+                            Log.addToLog("[Client-receive] - Received a message with an unknown variable name ($variable). Update skipped.", LogType.SOCKETIO)
+                            return@launch
+                        }
+
+                        val currentType = session.state.getType(variable)
+
+                        if (currentType == null) {
+                            Log.addToLog("[Client-receive] - Received a message with an unknown variable name ($variable). Update skipped.", LogType.SOCKETIO)
+                            return@launch
+                        }
+
+                        val isMutable = session.state.isMutable(variable, protocol.name) ?: run {
+                            Log.addToLog("[Client-receive] - Skipped update for unknown variable $variable or unknown protocol ${protocol.name}.", LogType.SOCKETIO)
+                            return@launch
+                        }
+                        if (!isMutable) {
+                            return@launch
+                        }
+
+                        val value = stringToAcceptableType(valueReceived, currentType)
+
+                        val result = session.state.setValue(variable, value, " ", true)
+                        if (result == -1) {
+                            Log.addToLog("[Client-Receive] - Could not update variable $variable. Update skipped.", LogType.SOCKETIO)
+                        }
+                        engine.updateCurrentState(session.state, session.currentState)
+                    }
                 }
 
-                val currentType = session.state.getType(variable)
 
-                if (currentType == null) {
-                    Log.addToLog("[Client-receive] - Received a message with an unknown variable name ($variable). Update skipped.", LogType.SOCKETIO)
-                    return@on
-                }
-
-                val value = stringToAcceptableType(valueReceived, currentType)
-
-                val result = session.state.setValue(variable, value, " ", true)
-                if (result == -1) {
-                    Log.addToLog("[Client-Receive] - Could not update variable $variable. Update skipped.", LogType.SOCKETIO)
-                }
-                engine.updateCurrentState(session.state, session.currentState)
             } else {
                 Log.addToLog("[Client-Receive] - Recevied a message in an incorrect format '$payload'. It should be 'varName:value'.", LogType.SOCKETIO)
             }

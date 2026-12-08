@@ -20,7 +20,8 @@ internal class SocketIOBuilder(val name : String) : SocketIOProtocol {
     private var outputEvent : String = "outputUpdate"
 
     override fun local(appendix: String, customPort: Int) {
-        url = "ws://localhost:$customPort/$appendix"
+        val trimmedAppendix = appendix.trimStart('/')
+        url = "ws://localhost:$customPort/$trimmedAppendix"
         port = customPort
     }
 
@@ -29,7 +30,9 @@ internal class SocketIOBuilder(val name : String) : SocketIOProtocol {
             url = customUrl
             port = customPort
         } else {
-            println("$ORANGE [SocketIO] - Warning - $customPort does not match with $customUrl - Using default local server (ws://localhost:3000/hal)$ENDCOLOR")
+            println("$ORANGE [SocketIO] - Warning - $customPort does not match with $customUrl - Using default local server (ws://localhost:3000/hal).$ENDCOLOR")
+            url = "ws://localhost:3000/hal"
+            port = 3000
         }
     }
 
@@ -37,7 +40,8 @@ internal class SocketIOBuilder(val name : String) : SocketIOProtocol {
         if (!inputEvent.isEmpty()) {
             this.inputEvent = inputEvent
         } else {
-            println("$ORANGE [SocketIO] - Warning - inputEvent is empty - Using default value (inputUpdate)$ENDCOLOR")
+            println("$ORANGE [SocketIO] - Warning - inputEvent is empty - Using default value (inputUpdate).$ENDCOLOR")
+            this.inputEvent = "inputUpdate"
         }
     }
 
@@ -45,7 +49,8 @@ internal class SocketIOBuilder(val name : String) : SocketIOProtocol {
         if (!outputEvent.isEmpty()) {
             this.outputEvent = outputEvent
         } else {
-            println("$ORANGE [SocketIO] - Warning - outputEvent is empty - Using default value (outputUpdate)$ENDCOLOR")
+            println("$ORANGE [SocketIO] - Warning - outputEvent is empty - Using default value (outputUpdate).$ENDCOLOR")
+            this.outputEvent = "outputUpdate"
         }
     }
 

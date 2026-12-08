@@ -13,6 +13,7 @@ import com.github.ThomSipkens.engine.Update.select
 import com.github.ThomSipkens.engine.log.Log
 import com.github.ThomSipkens.engine.log.LogType
 import com.github.ThomSipkens.engine.protocols.startMQTTClient
+import com.github.ThomSipkens.engine.protocols.startOPCUAClient
 import com.github.ThomSipkens.engine.protocols.startSocketIOClient
 import com.github.ThomSipkens.engine.protocols.startWebsocket
 import com.github.ThomSipkens.engine.session.Session
@@ -22,6 +23,7 @@ import com.github.ThomSipkens.engine.util.stringToAcceptableType
 import com.github.ThomSipkens.system.variables.Variable
 import com.github.ThomSipkens.system.variables.SubsystemVariable
 import com.github.ThomSipkens.protocols.MQTTComponent
+import com.github.ThomSipkens.protocols.OPCUAComponent
 import com.github.ThomSipkens.protocols.ProtocolComponent
 import com.github.ThomSipkens.protocols.SocketIOComponent
 import com.github.ThomSipkens.protocols.WebSocketComponent
@@ -610,6 +612,8 @@ class Engine() {
                 is SocketIOComponent -> {
                     startSocketIOClient(it, session, this)
                 }
+                is OPCUAComponent ->
+                    startOPCUAClient(it, session, this)
             }
         }
     }

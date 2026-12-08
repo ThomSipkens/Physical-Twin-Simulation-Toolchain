@@ -30,6 +30,8 @@ dependencies {
 
     implementation("io.socket:socket.io-client:2.1.1")
 
+    implementation("org.eclipse.milo:milo-sdk-client:1.1.7")
+
     implementation(compose.desktop.currentOs)
     implementation("org.jetbrains.compose.material:material-icons-extended:1.7.3")
 

@@ -45,6 +45,10 @@ object Log {
                 println("$PURPLE[SOCKETIO] $message$ENDCOLOR")
                 privateFlowProtocol.tryEmit("$time [SOCKETIO] $message")
             }
+            LogType.OPCUA -> {
+                println("$PURPLE[OPCUA] $message$ENDCOLOR")
+                privateFlowProtocol.tryEmit("$time [OPCUA] $message")
+            }
         }
     }
 }
