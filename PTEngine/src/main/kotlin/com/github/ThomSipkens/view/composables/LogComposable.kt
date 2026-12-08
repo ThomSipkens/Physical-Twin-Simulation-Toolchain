@@ -1,17 +1,7 @@
 package com.github.ThomSipkens.view.composables
 
-import androidx.compose.foundation.ExperimentalFoundationApi
-import androidx.compose.foundation.TooltipArea
-import androidx.compose.foundation.TooltipPlacement
-import androidx.compose.foundation.background
-import androidx.compose.foundation.border
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.*
+import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
@@ -33,25 +23,13 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
-import androidx.compose.ui.text.substring
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.DpOffset
 import androidx.compose.ui.unit.dp
 import com.github.ThomSipkens.engine.log.Log
 import com.github.ThomSipkens.view.control.Controller
-import com.github.ThomSipkens.view.modifiers.buttonColor
-import com.github.ThomSipkens.view.modifiers.canvasColor
-import com.github.ThomSipkens.view.modifiers.cardComposable
-import com.github.ThomSipkens.view.modifiers.errorColor
-import com.github.ThomSipkens.view.modifiers.iconButtonComposable
-import com.github.ThomSipkens.view.modifiers.infoColor
-import com.github.ThomSipkens.view.modifiers.standardModifier
-import com.github.ThomSipkens.view.modifiers.stopColor
-import com.github.ThomSipkens.view.modifiers.textColor
-import com.github.ThomSipkens.view.modifiers.textComposable
-import com.github.ThomSipkens.view.modifiers.tooltipComposable
-import com.github.ThomSipkens.view.modifiers.warningColor
-import io.ktor.utils.io.CancellationException
+import com.github.ThomSipkens.view.modifiers.*
+import io.ktor.utils.io.*
 
 /*
     Created by T.K.H. Sipkens (1372475)

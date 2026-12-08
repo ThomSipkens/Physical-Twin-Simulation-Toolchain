@@ -1,9 +1,9 @@
 package com.github.ThomSipkens.simulator
 
-import com.github.ThomSipkens.util.JSON_OUTPUT_DIRECTORY
 import com.github.ThomSipkens.simulator.usecase.UseCaseComponent
+import com.github.ThomSipkens.util.JSON_OUTPUT_DIRECTORY
 import kotlinx.serialization.Serializable
-import kotlinx.serialization.json.*
+import kotlinx.serialization.json.Json
 import java.io.File
 
 /*

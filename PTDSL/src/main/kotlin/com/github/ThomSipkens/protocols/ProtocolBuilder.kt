@@ -1,6 +1,5 @@
 package com.github.ThomSipkens.protocols
 
-import com.github.ThomSipkens.util.DSLTag
 import com.github.ThomSipkens.protocols.mqtt.MQTTBuilder
 import com.github.ThomSipkens.protocols.mqtt.MQTTProtocol
 import com.github.ThomSipkens.protocols.opcua.OPCUABuilder
@@ -9,7 +8,7 @@ import com.github.ThomSipkens.protocols.websockets.SocketIOBuilder
 import com.github.ThomSipkens.protocols.websockets.SocketIOProtocol
 import com.github.ThomSipkens.protocols.websockets.WebsocketBuilder
 import com.github.ThomSipkens.protocols.websockets.WebsocketProtocol
-import java.lang.Exception
+import com.github.ThomSipkens.util.DSLTag
 
 /*
     Created by T.K.H. Sipkens (1372475)

@@ -2,13 +2,10 @@ package com.github.ThomSipkens.engine.Update
 
 import com.github.ThomSipkens.engine.log.Log
 import com.github.ThomSipkens.engine.log.LogType
-import com.github.ThomSipkens.settings.Feedback
-import com.github.ThomSipkens.engine.util.ENDCOLOR
 import com.github.ThomSipkens.engine.util.MAX_DOUBLE_PRECISION
 import com.github.ThomSipkens.engine.util.MAX_FLOAT_PRECISION
-import com.github.ThomSipkens.engine.util.ORANGE
 import com.github.ThomSipkens.engine.util.isUnsigned
-import io.ktor.websocket.ChannelOverflow
+import com.github.ThomSipkens.settings.Feedback
 import kotlin.math.abs
 
 /*

@@ -1,12 +1,11 @@
 package com.github.ThomSipkens.system
 
-import com.github.ThomSipkens.system.variables.SubsystemVariable
 import com.github.ThomSipkens.system.rules.Rules
 import com.github.ThomSipkens.system.rules.RulesBuilder
 import com.github.ThomSipkens.system.variables.DetailedSubsystemVariable
 import com.github.ThomSipkens.system.variables.SimplifiedSubsystemVariable
+import com.github.ThomSipkens.system.variables.SubsystemVariable
 import com.github.ThomSipkens.util.MIN_COOLDOWN
-import java.lang.Exception
 
 /*
     Created by T.K.H. Sipkens (1372475)

@@ -1,7 +1,5 @@
 package com.github.ThomSipkens.engine.util
 
-import com.github.ThomSipkens.engine.log.Log
-import com.github.ThomSipkens.engine.log.LogType
 import kotlin.reflect.KClass
 
 /*

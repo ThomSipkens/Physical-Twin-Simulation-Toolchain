@@ -14,12 +14,7 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.DropdownMenu
 import androidx.compose.material.DropdownMenuItem
 import androidx.compose.material.Icon
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
+import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.Color
@@ -29,11 +24,7 @@ import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.dp
 import com.github.ThomSipkens.system.variables.Variable
 import com.github.ThomSipkens.view.control.Controller
-import com.github.ThomSipkens.view.modifiers.canvasColor
-import com.github.ThomSipkens.view.modifiers.iconButtonComposable
-import com.github.ThomSipkens.view.modifiers.startColor
-import com.github.ThomSipkens.view.modifiers.textComposable
-import com.github.ThomSipkens.view.modifiers.tooltipComposable
+import com.github.ThomSipkens.view.modifiers.*
 
 /*
     Created by T.K.H. Sipkens (1372475)

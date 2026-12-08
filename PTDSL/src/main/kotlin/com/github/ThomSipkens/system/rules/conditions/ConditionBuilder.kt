@@ -1,7 +1,7 @@
 package com.github.ThomSipkens.system.rules.conditions
 
-import com.github.ThomSipkens.util.DSLTag
 import com.github.ThomSipkens.system.rules.RuleOperations
+import com.github.ThomSipkens.util.DSLTag
 
 /*
     Created by T.K.H. Sipkens (1372475)

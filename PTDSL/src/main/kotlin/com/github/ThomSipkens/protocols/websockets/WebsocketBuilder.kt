@@ -1,9 +1,9 @@
 package com.github.ThomSipkens.protocols.websockets
 
+import com.github.ThomSipkens.protocols.WebSocketComponent
 import com.github.ThomSipkens.util.DSLTag
 import com.github.ThomSipkens.util.ENDCOLOR
 import com.github.ThomSipkens.util.ORANGE
-import com.github.ThomSipkens.protocols.WebSocketComponent
 
 /*
     Created by T.K.H. Sipkens (1372475)

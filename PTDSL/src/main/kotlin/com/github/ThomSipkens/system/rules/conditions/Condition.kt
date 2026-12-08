@@ -1,7 +1,7 @@
 package com.github.ThomSipkens.system.rules.conditions
 
-import com.github.ThomSipkens.util.serializer.AnySupportedTypeSerializer
 import com.github.ThomSipkens.system.rules.actions.Expression
+import com.github.ThomSipkens.util.serializer.AnySupportedTypeSerializer
 import kotlinx.serialization.Serializable
 
 /*

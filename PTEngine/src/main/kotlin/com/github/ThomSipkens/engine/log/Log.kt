@@ -1,11 +1,6 @@
 package com.github.ThomSipkens.engine.log
 
-import com.github.ThomSipkens.engine.util.BLUE
-import com.github.ThomSipkens.engine.util.ENDCOLOR
-import com.github.ThomSipkens.engine.util.GREEN
-import com.github.ThomSipkens.engine.util.ORANGE
-import com.github.ThomSipkens.engine.util.PURPLE
-import com.github.ThomSipkens.engine.util.RED
+import com.github.ThomSipkens.engine.util.*
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.asSharedFlow
 import java.time.LocalDateTime

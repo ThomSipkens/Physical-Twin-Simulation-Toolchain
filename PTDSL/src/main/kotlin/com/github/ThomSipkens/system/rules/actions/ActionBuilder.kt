@@ -1,12 +1,12 @@
 package com.github.ThomSipkens.system.rules.actions
 
 import com.github.ThomSipkens.system.rules.RuleOperations
-import com.github.ThomSipkens.util.DSLTag
-import com.github.ThomSipkens.system.variables.Var
 import com.github.ThomSipkens.system.rules.actions.selections.Selection
 import com.github.ThomSipkens.system.rules.actions.selections.SelectionBuilder
 import com.github.ThomSipkens.system.rules.conditions.Condition
 import com.github.ThomSipkens.system.rules.conditions.DefaultCondition
+import com.github.ThomSipkens.system.variables.Var
+import com.github.ThomSipkens.util.DSLTag
 
 /*
     Created by T.K.H. Sipkens (1372475)

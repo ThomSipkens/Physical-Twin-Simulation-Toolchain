@@ -1,7 +1,7 @@
 package com.github.ThomSipkens.protocols.mqtt
 
-import com.github.ThomSipkens.util.DSLTag
 import com.github.ThomSipkens.protocols.MQTTComponent
+import com.github.ThomSipkens.util.DSLTag
 import com.github.ThomSipkens.util.ENDCOLOR
 import com.github.ThomSipkens.util.ORANGE
 

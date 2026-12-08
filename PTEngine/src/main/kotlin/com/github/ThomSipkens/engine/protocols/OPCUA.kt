@@ -6,13 +6,8 @@ import com.github.ThomSipkens.engine.log.LogType
 import com.github.ThomSipkens.engine.session.Session
 import com.github.ThomSipkens.engine.util.stringToAcceptableType
 import com.github.ThomSipkens.protocols.OPCUAComponent
-import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.delay
-import kotlinx.coroutines.isActive
-import kotlinx.coroutines.launch
+import kotlinx.coroutines.*
 import kotlinx.coroutines.sync.withLock
-
 import org.eclipse.milo.opcua.sdk.client.OpcUaClient
 import org.eclipse.milo.opcua.sdk.client.subscriptions.OpcUaMonitoredItem
 import org.eclipse.milo.opcua.sdk.client.subscriptions.OpcUaSubscription

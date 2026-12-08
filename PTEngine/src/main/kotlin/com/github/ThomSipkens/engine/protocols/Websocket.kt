@@ -8,38 +8,24 @@ import com.github.ThomSipkens.engine.util.stringToAcceptableType
 import com.github.ThomSipkens.protocols.WebSocketComponent
 import com.github.ThomSipkens.protocols.websockets.WebsocketType
 import com.github.ThomSipkens.system.variables.Variable
-
+import io.ktor.client.*
+import io.ktor.server.application.*
 import io.ktor.server.engine.*
-import io.ktor.server.cio.CIO as ServerCIO
 import io.ktor.server.routing.*
-import io.ktor.server.websocket.webSocket
-import io.ktor.server.websocket.WebSockets as ServerWebSockets
-import io.ktor.server.application.install
-
-import io.ktor.client.plugins.websocket.WebSockets as ClientWebSockets
-import io.ktor.client.HttpClient
-import io.ktor.client.engine.cio.CIO as ClientCIO
-import io.ktor.client.plugins.websocket.webSocket as clientWebSocket
-
-import io.ktor.websocket.Frame
-import io.ktor.websocket.readText
-import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.Dispatchers
+import io.ktor.server.websocket.*
+import io.ktor.websocket.*
+import kotlinx.coroutines.*
 import kotlinx.coroutines.channels.consumeEach
-import kotlinx.coroutines.delay
-import kotlinx.coroutines.isActive
-import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.withLock
-import kotlinx.serialization.json.Json
-import kotlinx.serialization.json.booleanOrNull
-import kotlinx.serialization.json.buildJsonObject
-import kotlinx.serialization.json.doubleOrNull
-import kotlinx.serialization.json.jsonObject
-import kotlinx.serialization.json.jsonPrimitive
-import kotlinx.serialization.json.put
+import kotlinx.serialization.json.*
 import java.net.URI
 import kotlin.coroutines.cancellation.CancellationException
 import kotlin.time.Duration.Companion.milliseconds
+import io.ktor.client.engine.cio.CIO as ClientCIO
+import io.ktor.client.plugins.websocket.WebSockets as ClientWebSockets
+import io.ktor.client.plugins.websocket.webSocket as clientWebSocket
+import io.ktor.server.cio.CIO as ServerCIO
+import io.ktor.server.websocket.WebSockets as ServerWebSockets
 
 /*
     Created by T.K.H. Sipkens (1372475)

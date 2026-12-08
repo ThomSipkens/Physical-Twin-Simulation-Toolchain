@@ -5,7 +5,6 @@ import com.github.ThomSipkens.system.variables.SimplifiedSystemVariable
 import com.github.ThomSipkens.system.variables.SystemVariable
 import com.github.ThomSipkens.util.DSLTag
 import com.github.ThomSipkens.util.MIN_COOLDOWN
-import java.lang.Exception
 
 /*
     Created by T.K.H. Sipkens (1372475)

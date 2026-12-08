@@ -2,14 +2,8 @@ package com.github.ThomSipkens.engine.state
 
 import com.github.ThomSipkens.engine.log.Log
 import com.github.ThomSipkens.engine.log.LogType
+import com.github.ThomSipkens.engine.util.*
 import com.github.ThomSipkens.settings.Feedback
-import com.github.ThomSipkens.engine.util.ENDCOLOR
-import com.github.ThomSipkens.engine.util.ErrorObject
-import com.github.ThomSipkens.engine.util.MAX_DOUBLE_PRECISION
-import com.github.ThomSipkens.engine.util.MAX_FLOAT_PRECISION
-import com.github.ThomSipkens.engine.util.ORANGE
-import com.github.ThomSipkens.engine.util.isAcceptableType
-import com.github.ThomSipkens.engine.util.isUnsigned
 import kotlin.math.abs
 
 /*

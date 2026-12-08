@@ -6,13 +6,8 @@ import com.github.ThomSipkens.engine.log.LogType
 import com.github.ThomSipkens.engine.session.Session
 import com.github.ThomSipkens.engine.util.stringToAcceptableType
 import com.github.ThomSipkens.protocols.MQTTComponent
-import com.github.ThomSipkens.system.variables.Variable
 import com.hivemq.client.mqtt.mqtt3.Mqtt3Client
-import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.delay
-import kotlinx.coroutines.isActive
-import kotlinx.coroutines.launch
+import kotlinx.coroutines.*
 import kotlinx.coroutines.sync.withLock
 import java.nio.charset.StandardCharsets
 import kotlin.coroutines.cancellation.CancellationException

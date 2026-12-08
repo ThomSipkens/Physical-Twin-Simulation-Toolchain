@@ -1,36 +1,12 @@
 package com.github.ThomSipkens.view.formatting
 
-import com.github.ThomSipkens.simulator.usecase.UseCaseComponent
 import com.github.ThomSipkens.protocols.MQTTComponent
 import com.github.ThomSipkens.protocols.OPCUAComponent
 import com.github.ThomSipkens.protocols.SocketIOComponent
 import com.github.ThomSipkens.protocols.WebSocketComponent
-import com.github.ThomSipkens.system.rules.actions.ConditionAction
-import com.github.ThomSipkens.system.rules.actions.ConditionExpressionExpression
-import com.github.ThomSipkens.system.rules.actions.ConditionStringExpression
-import com.github.ThomSipkens.system.rules.actions.ConditionVariableExpression
-import com.github.ThomSipkens.system.rules.actions.DefaultExpression
-import com.github.ThomSipkens.system.rules.actions.Expression
-import com.github.ThomSipkens.system.rules.actions.ExpressionAction
-import com.github.ThomSipkens.system.rules.actions.ExpressionBasicExpression
-import com.github.ThomSipkens.system.rules.actions.ExpressionExpressionExpression
-import com.github.ThomSipkens.system.rules.actions.VariableBasicExpression
-import com.github.ThomSipkens.system.rules.actions.VariableExpression
-import com.github.ThomSipkens.system.rules.actions.VariableExpressionExpression
-import com.github.ThomSipkens.system.rules.actions.VariableVariableExpression
-import com.github.ThomSipkens.system.rules.conditions.Condition
-import com.github.ThomSipkens.system.rules.conditions.ConditionBoolCondition
-import com.github.ThomSipkens.system.rules.conditions.ConditionConditionCondition
-import com.github.ThomSipkens.system.rules.conditions.ConditionExpressionCondition
-import com.github.ThomSipkens.system.rules.conditions.ConditionVariableCondition
-import com.github.ThomSipkens.system.rules.conditions.DefaultCondition
-import com.github.ThomSipkens.system.rules.conditions.ExpressionBasicCondition
-import com.github.ThomSipkens.system.rules.conditions.ExpressionExpressionCondition
-import com.github.ThomSipkens.system.rules.conditions.NotConditionCondition
-import com.github.ThomSipkens.system.rules.conditions.NotVariableCondition
-import com.github.ThomSipkens.system.rules.conditions.VariableBasicCondition
-import com.github.ThomSipkens.system.rules.conditions.VariableExpressionCondition
-import com.github.ThomSipkens.system.rules.conditions.VariableVariableCondition
+import com.github.ThomSipkens.simulator.usecase.UseCaseComponent
+import com.github.ThomSipkens.system.rules.actions.*
+import com.github.ThomSipkens.system.rules.conditions.*
 
 /*
     Created by T.K.H. Sipkens (1372475)

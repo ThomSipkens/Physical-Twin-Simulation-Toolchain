@@ -1,10 +1,10 @@
 package com.github.ThomSipkens.system.rules
 
-import com.github.ThomSipkens.util.DSLTag
 import com.github.ThomSipkens.system.rules.actions.ActionBuilder
 import com.github.ThomSipkens.system.rules.actions.RuleAction
 import com.github.ThomSipkens.system.rules.conditions.ConditionBuilder
 import com.github.ThomSipkens.system.rules.conditions.RuleCondition
+import com.github.ThomSipkens.util.DSLTag
 
 /*
     Created by T.K.H. Sipkens (1372475)

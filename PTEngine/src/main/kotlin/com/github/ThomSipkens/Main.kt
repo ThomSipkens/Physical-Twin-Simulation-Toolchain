@@ -1,30 +1,21 @@
 package com.github.ThomSipkens
 
-import androidx.compose.ui.tooling.preview.Preview
-import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.lazy.rememberLazyListState
-import androidx.compose.material.*
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.material.Surface
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Window
 import androidx.compose.ui.window.application
 import androidx.compose.ui.window.rememberWindowState
-import com.github.ThomSipkens.engine.log.Log
 import com.github.ThomSipkens.view.composables.panelComposable
 import com.github.ThomSipkens.view.composables.taskBarComposable
 import com.github.ThomSipkens.view.control.Controller
 import com.github.ThomSipkens.view.modifiers.canvasColor
-import com.github.ThomSipkens.view.modifiers.errorColor
-import com.github.ThomSipkens.view.modifiers.infoColor
-import com.github.ThomSipkens.view.modifiers.warningColor
-import io.ktor.utils.io.CancellationException
 import java.awt.Dimension
 
 /*

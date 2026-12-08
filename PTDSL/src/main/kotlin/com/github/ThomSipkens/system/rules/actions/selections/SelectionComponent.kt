@@ -1,7 +1,7 @@
 package com.github.ThomSipkens.system.rules.actions.selections
 
-import com.github.ThomSipkens.util.serializer.IntRangeSerializer
 import com.github.ThomSipkens.system.rules.actions.Action
+import com.github.ThomSipkens.util.serializer.IntRangeSerializer
 import kotlinx.serialization.Serializable
 
 /*

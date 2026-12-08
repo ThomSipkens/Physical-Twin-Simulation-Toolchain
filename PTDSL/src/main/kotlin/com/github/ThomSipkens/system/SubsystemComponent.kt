@@ -1,7 +1,7 @@
 package com.github.ThomSipkens.system
 
-import com.github.ThomSipkens.system.variables.SubsystemVariable
 import com.github.ThomSipkens.system.rules.RulesComponent
+import com.github.ThomSipkens.system.variables.SubsystemVariable
 import kotlinx.serialization.Serializable
 
 /*

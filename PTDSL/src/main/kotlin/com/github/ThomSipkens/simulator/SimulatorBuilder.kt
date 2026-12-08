@@ -1,10 +1,9 @@
 package com.github.ThomSipkens.simulator
 
-import com.github.ThomSipkens.util.DSLTag
 import com.github.ThomSipkens.simulator.usecase.UseCase
 import com.github.ThomSipkens.simulator.usecase.UseCaseBuilder
 import com.github.ThomSipkens.simulator.usecase.UseCaseComponent
-import java.lang.Exception
+import com.github.ThomSipkens.util.DSLTag
 
 /*
     Created by T.K.H. Sipkens (1372475)

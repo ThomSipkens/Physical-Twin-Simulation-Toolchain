@@ -1,6 +1,5 @@
 package com.github.ThomSipkens.system.variables
 
-import com.github.ThomSipkens.util.isAcceptableType
 import com.github.ThomSipkens.util.serializer.AnySupportedTypeSerializer
 import kotlinx.serialization.Serializable
 

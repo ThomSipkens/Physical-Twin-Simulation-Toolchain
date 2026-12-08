@@ -5,8 +5,6 @@ import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshots.SnapshotStateMap
-import com.github.ThomSipkens.simulator.SimulatorComponent
-import com.github.ThomSipkens.simulator.usecase.UseCaseComponent
 import com.github.ThomSipkens.engine.Update.StashedUpdate
 import com.github.ThomSipkens.engine.Update.compute
 import com.github.ThomSipkens.engine.Update.select
@@ -20,30 +18,18 @@ import com.github.ThomSipkens.engine.session.Session
 import com.github.ThomSipkens.engine.state.State
 import com.github.ThomSipkens.engine.util.PTException
 import com.github.ThomSipkens.engine.util.stringToAcceptableType
-import com.github.ThomSipkens.system.variables.Variable
-import com.github.ThomSipkens.system.variables.SubsystemVariable
-import com.github.ThomSipkens.protocols.MQTTComponent
-import com.github.ThomSipkens.protocols.OPCUAComponent
-import com.github.ThomSipkens.protocols.ProtocolComponent
-import com.github.ThomSipkens.protocols.SocketIOComponent
-import com.github.ThomSipkens.protocols.WebSocketComponent
+import com.github.ThomSipkens.protocols.*
+import com.github.ThomSipkens.simulator.SimulatorComponent
+import com.github.ThomSipkens.simulator.usecase.UseCaseComponent
 import com.github.ThomSipkens.system.rules.actions.ConditionAction
 import com.github.ThomSipkens.system.rules.actions.ExpressionAction
-import kotlinx.coroutines.CancellationException
-
-import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.CoroutineStart
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.Job
-import kotlinx.coroutines.delay
-import kotlinx.coroutines.ensureActive
-import kotlinx.coroutines.isActive
-import kotlinx.coroutines.launch
+import com.github.ThomSipkens.system.variables.SubsystemVariable
+import com.github.ThomSipkens.system.variables.Variable
+import kotlinx.coroutines.*
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.serialization.json.Json
 import java.io.File
-import kotlin.collections.forEach
 import kotlin.time.Duration.Companion.milliseconds
 
 /*

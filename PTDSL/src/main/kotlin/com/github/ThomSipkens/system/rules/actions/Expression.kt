@@ -1,8 +1,8 @@
 package com.github.ThomSipkens.system.rules.actions
 
-import com.github.ThomSipkens.util.serializer.AnySupportedTypeSerializer
-import com.github.ThomSipkens.system.variables.Var
 import com.github.ThomSipkens.system.rules.conditions.Condition
+import com.github.ThomSipkens.system.variables.Var
+import com.github.ThomSipkens.util.serializer.AnySupportedTypeSerializer
 import kotlinx.serialization.Serializable
 
 /*

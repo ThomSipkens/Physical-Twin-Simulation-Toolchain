@@ -1,29 +1,9 @@
 package com.github.ThomSipkens.system.rules
 
-import com.github.ThomSipkens.util.DSLTag
-import com.github.ThomSipkens.system.rules.actions.ConditionExpressionExpression
-import com.github.ThomSipkens.system.rules.actions.ConditionStringExpression
-import com.github.ThomSipkens.system.rules.actions.ConditionVariableExpression
-import com.github.ThomSipkens.system.rules.actions.Expression
-import com.github.ThomSipkens.system.rules.actions.ExpressionBasicExpression
-import com.github.ThomSipkens.system.rules.actions.ExpressionExpressionExpression
-import com.github.ThomSipkens.system.rules.actions.VariableBasicExpression
-import com.github.ThomSipkens.system.rules.actions.VariableExpressionExpression
-import com.github.ThomSipkens.system.rules.actions.VariableVariableExpression
-import com.github.ThomSipkens.system.rules.conditions.Condition
-import com.github.ThomSipkens.system.rules.conditions.ConditionBoolCondition
-import com.github.ThomSipkens.system.rules.conditions.ConditionConditionCondition
-import com.github.ThomSipkens.system.rules.conditions.ConditionExpressionCondition
-import com.github.ThomSipkens.system.rules.conditions.ConditionVariableCondition
-import com.github.ThomSipkens.system.rules.conditions.DefaultCondition
-import com.github.ThomSipkens.system.rules.conditions.ExpressionBasicCondition
-import com.github.ThomSipkens.system.rules.conditions.ExpressionExpressionCondition
-import com.github.ThomSipkens.system.rules.conditions.NotConditionCondition
-import com.github.ThomSipkens.system.rules.conditions.NotVariableCondition
-import com.github.ThomSipkens.system.rules.conditions.VariableBasicCondition
-import com.github.ThomSipkens.system.rules.conditions.VariableExpressionCondition
-import com.github.ThomSipkens.system.rules.conditions.VariableVariableCondition
+import com.github.ThomSipkens.system.rules.actions.*
+import com.github.ThomSipkens.system.rules.conditions.*
 import com.github.ThomSipkens.system.variables.Var
+import com.github.ThomSipkens.util.DSLTag
 
 /*
     Created by T.K.H. Sipkens (1372475)

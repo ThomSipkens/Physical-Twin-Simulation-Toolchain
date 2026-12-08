@@ -1,11 +1,11 @@
 package com.github.ThomSipkens.engine.session
 
 import androidx.compose.runtime.snapshots.SnapshotStateMap
+import com.github.ThomSipkens.engine.state.State
 import com.github.ThomSipkens.simulator.SimulatorComponent
 import com.github.ThomSipkens.simulator.usecase.UseCaseComponent
-import kotlinx.coroutines.Job
-import com.github.ThomSipkens.engine.state.State
 import com.github.ThomSipkens.system.variables.Variable
+import kotlinx.coroutines.Job
 
 /*
     Created by T.K.H. Sipkens (1372475)
