@@ -29,6 +29,13 @@ import com.github.ThomSipkens.system.rules.conditions.VariableBasicCondition
 import com.github.ThomSipkens.system.rules.conditions.VariableExpressionCondition
 import com.github.ThomSipkens.system.rules.conditions.VariableVariableCondition
 
+/*
+    Created by T.K.H. Sipkens (1372475)
+    Eindhoven University of Technology
+    December 2026
+ */
+
+// Compute an expression
 fun compute(expression : Expression, state : State) : Any? {
     return try {
         computeRecursive(expression, state)
@@ -37,15 +44,27 @@ fun compute(expression : Expression, state : State) : Any? {
     }
 }
 
+// Go through the expression tree. Inverted expressions are inverted here
 private fun computeRecursive(expression : Expression, state : State) : Any {
     return when (expression) {
         is DefaultExpression -> expression.v
         is VariableExpression -> state.getValue(expression.v.name, expression.subsystemName) ?: throw PTException()
         is VariableBasicExpression -> {
             if (!expression.inverted) {
-                computeExpression(state.getValue(expression.varName, expression.subsystemName) ?: throw PTException(), expression.value, expression.operator, state.getOverflowSetting()) ?: throw PTException()
+                computeExpression(
+                    state.getValue(expression.varName, expression.subsystemName) ?: throw PTException(),
+                    expression.value,
+                    expression.operator,
+                    state.getOverflowSetting()
+                ) ?: throw PTException()
+
             } else {
-                computeExpression(expression.value, state.getValue(expression.varName, expression.subsystemName) ?: throw PTException(), expression.operator, state.getOverflowSetting()) ?: throw PTException()
+                computeExpression(
+                    expression.value,
+                    state.getValue(expression.varName, expression.subsystemName) ?: throw PTException(),
+                    expression.operator,
+                    state.getOverflowSetting()
+                ) ?: throw PTException()
             }
 
         }
@@ -171,6 +190,7 @@ private fun computeRecursive(expression : Expression, state : State) : Any {
     }
 }
 
+// Compute a condition
 fun compute(condition : Condition, state : State, typeSensitive : Boolean = false) : Boolean? {
     return try {
         computeRecursive(condition, state, typeSensitive)
@@ -179,6 +199,7 @@ fun compute(condition : Condition, state : State, typeSensitive : Boolean = fals
     }
 }
 
+// Go through the expression tree. Inverted conditions are inverted here
 private fun computeRecursive(condition : Condition, state :State, typeSensitive: Boolean) : Boolean {
     return when (condition) {
         is DefaultCondition -> condition.result

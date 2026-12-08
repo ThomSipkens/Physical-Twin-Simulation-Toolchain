@@ -32,6 +32,14 @@ import com.github.ThomSipkens.view.modifiers.cardComposable
 import com.github.ThomSipkens.view.modifiers.standardModifier
 import com.github.ThomSipkens.view.modifiers.textComposable
 
+/*
+    Created by T.K.H. Sipkens (1372475)
+    Eindhoven University of Technology
+    December 2026
+ */
+
+// View of a popup with the model information
+
 @Composable
 fun modelPopupComposable(modifier : Modifier, controller : Controller) {
     Popup(alignment = Alignment.Center, onDismissRequest = { controller.closeModel() }, properties = PopupProperties(

@@ -8,6 +8,12 @@ import com.github.ThomSipkens.system.rules.actions.selections.SelectionBuilder
 import com.github.ThomSipkens.system.rules.conditions.Condition
 import com.github.ThomSipkens.system.rules.conditions.DefaultCondition
 
+/*
+    Created by T.K.H. Sipkens (1372475)
+    Eindhoven University of Technology
+    December 2026
+ */
+
 @DSLTag
 sealed interface RuleAction : RuleOperations {
     fun update(varName : String, value : Expression)
@@ -25,9 +31,12 @@ sealed interface RuleAction : RuleOperations {
     fun select(amount : Int, seed : Long? = null, init : Selection.() -> Unit)
 }
 
+// Build an Action component
 internal class ActionBuilder(override val subsystemName : String) : RuleAction {
     private val actionList = mutableListOf<Action>()
     private val selectionBuilders = mutableListOf<SelectionBuilder>()
+
+    // Create updates for the Action component
 
     override fun update(varName : String, value : Expression) {
         actionList.add(ExpressionAction(varName, value))
@@ -74,6 +83,7 @@ internal class ActionBuilder(override val subsystemName : String) : RuleAction {
         update(varName, DefaultCondition(value))
     }
 
+    // Create a range selection for the Action component
     override fun select(range : IntRange, seed : Long?, init : Selection.() -> Unit) {
         if (range.first < 0) {
             throw Exception("[Selection] - Error - Could not register selection because the range starts at less than or equal to 0.")
@@ -83,6 +93,7 @@ internal class ActionBuilder(override val subsystemName : String) : RuleAction {
         selectionBuilders.add(selectBuilder)
     }
 
+    // Create an int selection for the Action component
     override fun select(amount : Int, seed : Long?, init : Selection.() -> Unit) {
         if (amount <= 0) {
             throw Exception("[Selection] - Error - Could not register selection because the amount is less than or equal to 0.")

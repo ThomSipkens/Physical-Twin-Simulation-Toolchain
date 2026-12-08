@@ -6,6 +6,12 @@ import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.*
 import java.io.File
 
+/*
+    Created by T.K.H. Sipkens (1372475)
+    Eindhoven University of Technology
+    December 2026
+ */
+
 @Serializable
 data class SimulatorComponent(val useCases : List<UseCaseComponent>)
 
@@ -21,11 +27,12 @@ fun SimulatorComponent.save(fileName : String) {
 
     JSON_OUTPUT_DIRECTORY.mkdirs()
 
+    // Use a custom extension
     File(JSON_OUTPUT_DIRECTORY, fileName + ".ptem").writeText(jsonString)
     println("Saved the emulator configuration in Json as $fileName in $JSON_OUTPUT_DIRECTORY.")
 }
 
-// Create an emulator block to define an EmulatorComponent.
+// Create an emulator block to define an EmulatorComponent
 fun simulator(init : Simulator.() -> Unit) : SimulatorComponent {
     val simulatorBuilder = SimulatorBuilder()
     simulatorBuilder.init()

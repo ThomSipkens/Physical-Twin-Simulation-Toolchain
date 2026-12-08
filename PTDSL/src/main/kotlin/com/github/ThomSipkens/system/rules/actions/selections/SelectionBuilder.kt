@@ -12,6 +12,12 @@ import com.github.ThomSipkens.system.rules.actions.VariableExpression
 import com.github.ThomSipkens.system.rules.conditions.Condition
 import com.github.ThomSipkens.system.rules.conditions.DefaultCondition
 
+/*
+    Created by T.K.H. Sipkens (1372475)
+    Eindhoven University of Technology
+    December 2026
+ */
+
 @DSLTag
 sealed interface Selection : RuleOperations {
     fun update(varName : String, value : Expression, weight: Double)
@@ -27,8 +33,11 @@ sealed interface Selection : RuleOperations {
     fun update(varName : String, value : Boolean, weight: Double)
 }
 
+// Build a Selection Component
 internal class SelectionBuilder(val range : IntRange, val seed : Long?, override val subsystemName: String) : Selection {
     private val options = mutableListOf<Action>()
+
+    // Add updates into the selection
 
     override fun update(varName : String, value : Expression, weight : Double) {
         options.add(ExpressionAction(varName, value, weight))
@@ -75,6 +84,7 @@ internal class SelectionBuilder(val range : IntRange, val seed : Long?, override
         update(varName, DefaultCondition(value), weight)
     }
 
+    // Build and check if the range matches with the list of updates
     fun build() : SelectionComponent {
         if (options.size < range.last) {
             throw Exception("[Selection] - Error - Could not construct SelectionComponent because the range/amount exceeds the amount of options.")

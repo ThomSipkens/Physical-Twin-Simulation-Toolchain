@@ -25,18 +25,19 @@ import com.github.ThomSipkens.system.rules.conditions.VariableExpressionConditio
 import com.github.ThomSipkens.system.rules.conditions.VariableVariableCondition
 import com.github.ThomSipkens.system.variables.Var
 
+/*
+    Created by T.K.H. Sipkens (1372475)
+    Eindhoven University of Technology
+    December 2026
+ */
+
 // This interface contains all operations that you may use in expressions and conditions.
 // To support error correction as soon as possible, they are defined for all supported types instead of Any.
 // This makes it more messy, but ultimately more useful to the user and safer for us.
 
-// Making it sealed is impossible due to package structure and frankly it makes sense to not seal a list of operations.
 @DSLTag
 interface RuleOperations {
 
-    // We have to warn the user that this variable can not be changed because it could allow access to variables that
-    // should not be accessed. We cannot hide it completely, as that also hides it within this interface. With this
-    // solution, users could still use it to build a string in an expression.
-    //@Deprecated("Immutable variable. This is meant for read-only.", level = DeprecationLevel.WARNING)
     val subsystemName : String
 
     // Function to denote variables. The parameter is deliberately called v to reduce space in an IDE such as IntelliJ.

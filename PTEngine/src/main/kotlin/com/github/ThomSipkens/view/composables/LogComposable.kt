@@ -53,6 +53,15 @@ import com.github.ThomSipkens.view.modifiers.tooltipComposable
 import com.github.ThomSipkens.view.modifiers.warningColor
 import io.ktor.utils.io.CancellationException
 
+/*
+    Created by T.K.H. Sipkens (1372475)
+    Eindhoven University of Technology
+    December 2026
+ */
+
+// Console view for non-protocol messages
+
+// TODO The ToolTipArea composable is experimental, so we need to accept that it may break in future Kotlin versions!
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
 fun consoleComposable(modifier : Modifier = Modifier, controller: Controller) {

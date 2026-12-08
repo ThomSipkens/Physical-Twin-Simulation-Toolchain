@@ -4,6 +4,12 @@ import com.github.ThomSipkens.util.isAcceptableType
 import com.github.ThomSipkens.util.serializer.AnySupportedTypeSerializer
 import kotlinx.serialization.Serializable
 
+/*
+    Created by T.K.H. Sipkens (1372475)
+    Eindhoven University of Technology
+    December 2026
+ */
+
 @Serializable
 sealed interface Variable {
     val name : String
@@ -13,6 +19,9 @@ sealed interface Variable {
     var cooldown : Long
     var preserveType : Boolean
 }
+
+// There are two types of variables. System and subsystem variables. Both can be simplified or detailed.
+// Simplified versus detailed is about the description of visibility and mutability.
 
 @Serializable
 sealed interface SystemVariable : Variable

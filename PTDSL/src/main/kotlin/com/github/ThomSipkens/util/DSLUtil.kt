@@ -2,6 +2,14 @@ package com.github.ThomSipkens.util
 
 import java.io.File
 
+/*
+    Created by T.K.H. Sipkens (1372475)
+    Eindhoven University of Technology
+    December 2026
+ */
+
+// Util constants and functions
+
 @DslMarker
 annotation class DSLTag
 

@@ -19,6 +19,14 @@ import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.dp
 
+/*
+    Created by T.K.H. Sipkens (1372475)
+    Eindhoven University of Technology
+    December 2026
+ */
+
+// View of single variable value. It can be edited
+
 @Composable
 fun stateValueComposable(controller : Controller, varName : String, value : String, modifier : Modifier) {
 

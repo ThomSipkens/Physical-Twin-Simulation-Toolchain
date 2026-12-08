@@ -25,11 +25,18 @@ import androidx.compose.ui.window.Popup
 import androidx.compose.ui.window.PopupProperties
 import com.github.ThomSipkens.view.control.Controller
 import com.github.ThomSipkens.view.modifiers.cardComposable
-import com.github.ThomSipkens.view.modifiers.largeModifier
 import com.github.ThomSipkens.view.modifiers.standardModifier
 import com.github.ThomSipkens.view.modifiers.textComposable
 import com.github.ThomSipkens.view.modifiers.textModifier
 import org.intellij.lang.annotations.JdkConstants
+
+/*
+    Created by T.K.H. Sipkens (1372475)
+    Eindhoven University of Technology
+    December 2026
+ */
+
+// The main view. It updates the logs if you click on clear.
 
 @Composable
 fun panelComposable(controller : Controller, modifier: Modifier = Modifier) {

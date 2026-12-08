@@ -35,6 +35,15 @@ import com.github.ThomSipkens.view.modifiers.startColor
 import com.github.ThomSipkens.view.modifiers.textComposable
 import com.github.ThomSipkens.view.modifiers.tooltipComposable
 
+/*
+    Created by T.K.H. Sipkens (1372475)
+    Eindhoven University of Technology
+    December 2026
+ */
+
+// View of single variable settings: mutability, visibility, cooldown.
+
+// TODO The ToolTipArea composable is experimental, so we need to accept that it may break in future Kotlin versions!
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
 fun stateVariableSettingsComposable(controller : Controller, variable : Variable, modifierButton : Modifier, modifierCooldown : Modifier) {

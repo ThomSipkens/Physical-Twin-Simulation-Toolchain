@@ -5,6 +5,12 @@ import com.github.ThomSipkens.util.ENDCOLOR
 import com.github.ThomSipkens.util.ORANGE
 import com.github.ThomSipkens.protocols.WebSocketComponent
 
+/*
+    Created by T.K.H. Sipkens (1372475)
+    Eindhoven University of Technology
+    December 2026
+ */
+
 @DSLTag
 sealed interface WebsocketProtocol {
     fun local(appendix : String, customPort : Int)
@@ -14,6 +20,7 @@ sealed interface WebsocketProtocol {
     fun delay(delay : Long)
 }
 
+// Build a websocket server or client component
 internal class WebsocketBuilder(val name : String) : WebsocketProtocol {
     private var url : String = "ws://localhost:8080/"
     private var port : Int = 8080
@@ -21,11 +28,13 @@ internal class WebsocketBuilder(val name : String) : WebsocketProtocol {
     private var jsonCooldown : Long = 1000
     private var delay : Long = 0
 
+    // Use a local url
     override fun local(appendix: String, customPort: Int) {
         url = "ws://localhost:$customPort/${appendix.trimStart('/').trimStart('\\')}/"
         port = customPort
     }
 
+    // Use a custom url
     override fun custom(customUrl: String, customPort: Int) {
         if (":$customPort" in customUrl) {
             url = customUrl
@@ -35,10 +44,12 @@ internal class WebsocketBuilder(val name : String) : WebsocketProtocol {
         }
     }
 
+    // Set component to client or server
     override fun type(type : WebsocketType) {
         this.type = type
     }
 
+    // Set a start-up delay if a client needs to wait for a server
     override fun delay(delay : Long) {
         if (delay < 0) {
             println("$ORANGE [Websocket] - Warning - Delay is negative. Pick a delay >= 0. Delay was set to 0.$ENDCOLOR")
@@ -48,6 +59,7 @@ internal class WebsocketBuilder(val name : String) : WebsocketProtocol {
         }
     }
 
+    // Set a cooldown for the JSON share in the garbage collector use case
     override fun jsoncooldown(jsonCooldown: Long) {
         if (jsonCooldown < 50) {
             println("$ORANGE [Websocket] - Warning - Cooldown is too low. Pick at least 50 ms. Delay was set to 1000 ms.$ENDCOLOR")

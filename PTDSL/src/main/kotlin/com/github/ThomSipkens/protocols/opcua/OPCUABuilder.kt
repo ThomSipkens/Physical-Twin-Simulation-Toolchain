@@ -5,6 +5,12 @@ import com.github.ThomSipkens.util.DSLTag
 import com.github.ThomSipkens.util.ENDCOLOR
 import com.github.ThomSipkens.util.ORANGE
 
+/*
+    Created by T.K.H. Sipkens (1372475)
+    Eindhoven University of Technology
+    December 2026
+ */
+
 @DSLTag
 sealed interface OPCUAProtocol {
     fun local(appendix: String = "", port: Int = 4840)
@@ -13,11 +19,13 @@ sealed interface OPCUAProtocol {
     fun output(nodeId: String)
 }
 
+// Build an OPC-UA client component
 internal class OPCUABuilder(val name: String) : OPCUAProtocol {
     private var url: String = "opc.tcp://localhost:4840"
     private var inputNode: String = "ns=2;s=inputUpdate"
     private var outputNode: String = "ns=2;s=outputUpdate"
 
+    // Usa a local url
     override fun local(appendix: String, port: Int) {
         val trimmedAppendix = appendix.trimStart('/')
         if (trimmedAppendix.isEmpty()) {
@@ -27,6 +35,7 @@ internal class OPCUABuilder(val name: String) : OPCUAProtocol {
         }
     }
 
+    // Use a custom url
     override fun custom(customUrl: String) {
         if (customUrl.startsWith("opc.tcp://")) {
             url = customUrl
@@ -36,6 +45,7 @@ internal class OPCUABuilder(val name: String) : OPCUAProtocol {
         }
     }
 
+    // Set the input node
     override fun input(nodeId: String) {
         if (nodeId.isEmpty()) {
             println("$ORANGE [OPC-UA] - Warning - inputNode is empty - Using default value (ns=2;s=inputUpdate).$ENDCOLOR")
@@ -45,6 +55,7 @@ internal class OPCUABuilder(val name: String) : OPCUAProtocol {
         }
     }
 
+    // Set the output node
     override fun output(nodeId: String) {
         if (nodeId.isEmpty()) {
             println("$ORANGE [OPC-UA] - Warning - outputNode is empty - Using default value (ns=2;s=outputUpdate).$ENDCOLOR")

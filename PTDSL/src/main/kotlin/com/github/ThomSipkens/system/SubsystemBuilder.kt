@@ -8,6 +8,12 @@ import com.github.ThomSipkens.system.variables.SimplifiedSubsystemVariable
 import com.github.ThomSipkens.util.MIN_COOLDOWN
 import java.lang.Exception
 
+/*
+    Created by T.K.H. Sipkens (1372475)
+    Eindhoven University of Technology
+    December 2026
+ */
+
 sealed interface Subsystem {
     fun rules(init : Rules.() -> Unit)
     fun s(vararg elements: String): MutableSet<String>
@@ -41,10 +47,12 @@ sealed interface Subsystem {
     fun subsystemBoolVar(name : String, value : Boolean, visibility : MutableSet<String>, mutability : MutableSet<String>, cooldown : Long = 5000L, preserveType: Boolean = true)
 }
 
+// Build a Subsystem component
 internal class SubsystemBuilder(val subSystemName : String) : Subsystem {
     private val rulesBuilder = RulesBuilder(subSystemName)
     private val subsystemVariables = mutableListOf<SubsystemVariable>()
 
+    // Check if a subsystem name already exists
     private fun isDefined(varName : String) : Boolean {
         for (variable in subsystemVariables) {
             if (variable.name == varName) {
@@ -54,11 +62,15 @@ internal class SubsystemBuilder(val subSystemName : String) : Subsystem {
         return false
     }
 
+    // Create a Rules component
     override fun rules(init: Rules.() -> Unit) {
         rulesBuilder.init()
     }
 
+    // Function to create a mutable set to user-friendly definitions of visibility and mutability sets
     override fun s(vararg elements: String): MutableSet<String> = mutableSetOf(*elements)
+
+    // Create subsystem variables, simplified or detailed. You can use type names in the functions for clarity.
 
     override fun subsystemVar(name: String, value: Any, visible : Boolean, mutable : Boolean, cooldown : Long, preserveType: Boolean) {
         if (isDefined(name)) {

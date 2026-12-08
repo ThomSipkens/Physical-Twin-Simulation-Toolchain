@@ -6,12 +6,18 @@ import com.github.ThomSipkens.simulator.usecase.UseCaseBuilder
 import com.github.ThomSipkens.simulator.usecase.UseCaseComponent
 import java.lang.Exception
 
+/*
+    Created by T.K.H. Sipkens (1372475)
+    Eindhoven University of Technology
+    December 2026
+ */
+
 @DSLTag
 sealed interface Simulator {
     fun case(name : String, init : UseCase.() -> Unit)
 }
 
-
+// Build a Simulator Component
 internal class SimulatorBuilder() : Simulator {
     private val useCaseBuilders = mutableListOf<UseCaseBuilder>()
 
@@ -38,6 +44,4 @@ internal class SimulatorBuilder() : Simulator {
         val useCases : List<UseCaseComponent> = useCaseBuilders.map { it.build() }
         return SimulatorComponent(useCases)
     }
-
-
 }

@@ -12,6 +12,7 @@ import com.github.ThomSipkens.system.SystemComponent
 import com.github.ThomSipkens.engine.util.PTException
 import com.github.ThomSipkens.engine.util.isAcceptableType
 import com.github.ThomSipkens.protocols.MQTTComponent
+import com.github.ThomSipkens.protocols.OPCUAComponent
 import com.github.ThomSipkens.protocols.ProtocolComponent
 import com.github.ThomSipkens.protocols.ProtocolType
 import com.github.ThomSipkens.protocols.SocketIOComponent
@@ -23,11 +24,22 @@ import com.github.ThomSipkens.system.variables.SimplifiedSystemVariable
 import com.github.ThomSipkens.util.MIN_COOLDOWN
 import kotlin.reflect.KClass
 
+/*
+    Created by T.K.H. Sipkens (1372475)
+    Eindhoven University of Technology
+    December 2026
+ */
+
 class State(val protocols : List<ProtocolComponent>, val system : SystemComponent, val settings : SettingsComponent) {
     private val environment = mutableMapOf<String, Variable>()
     private val subsystemNames = mutableListOf<String>()
     private val protocolNames = mutableMapOf<String, ProtocolType>()
 
+    // We first check protocols and variables.
+    // Protocol and variable names have to be unique.
+    // Variables types must be supported
+    // Mutability and visibility maps should contain valid protocols
+    // Simplified variables are turned into detailed ones, so that visibility and mutability can be changed later.
     init {
         for (protocol in protocols) {
             if (protocolNames.containsKey(protocol.name)) {
@@ -38,6 +50,7 @@ class State(val protocols : List<ProtocolComponent>, val system : SystemComponen
                 is MQTTComponent -> protocolNames[protocol.name] = ProtocolType.MQTT
                 is WebSocketComponent -> protocolNames[protocol.name] = ProtocolType.WEBSOCKET
                 is SocketIOComponent -> protocolNames[protocol.name] = ProtocolType.SOCKETIO
+                is OPCUAComponent -> protocolNames[protocol.name] = ProtocolType.OPCUA
             }
         }
 
@@ -103,6 +116,7 @@ class State(val protocols : List<ProtocolComponent>, val system : SystemComponen
         }
     }
 
+    // Return a copy of the environment. We make sure that multi-level structures and not returned as a reference.
     // We assume the value types are supported because of encapsulation.
     fun getEnvironment() : Map<String, Variable> {
         val snapshot : MutableMap<String, Variable> = mutableMapOf()
@@ -125,14 +139,17 @@ class State(val protocols : List<ProtocolComponent>, val system : SystemComponen
         return snapshot
     }
 
+    // Get all protocol names
     fun getProtocolNames() : Set<String> {
         return protocolNames.keys.toSet()
     }
 
+    // Check if a variable is in the environment
     fun isInEnvironment(name : String) : Boolean {
         return environment.containsKey(name)
     }
 
+    // Check if a variable is known in the environment in a scope
     fun isInScopedEnvironment(name : String, scope : String) : Boolean? {
         if (isInEnvironment(name)) {
             return when (val property = environment[name]!!) {
@@ -147,10 +164,12 @@ class State(val protocols : List<ProtocolComponent>, val system : SystemComponen
         }
     }
 
+    // Check if a name is a valid protocol
     fun isAProtocol(name : String) : Boolean {
         return protocolNames.containsKey(name)
     }
 
+    // Make a variable visible to a protocol
     fun makeVisible(varName : String, protocolName : String) : Boolean? {
         if (isInEnvironment(varName) && isAProtocol(protocolName)) {
             return environment.getValue(varName).visibility.add(protocolName)
@@ -160,6 +179,7 @@ class State(val protocols : List<ProtocolComponent>, val system : SystemComponen
         }
     }
 
+    // Make a variable invisible to a protocol
     fun makeInvisible(varName : String, protocolName : String) : Boolean? {
         if (isInEnvironment(varName) && isAProtocol(protocolName)) {
             return environment.getValue(varName).visibility.remove(protocolName)
@@ -169,6 +189,7 @@ class State(val protocols : List<ProtocolComponent>, val system : SystemComponen
         }
     }
 
+    // Make a variable mutable to a protocol
     fun makeMutable(varName : String, protocolName : String) : Boolean?{
         if (isInEnvironment(varName) && isAProtocol(protocolName)) {
             return environment.getValue(varName).mutability.add(protocolName)
@@ -178,6 +199,7 @@ class State(val protocols : List<ProtocolComponent>, val system : SystemComponen
         }
     }
 
+    // Make a variable immutable to a protocol
     fun makeImmutable(varName : String, protocolName : String) : Boolean? {
         if (isInEnvironment(varName) && isAProtocol(protocolName)) {
             return environment.getValue(varName).mutability.remove(protocolName)
@@ -187,6 +209,7 @@ class State(val protocols : List<ProtocolComponent>, val system : SystemComponen
         }
     }
 
+    // Check visibility of a variable to a protocol
     fun isVisible(varName : String, protocolName : String) : Boolean? {
         if (isInEnvironment(varName) && isAProtocol(protocolName)) {
             return environment.getValue(varName).visibility.contains(protocolName)
@@ -196,6 +219,7 @@ class State(val protocols : List<ProtocolComponent>, val system : SystemComponen
         }
     }
 
+    // Check mutability of a variable to a protocol
     fun isMutable(varName : String, protocolName : String) : Boolean? {
         if (isInEnvironment(varName) && isAProtocol(protocolName)) {
             return environment.getValue(varName).mutability.contains(protocolName)
@@ -205,6 +229,7 @@ class State(val protocols : List<ProtocolComponent>, val system : SystemComponen
         }
     }
 
+    // Set cooldown of a variable
     fun setCooldown(varName : String, cooldown : Long) : Int {
         if (isInEnvironment(varName) && cooldown >= MIN_COOLDOWN) {
             environment.getValue(varName).cooldown = cooldown
@@ -216,6 +241,7 @@ class State(val protocols : List<ProtocolComponent>, val system : SystemComponen
         }
     }
 
+    // Get type of a variable
     fun getType(varName : String) : KClass<*>? {
         if (isInEnvironment(varName)) {
             return environment[varName]!!.value::class
@@ -225,11 +251,13 @@ class State(val protocols : List<ProtocolComponent>, val system : SystemComponen
         }
     }
 
+    // Get the overflow settings
     fun getOverflowSetting() : Feedback {
         return settings.overflowSettings
     }
 
-    // This function also checks if there should be access to the property, if not, it should return an error.
+    // Obtain a variables value from a scope. The scope can be ignored.
+    // This function also checks if there should be access to the property, if not, it returns null.
     fun getValue(varName : String, scope : String, ignoreScope: Boolean = false) : Any? {
         if (ignoreScope) {
             if (isInEnvironment(varName)) {
@@ -253,6 +281,7 @@ class State(val protocols : List<ProtocolComponent>, val system : SystemComponen
         }
     }
 
+    // Set a variable value from a scope. The scope can be ignored.
     // This function also checks if the types match and should be maintained.
     fun setValue(varName : String, value : Any, scope : String, ignoreScope : Boolean = false) : Int {
         // This will take care of checking if we can access it in our scope. You cannot access internal variables from

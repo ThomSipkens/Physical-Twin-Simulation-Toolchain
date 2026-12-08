@@ -28,6 +28,14 @@ import com.github.ThomSipkens.view.modifiers.cardComposable
 import com.github.ThomSipkens.view.modifiers.standardModifier
 import com.github.ThomSipkens.view.modifiers.textComposable
 
+/*
+    Created by T.K.H. Sipkens (1372475)
+    Eindhoven University of Technology
+    December 2026
+ */
+
+// View of the state. The lines for the variables specifically are in StateValueComposable and StateVariableSettingsComposable
+
 @Composable
 fun stateComposable(controller: Controller, modifier: Modifier = Modifier) {
     cardComposable(modifier = modifier) {

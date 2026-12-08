@@ -18,6 +18,14 @@ import kotlinx.coroutines.sync.withLock
 import kotlin.coroutines.cancellation.CancellationException
 import kotlin.time.Duration.Companion.milliseconds
 
+/*
+    Created by T.K.H. Sipkens (1372475)
+    Eindhoven University of Technology
+    December 2026
+ */
+
+// Created for the xCPS use case. It may thus contain code specifically for that use case.
+
 fun startSocketIOClient(protocol : SocketIOComponent, session : Session, engine : Engine) {
     val scope = CoroutineScope(Dispatchers.IO + session.job)
     scope.launch {
@@ -35,10 +43,12 @@ fun startSocketIOClient(protocol : SocketIOComponent, session : Session, engine 
             Log.addToLog("[Connection] Connection of client to server failed.", LogType.SOCKETIO)
         }
 
+        // Receiver end
         socket.on(protocol.inputEvent) { args ->
             val payload = args.firstOrNull() as? String ?: return@on
             Log.addToLog("[Client-Receive] - Received from Server: $payload", LogType.SOCKETIO)
 
+            // Check that the format is varName:Value
             val received = payload.split(':', limit = 2)
             if (received.size == 2) {
                 val variable = received[0]
@@ -50,28 +60,32 @@ fun startSocketIOClient(protocol : SocketIOComponent, session : Session, engine 
                             Log.addToLog("[Client-receive] - Received a message with an unknown variable name ($variable). Update skipped.", LogType.SOCKETIO)
                             return@launch
                         }
-
+                        // Obtain the current type of the variable
                         val currentType = session.state.getType(variable)
 
                         if (currentType == null) {
                             Log.addToLog("[Client-receive] - Received a message with an unknown variable name ($variable). Update skipped.", LogType.SOCKETIO)
                             return@launch
                         }
-
+                        // Check mutability of the variable
                         val isMutable = session.state.isMutable(variable, protocol.name) ?: run {
                             Log.addToLog("[Client-receive] - Skipped update for unknown variable $variable or unknown protocol ${protocol.name}.", LogType.SOCKETIO)
                             return@launch
                         }
+                        // Do not update if it is not mutable
                         if (!isMutable) {
                             return@launch
                         }
 
+                        // Guess the correct value type and translate
                         val value = stringToAcceptableType(valueReceived, currentType)
 
+                        // Execute the update
                         val result = session.state.setValue(variable, value, " ", true)
                         if (result == -1) {
                             Log.addToLog("[Client-Receive] - Could not update variable $variable. Update skipped.", LogType.SOCKETIO)
                         }
+                        // Update the state view
                         engine.updateCurrentState(session.state, session.currentState)
                     }
                 }
@@ -90,6 +104,8 @@ fun startSocketIOClient(protocol : SocketIOComponent, session : Session, engine 
                 environment = state.getEnvironment()
             }
 
+            // Sender end
+            // Launch a coroutine for each variable on this protocol with a delay of their cooldown
             for (variable in environment) {
                 launch(Dispatchers.Default) {
                     while (isActive) {
@@ -103,11 +119,12 @@ fun startSocketIOClient(protocol : SocketIOComponent, session : Session, engine 
                         var skip = false
 
                         engine.mutex.withLock {
+                            // Check visibility
                             val isVisible = state.isVisible(variable.key, protocol.name)
 
                             if (isVisible == null) {
                                 Log.addToLog(
-                                    "[Client-Receive] - Skipped update for unknown variable ${variable.key} or unknown protocol ${protocol.name}",
+                                    "[Client-Send] - Skipped update for unknown variable ${variable.key} or unknown protocol ${protocol.name}",
                                     LogType.SOCKETIO
                                 )
                                 skip = true
@@ -119,9 +136,10 @@ fun startSocketIOClient(protocol : SocketIOComponent, session : Session, engine 
                                 }
                             }
                         }
+                        // Send update if visible
                         if (!skip) {
                             if (currentValue == null) {
-                                Log.addToLog("[Client-Receive] - Skipped update for variable ${variable.key} to protocol ${protocol.name}.", LogType.SOCKETIO)
+                                Log.addToLog("[Client-Send] - Skipped update for variable ${variable.key} to protocol ${protocol.name}.", LogType.SOCKETIO)
                             } else {
                                 val payload = "${variable.key}:${currentValue}"
 

@@ -27,7 +27,13 @@ import com.github.ThomSipkens.view.modifiers.warningColor
 import io.ktor.utils.io.CancellationException
 import java.awt.Dimension
 
+/*
+    Created by T.K.H. Sipkens (1372475)
+    Eindhoven University of Technology
+    December 2026
+ */
 
+// Main function to start the view, which will create a Controller with an Engine.
 
 fun main() = application {
     val windowState = rememberWindowState(size = DpSize(900.dp, 600.dp))

@@ -5,10 +5,19 @@ import com.github.ThomSipkens.system.variables.Var
 import com.github.ThomSipkens.system.rules.conditions.Condition
 import kotlinx.serialization.Serializable
 
+/*
+    Created by T.K.H. Sipkens (1372475)
+    Eindhoven University of Technology
+    December 2026
+ */
+
+// All expressions that are allowed. An inverted parameter is added to indicate the order (a or b , b or a)
+// The names indicate what is in the operation.
+
 @Serializable
 sealed interface Expression
 
-// Think carefully about using this with the incorrect types. It is any for ease of use.
+// Think carefully about using this with the incorrect types. It is any for ease of use
 @Serializable
 data class DefaultExpression(@Serializable(AnySupportedTypeSerializer::class) val v : Any) : Expression
 

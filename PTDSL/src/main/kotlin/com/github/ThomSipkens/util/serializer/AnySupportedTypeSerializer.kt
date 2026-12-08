@@ -17,9 +17,15 @@ import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
 
+/*
+    Created by T.K.H. Sipkens (1372475)
+    Eindhoven University of Technology
+    December 2026
+ */
+
 // This serializer is used for when any of the supported types have to be combined into one type.
 // In this serializer we thus check for each type and if at any point we attempt to serialize an "Any"
-// that is not supported, it will already throw an error. By using Objects in stead of primitives
+// that is not supported, it will already throw an error. By using Objects instead of primitives
 // we can ensure that Chars are also supported, while also making it easy to expand later.
 object AnySupportedTypeSerializer : KSerializer<Any> {
 

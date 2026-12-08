@@ -4,6 +4,15 @@ import com.github.ThomSipkens.util.serializer.AnySupportedTypeSerializer
 import com.github.ThomSipkens.system.rules.actions.Expression
 import kotlinx.serialization.Serializable
 
+/*
+    Created by T.K.H. Sipkens (1372475)
+    Eindhoven University of Technology
+    December 2026
+ */
+
+// All conditions that are allowed. An inverted parameter is added to indicate the order (a - b , b - a)
+// The names indicate what is in the operation.
+
 @Serializable
 sealed interface Condition {
     var typeSensitive : Boolean

@@ -2,6 +2,7 @@ package com.github.ThomSipkens.view.formatting
 
 import com.github.ThomSipkens.simulator.usecase.UseCaseComponent
 import com.github.ThomSipkens.protocols.MQTTComponent
+import com.github.ThomSipkens.protocols.OPCUAComponent
 import com.github.ThomSipkens.protocols.SocketIOComponent
 import com.github.ThomSipkens.protocols.WebSocketComponent
 import com.github.ThomSipkens.system.rules.actions.ConditionAction
@@ -31,6 +32,14 @@ import com.github.ThomSipkens.system.rules.conditions.VariableBasicCondition
 import com.github.ThomSipkens.system.rules.conditions.VariableExpressionCondition
 import com.github.ThomSipkens.system.rules.conditions.VariableVariableCondition
 
+/*
+    Created by T.K.H. Sipkens (1372475)
+    Eindhoven University of Technology
+    December 2026
+ */
+
+// Function to create a string out of the use case component to pop up as a model view
+
 fun formatModel(useCase : UseCaseComponent) : List<String>{
     val formattedList = mutableListOf<String>()
 
@@ -43,18 +52,31 @@ fun formatModel(useCase : UseCaseComponent) : List<String>{
             when (it) {
                 is MQTTComponent -> {
                     formattedList.add("MQTT Protocol '${it.name}':")
-                    formattedList.add("   - Broker:  ${it.broker.host}:${it.broker.port}")
-                    formattedList.add("   - Payload:  ${it.payload.type.toString().lowercase().replaceFirstChar { first -> first.uppercase() }}")
+                    formattedList.add("   - host:  ${it.host}")
+                    formattedList.add("   - port:  ${it.port}")
+                    formattedList.add("   - topic:  ${it.topic}")
                     formattedList.add(" ")
                 }
                 is WebSocketComponent -> {
                     formattedList.add("WebSocket Protocol '${it.name}':")
-                    formattedList.add("   - URL:  ${it.url}")
+                    formattedList.add("   - type:  ${it.type}")
+                    formattedList.add("   - url:  ${it.url}")
+                    formattedList.add("   - start delay:  ${it.startDelay}")
+                    formattedList.add("   - JSON cooldown:  ${it.jsonCooldown}")
                     formattedList.add(" ")
                 }
                 is SocketIOComponent -> {
                     formattedList.add("SocketIO Protocol '${it.name}':")
-                    formattedList.add("   - URL:  ${it.url}")
+                    formattedList.add("   - url:  ${it.url}")
+                    formattedList.add("   - input event:  ${it.inputEvent}")
+                    formattedList.add("   - output event:  ${it.outputEvent}")
+                    formattedList.add(" ")
+                }
+                is OPCUAComponent -> {
+                    formattedList.add("OPC-UA Protocol '${it.name}':")
+                    formattedList.add("   - url:  ${it.url}")
+                    formattedList.add("   - input node:  ${it.inputNode}")
+                    formattedList.add("   - output node:  ${it.outputNode}")
                     formattedList.add(" ")
                 }
             }

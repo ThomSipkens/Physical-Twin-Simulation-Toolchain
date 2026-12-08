@@ -11,6 +11,15 @@ import kotlinx.coroutines.flow.asSharedFlow
 import java.time.LocalDateTime
 import java.time.format.DateTimeFormatter
 
+/*
+    Created by T.K.H. Sipkens (1372475)
+    Eindhoven University of Technology
+    December 2026
+ */
+
+// Singleton, everything in the project can access it and print something to a log. The correct log is chosen based
+// on the log type. All protocols go into the protocolFlow. All other logs go into the regular flow.
+// Log is printed both in the view through emit and in console.
 object Log {
     private val privateFlow = MutableSharedFlow<String>(extraBufferCapacity = 50)
     private val privateFlowProtocol = MutableSharedFlow<String>(extraBufferCapacity = 50)

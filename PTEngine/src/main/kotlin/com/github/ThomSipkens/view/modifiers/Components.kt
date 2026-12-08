@@ -29,15 +29,19 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.TextUnit
 
+/*
+    Created by T.K.H. Sipkens (1372475)
+    Eindhoven University of Technology
+    December 2026
+ */
+
+// Standard components for the view
+
 val standardPadding = PaddingValues(8.dp)
-val largePadding = PaddingValues(16.dp)
 val textPadding = PaddingValues(start = 8.dp, end = 8.dp, top = 4.dp, bottom = 8.dp)
 
 val standardModifier = Modifier.padding(standardPadding)
-val largeModifier = Modifier.padding(largePadding)
 val textModifier = Modifier.padding(textPadding)
-val rowCardModifier = standardModifier.fillMaxHeight()
-val colCardModifier = standardModifier.fillMaxWidth()
 
 @Composable
 fun textComposable(text : String, modifier : Modifier = textModifier, color : Color = textColor, style : TextStyle = LocalTextStyle.current, textAlign : TextAlign? = null) =
@@ -46,10 +50,6 @@ fun textComposable(text : String, modifier : Modifier = textModifier, color : Co
 @Composable
 fun cardComposable(modifier : Modifier = standardModifier, shape : Shape = RoundedCornerShape(8.dp), backgroundColor : Color = com.github.ThomSipkens.view.modifiers.backgroundColor, border : BorderStroke? = BorderStroke(1.dp, Color.Gray), elevation : Dp = 4.dp, content: @Composable () -> Unit) =
     Card(modifier = modifier, shape = shape, backgroundColor = backgroundColor, elevation = elevation, border = border, content = content)
-
-@Composable
-fun buttonComposable(modifier : Modifier = standardModifier, contentPadding : PaddingValues = textPadding, shape : Shape = RoundedCornerShape(8.dp), border : BorderStroke? = BorderStroke(1.dp, Color.Gray), colors : ButtonColors = buttonColors, onClick : () -> Unit, content: @Composable RowScope.() -> Unit) =
-    Button(modifier = modifier, contentPadding = contentPadding, shape = shape, border = border, colors = colors, onClick = onClick, content = content)
 
 @Composable
 fun iconButtonComposable(modifier : Modifier = standardModifier, onClick: () -> Unit, content: @Composable () -> Unit) =

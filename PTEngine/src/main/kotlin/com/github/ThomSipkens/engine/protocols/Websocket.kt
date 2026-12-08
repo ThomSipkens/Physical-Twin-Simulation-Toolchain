@@ -41,6 +41,18 @@ import java.net.URI
 import kotlin.coroutines.cancellation.CancellationException
 import kotlin.time.Duration.Companion.milliseconds
 
+/*
+    Created by T.K.H. Sipkens (1372475)
+    Eindhoven University of Technology
+    December 2026
+ */
+
+// Created for the garbage collector use case. It may thus contain code specifically for that use case.
+// There is a mode variable for the collector, which may only be sent once, and after only when it changes.
+// There is also a JSON update for a list of variables. The tweaking for those will not work.
+
+// Since the garbage collector requires both a server and a client, we start based on what is requested
+// Servers and clients can still have the same setup in websockets
 fun startWebsocket(protocol : WebSocketComponent, session : Session, engine : Engine) {
     when (protocol.type) {
         WebsocketType.SERVER -> {
@@ -51,6 +63,7 @@ fun startWebsocket(protocol : WebSocketComponent, session : Session, engine : En
         }
     }
 }
+
 
 fun startWebsocketServer(protocol : WebSocketComponent, session : Session, engine : Engine) {
     val scope = CoroutineScope(Dispatchers.IO + session.job)
@@ -68,6 +81,7 @@ fun startWebsocketServer(protocol : WebSocketComponent, session : Session, engin
                             var mode : String = ""
 
                             var environment = mapOf<String, Variable>()
+                            // Set the mode based on the input model
                             engine.mutex.withLock {
                                 environment = session.state.getEnvironment()
 
@@ -85,6 +99,9 @@ fun startWebsocketServer(protocol : WebSocketComponent, session : Session, engin
                                 }
                             }
 
+                            // Sender end
+                            // Launch a coroutine for each variable on this protocol with a delay of their cooldown
+                            // The variables included in the JSON are not visible and won't be shared individually
                             for ((key, value) in environment) {
                                 launch(Dispatchers.Default) {
                                     while (isActive) {
@@ -92,6 +109,7 @@ fun startWebsocketServer(protocol : WebSocketComponent, session : Session, engin
                                         var skip = false
 
                                         engine.mutex.withLock {
+                                            // Check visibility
                                             val isVisible = session.state.isVisible(key, protocol.name)
 
                                             if (isVisible == null) {
@@ -108,6 +126,7 @@ fun startWebsocketServer(protocol : WebSocketComponent, session : Session, engin
                                                 }
                                             }
                                         }
+                                        // Send update if visible
                                         if (!skip) {
                                             if (currentValue == null) {
                                                 Log.addToLog("[Server-Send] - Skipped update for variable $key to protocol ${protocol.name}.", LogType.WEBSOCKET)
@@ -122,6 +141,7 @@ fun startWebsocketServer(protocol : WebSocketComponent, session : Session, engin
                                 }
                             }
 
+                            // List of variables for JSON
                             val numericKeys = listOf(
                                 "Temperature_Organic", "Humidity_Organic", "Distance_Organic",
                                 "Temperature_PMD", "Humidity_PMD", "Distance_PMD",
@@ -153,12 +173,13 @@ fun startWebsocketServer(protocol : WebSocketComponent, session : Session, engin
                                 }
                             }
 
-                            // Incoming messages
+                            // Receiver end
                             incoming.consumeEach { frame ->
                                 if (frame is Frame.Text) {
                                     val message = frame.readText()
                                     Log.addToLog("[Server-Receive] - Received from Client: $message", LogType.WEBSOCKET)
 
+                                    // Process the JSON
                                     if (message.trim().startsWith("{")) {
                                         try {
                                             val jsonObject = Json.parseToJsonElement(message).jsonObject
@@ -186,6 +207,7 @@ fun startWebsocketServer(protocol : WebSocketComponent, session : Session, engin
                                             Log.addToLog("[Server-Receive] - Failed to parse JSON: ${e.localizedMessage}", LogType.WEBSOCKET)
                                         }
                                     } else {
+                                        // Process a regular variable and check if format is varName:value
                                         val received = message.split(':', limit = 2)
                                         if (received.size == 2) {
                                             val variable = received[0]
@@ -198,13 +220,14 @@ fun startWebsocketServer(protocol : WebSocketComponent, session : Session, engin
 
                                             engine.mutex.withLock {
 
+                                                // Obtain current type of variable
                                                 val currentType = session.state.getType(variable)
 
                                                 if (currentType == null) {
                                                     Log.addToLog("[Server-receive] - Received a message with an unknown variable name ($variable). Update skipped.", LogType.WEBSOCKET)
                                                     return@consumeEach
                                                 }
-
+                                                // Check mutability
                                                 val isMutable = session.state.isMutable(variable, protocol.name) ?: run {
                                                     Log.addToLog("[Server-receive] - Skipped update for unknown variable $variable or unknown protocol ${protocol.name}.", LogType.WEBSOCKET)
                                                     return@consumeEach
@@ -212,16 +235,18 @@ fun startWebsocketServer(protocol : WebSocketComponent, session : Session, engin
                                                 if (!isMutable) {
                                                     return@consumeEach
                                                 }
-
+                                                // Guess the correct value type and translate
                                                 val value = stringToAcceptableType(valueReceived, currentType)
 
                                                 val result = session.state.setValue(variable, value, " ", true)
                                                 if (result == -1) {
                                                     Log.addToLog("[Server-Receive] - Could not update variable $variable. Update skipped.", LogType.WEBSOCKET)
                                                 }
+                                                // Update state view
                                                 engine.updateCurrentState(session.state, session.currentState)
                                             }
                                         } else {
+                                            // Change the mode if received
                                             if (message == "Physical Mode" || message == "Simulation Mode") {
                                                 if (!session.state.isInEnvironment("mode")) {
                                                     mode = message
@@ -289,7 +314,7 @@ fun startWebsocketClient(protocol : WebSocketComponent, session : Session, engin
                             var environment = mapOf<String, Variable>()
                             engine.mutex.withLock {
                                 environment = state.getEnvironment()
-
+                                // Read the mode at the start
                                 val readMode = state.getValue("mode", " ", true)
                                 if (readMode == null) {
                                     Log.addToLog("[Client] - Set mode to Physical Mode.", LogType.WEBSOCKET)
@@ -304,6 +329,9 @@ fun startWebsocketClient(protocol : WebSocketComponent, session : Session, engin
                                 }
                             }
 
+                            // Sender end
+                            // Launch a coroutine for each variable on this protocol with a delay of their cooldown
+                            // The variables included in the JSON are not visible and won't be shared individually
                             for ((key, value) in environment) {
                                 launch(Dispatchers.Default) {
                                     while (isActive) {
@@ -311,6 +339,7 @@ fun startWebsocketClient(protocol : WebSocketComponent, session : Session, engin
                                         var skip = false
 
                                         engine.mutex.withLock {
+                                            // Check visibility
                                             val isVisible = state.isVisible(key, protocol.name)
 
                                             if (isVisible == null) {
@@ -327,6 +356,7 @@ fun startWebsocketClient(protocol : WebSocketComponent, session : Session, engin
                                                 }
                                             }
                                         }
+                                        // Send update if visibile. Send mode only when it changes
                                         if (!skip) {
                                             if (currentValue == null) {
                                                 Log.addToLog("[Client-Send] - Skipped update for variable $key to protocol ${protocol.name}.", LogType.WEBSOCKET)
@@ -356,6 +386,7 @@ fun startWebsocketClient(protocol : WebSocketComponent, session : Session, engin
                                 }
                             }
 
+                            // Variables for JSON
                             val numericKeys = listOf(
                                 "Temperature_Organic", "Humidity_Organic", "Distance_Organic",
                                 "Temperature_PMD", "Humidity_PMD", "Distance_PMD",
@@ -387,12 +418,13 @@ fun startWebsocketClient(protocol : WebSocketComponent, session : Session, engin
                                 }
                             }
 
-                            // Continuous message consumer loop
+                            // Receiver end
                             incoming.consumeEach { frame ->
                                 if (frame is Frame.Text) {
                                     val message = frame.readText()
                                     Log.addToLog("[Client-Receive] - Received from Server: $message", LogType.WEBSOCKET)
 
+                                    // Receiving JSON update
                                     if (message.trim().startsWith("{")) {
                                         try {
                                             val jsonObject = Json.parseToJsonElement(message).jsonObject
@@ -420,6 +452,7 @@ fun startWebsocketClient(protocol : WebSocketComponent, session : Session, engin
                                             Log.addToLog("[Client-Receive] - Failed to parse JSON: ${e.localizedMessage}", LogType.WEBSOCKET)
                                         }
                                     } else {
+                                        // Receiving regular variables and checking if format is varName:value
                                         val received = message.split(':', limit = 2)
                                         if (received.size == 2) {
                                             val variable = received[0]
@@ -431,14 +464,14 @@ fun startWebsocketClient(protocol : WebSocketComponent, session : Session, engin
                                             }
 
                                             engine.mutex.withLock {
-
+                                                // Obtain current type of variable
                                                 val currentType = session.state.getType(variable)
 
                                                 if (currentType == null) {
                                                     Log.addToLog("[Client-receive] - Received a message with an unknown variable name ($variable). Update skipped.", LogType.WEBSOCKET)
                                                     return@consumeEach
                                                 }
-
+                                                //Check mutability
                                                 val isMutable = session.state.isMutable(variable, protocol.name) ?: run {
                                                     Log.addToLog("[Client-receive] - Skipped update for unknown variable $variable or unknown protocol ${protocol.name}.", LogType.WEBSOCKET)
                                                     return@consumeEach
@@ -446,13 +479,14 @@ fun startWebsocketClient(protocol : WebSocketComponent, session : Session, engin
                                                 if (!isMutable) {
                                                     return@consumeEach
                                                 }
-
+                                                // Guess the correct value type and translate
                                                 val value = stringToAcceptableType(valueReceived, currentType)
-
+                                                // Execute the update
                                                 val result = session.state.setValue(variable, value, " ", true)
                                                 if (result == -1) {
                                                     Log.addToLog("[Client-Receive] - Could not update variable $variable. Update skipped.", LogType.WEBSOCKET)
                                                 }
+                                                // Update state view
                                                 engine.updateCurrentState(session.state, session.currentState)
                                             }
                                         } else {

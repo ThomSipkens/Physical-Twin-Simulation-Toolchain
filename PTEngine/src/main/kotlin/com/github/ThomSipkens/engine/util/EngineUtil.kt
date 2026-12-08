@@ -4,6 +4,14 @@ import com.github.ThomSipkens.engine.log.Log
 import com.github.ThomSipkens.engine.log.LogType
 import kotlin.reflect.KClass
 
+/*
+    Created by T.K.H. Sipkens (1372475)
+    Eindhoven University of Technology
+    December 2026
+ */
+
+// Util constants and functions
+
 const val MAX_DOUBLE_PRECISION = 2e53
 const val MAX_FLOAT_PRECISION = 2e24
 const val ORANGE = "\u001b[38;2;255;165;0m"
@@ -26,6 +34,7 @@ fun isAcceptableType(var1 : Any) : Boolean {
     return (var1 is Number || var1 is Boolean || var1 is UInt || var1 is ULong || var1 is UByte || var1 is UShort || var1 is String || var1 is Char)
 }
 
+// Create an expected type of the received string if possible
 fun stringToAcceptableType(var1 : String, expectedType : KClass<*>? = null) : Any {
     if (expectedType != null) {
         when (expectedType) {

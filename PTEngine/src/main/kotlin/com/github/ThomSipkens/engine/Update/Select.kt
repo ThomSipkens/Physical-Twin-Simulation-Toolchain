@@ -6,8 +6,15 @@ import com.github.ThomSipkens.system.rules.actions.Action
 import com.github.ThomSipkens.system.rules.actions.selections.SelectionComponent
 import kotlin.random.Random
 
+/*
+    Created by T.K.H. Sipkens (1372475)
+    Eindhoven University of Technology
+    December 2026
+ */
+
 fun select(selection : SelectionComponent) : MutableList<Action> {
     with(selection) {
+        // Use seed if required
         val random : Random =
             if (seed == null) {
                 Random.Default
@@ -31,6 +38,7 @@ fun select(selection : SelectionComponent) : MutableList<Action> {
         val amount = range.random(random)
         val remainingOptions = options.toMutableList()
 
+        // Select how many we need
         repeat(amount) {
             val weights = mutableListOf<Double>()
             val totalWeight : Double

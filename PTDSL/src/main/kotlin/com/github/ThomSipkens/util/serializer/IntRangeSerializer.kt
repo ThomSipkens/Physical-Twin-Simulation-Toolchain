@@ -11,6 +11,14 @@ import kotlinx.serialization.json.JsonEncoder
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.jsonPrimitive
 
+/*
+    Created by T.K.H. Sipkens (1372475)
+    Eindhoven University of Technology
+    December 2026
+ */
+
+// A custom serializer for the IntRange type, which did not exist
+
 object IntRangeSerializer : KSerializer<IntRange> {
 
     override val descriptor : SerialDescriptor = JsonPrimitive.serializer().descriptor

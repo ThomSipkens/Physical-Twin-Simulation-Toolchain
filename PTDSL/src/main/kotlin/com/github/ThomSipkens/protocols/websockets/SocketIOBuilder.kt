@@ -5,6 +5,12 @@ import com.github.ThomSipkens.util.DSLTag
 import com.github.ThomSipkens.util.ENDCOLOR
 import com.github.ThomSipkens.util.ORANGE
 
+/*
+    Created by T.K.H. Sipkens (1372475)
+    Eindhoven University of Technology
+    December 2026
+ */
+
 @DSLTag
 sealed interface SocketIOProtocol {
     fun local(appendix : String, customPort : Int)
@@ -13,18 +19,21 @@ sealed interface SocketIOProtocol {
     fun output(outputEvent : String)
 }
 
+// Build a SocketIO client component
 internal class SocketIOBuilder(val name : String) : SocketIOProtocol {
     private var url : String = "ws://localhost:3000/hal"
     private var port : Int = 3000
     private var inputEvent : String = "inputUpdate"
     private var outputEvent : String = "outputUpdate"
 
+    // Usa a local url
     override fun local(appendix: String, customPort: Int) {
         val trimmedAppendix = appendix.trimStart('/')
         url = "ws://localhost:$customPort/$trimmedAppendix"
         port = customPort
     }
 
+    // Use a custom url
     override fun custom(customUrl: String, customPort: Int) {
         if (":$customPort" in customUrl) {
             url = customUrl
@@ -36,6 +45,7 @@ internal class SocketIOBuilder(val name : String) : SocketIOProtocol {
         }
     }
 
+    // Set the input event
     override fun input(inputEvent : String) {
         if (!inputEvent.isEmpty()) {
             this.inputEvent = inputEvent
@@ -45,6 +55,7 @@ internal class SocketIOBuilder(val name : String) : SocketIOProtocol {
         }
     }
 
+    // Set the output event
     override fun output(outputEvent : String) {
         if (!outputEvent.isEmpty()) {
             this.outputEvent = outputEvent

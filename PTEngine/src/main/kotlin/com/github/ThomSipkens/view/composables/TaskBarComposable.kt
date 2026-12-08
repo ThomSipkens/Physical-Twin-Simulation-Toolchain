@@ -45,6 +45,14 @@ import com.github.ThomSipkens.view.modifiers.tooltipComposable
 import java.awt.FileDialog
 import java.awt.Frame
 
+/*
+    Created by T.K.H. Sipkens (1372475)
+    Eindhoven University of Technology
+    December 2026
+ */
+
+// View of the taskbar with the open, swap use case, show model, start, stop, and pause buttons.
+
 // TODO The ToolTipArea composable is experimental, so we need to accept that it may break in future Kotlin versions!
 @OptIn(ExperimentalFoundationApi::class)
 @Composable

@@ -7,6 +7,12 @@ import com.github.ThomSipkens.util.DSLTag
 import com.github.ThomSipkens.util.MIN_COOLDOWN
 import java.lang.Exception
 
+/*
+    Created by T.K.H. Sipkens (1372475)
+    Eindhoven University of Technology
+    December 2026
+ */
+
 @DSLTag
 sealed interface System {
     fun subsystem(name : String, init : Subsystem.() -> Unit)
@@ -41,6 +47,7 @@ sealed interface System {
     fun systemBoolVar(name : String, value : Boolean, visibility : MutableSet<String>, mutability : MutableSet<String>, cooldown : Long = 5000L, preserveType: Boolean = true)
 }
 
+// Build a System component
 internal class SystemBuilder : System {
     private val subsystemBuilders = mutableListOf<SubsystemBuilder>()
     private val systemVariables = mutableListOf<SystemVariable>()
@@ -54,13 +61,17 @@ internal class SystemBuilder : System {
         return false
     }
 
+    // Create a Subsystem component
     override fun subsystem(name: String, init: Subsystem.() -> Unit) {
         val subSystemBuilder = SubsystemBuilder(name)
         subSystemBuilder.init()
         subsystemBuilders.add(subSystemBuilder)
     }
 
+    // Function to create a mutable set to user-friendly definitions of visibility and mutability sets
     override fun s(vararg elements: String): MutableSet<String> = mutableSetOf(*elements)
+
+    // Create systemvariables, simplified or detailed. You can use type names in the functions for clarity.
 
     override fun systemVar(name: String, value: Any, visible: Boolean, mutable: Boolean, cooldown : Long, preserveType: Boolean) {
         if (isDefined(name)) {
@@ -186,6 +197,7 @@ internal class SystemBuilder : System {
         systemVar(name, value, visibility, mutability, cooldown, preserveType)
     }
 
+    // Build and check for duplicate subsystem names
     fun build() : SystemComponent {
         val foundNames = mutableListOf<String>()
         for (subsystem in subsystemBuilders) {

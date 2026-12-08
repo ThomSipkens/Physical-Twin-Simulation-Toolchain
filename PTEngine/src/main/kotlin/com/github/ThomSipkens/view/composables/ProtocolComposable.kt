@@ -33,7 +33,6 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
-import androidx.compose.ui.text.substring
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.DpOffset
 import androidx.compose.ui.unit.dp
@@ -42,7 +41,6 @@ import com.github.ThomSipkens.view.control.Controller
 import com.github.ThomSipkens.view.modifiers.buttonColor
 import com.github.ThomSipkens.view.modifiers.canvasColor
 import com.github.ThomSipkens.view.modifiers.cardComposable
-import com.github.ThomSipkens.view.modifiers.errorColor
 import com.github.ThomSipkens.view.modifiers.iconButtonComposable
 import com.github.ThomSipkens.view.modifiers.infoColor
 import com.github.ThomSipkens.view.modifiers.standardModifier
@@ -50,10 +48,18 @@ import com.github.ThomSipkens.view.modifiers.startColor
 import com.github.ThomSipkens.view.modifiers.stopColor
 import com.github.ThomSipkens.view.modifiers.textComposable
 import com.github.ThomSipkens.view.modifiers.tooltipComposable
-import com.github.ThomSipkens.view.modifiers.warningColor
 import com.github.ThomSipkens.view.modifiers.websocketColor
 import io.ktor.utils.io.CancellationException
 
+/*
+    Created by T.K.H. Sipkens (1372475)
+    Eindhoven University of Technology
+    December 2026
+ */
+
+// View of the protocol log.
+
+// TODO The ToolTipArea composable is experimental, so we need to accept that it may break in future Kotlin versions!
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
 fun protocolComposable(controller: Controller, modifier: Modifier = Modifier) {
@@ -91,6 +97,12 @@ fun protocolComposable(controller: Controller, modifier: Modifier = Modifier) {
                             }
                             it.substring(9).startsWith("[WEBSOCKET] ") -> {
                                 Text(getLogText(it, websocketColor))
+                            }
+                            it.substring(9).startsWith("[SOCKETIO] ") -> {
+                                Text(getLogText(it, websocketColor))
+                            }
+                            it.substring(9).startsWith("[OPCUA] ") -> {
+                                Text(getLogText(it, startColor))
                             }
                             else -> {
                                 Text(it,color = infoColor)

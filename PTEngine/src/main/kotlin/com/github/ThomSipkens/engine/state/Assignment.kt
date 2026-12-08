@@ -12,17 +12,26 @@ import com.github.ThomSipkens.engine.util.isAcceptableType
 import com.github.ThomSipkens.engine.util.isUnsigned
 import kotlin.math.abs
 
+/*
+    Created by T.K.H. Sipkens (1372475)
+    Eindhoven University of Technology
+    December 2026
+ */
+
 // Check if type of var2 is compatible with var1 and returns a compatible value to match the type.
 // Returns Error Object
 fun getTypeCompatibleValue(var1 : Any, var2 : Any, overflowSetting : Feedback) : Any {
     if (isAcceptableType(var2)) {
+        // No check needed
         if (var1::class == var2::class) {
             Log.addToLog("[State] - A type compatibility check was performed when it was not required. This is likely a backend issue and should not affect correctness.", LogType.WARNING)
             return var2
         }
 
+        // Both types are signed and unsigned numbers
         if ((var1 is Number || isUnsigned(var1)) && (var2 is Number || isUnsigned(var2))) {
             if (overflowSetting != Feedback.NONE) {
+                // Obtain sizes of the types to check fitness
                 val sizeVar1 = getNumberTypeSize(var1)
                 if (sizeVar1 == -1) {
                     Log.addToLog("[State] - Could not check the size of a number type for type preservation: $var1 (${var1::class.simpleName}). The given type was not a number. This is likely a backend error.", LogType.ERROR)
@@ -75,10 +84,11 @@ fun getTypeCompatibleValue(var1 : Any, var2 : Any, overflowSetting : Feedback) :
 // Var1 is the current value that needs to be updated with var2 if possible. It returns a value of var2 that is converted
 // to fit var1.
 // Returns Error Object
-fun convertNumberTypes(var1 : Any, var2 : Any, checkedFit : Boolean, overflowSettings: Feedback) : Any {
-
+private fun convertNumberTypes(var1 : Any, var2 : Any, checkedFit : Boolean, overflowSettings: Feedback) : Any {
+    // The new value is a number
     if (var2 is Number) {
 
+        // If we haven't checked yet if it fits in the range, we check it.
         if (!checkedFit) {
             val var2Double = var2.toDouble()
             val doesFit = when (var1) {
@@ -98,6 +108,7 @@ fun convertNumberTypes(var1 : Any, var2 : Any, checkedFit : Boolean, overflowSet
                 }
             }
 
+            // Act on an overflow, based on the overflow settings
             if (!doesFit) {
                 if (overflowSettings == Feedback.ERRORS) {
                     Log.addToLog("[State] - Could not update variable $var1 (${var1::class.simpleName}) with $var2 (${var2::class.simpleName}). The update value did not fit. This can be avoided by disabling preserveType, disabling overflow errors, or making the value fit.", LogType.ERROR)
@@ -108,10 +119,12 @@ fun convertNumberTypes(var1 : Any, var2 : Any, checkedFit : Boolean, overflowSet
             }
         }
 
+        // It could fit
         when (var1) {
             is Int -> return var2.toInt()
             is Long -> return var2.toLong()
             is Double -> {
+                // Check if a double loses precision
                 if (overflowSettings != Feedback.NONE && abs(var2.toDouble()) > MAX_DOUBLE_PRECISION) {
                     if (overflowSettings == Feedback.ERRORS) {
                         Log.addToLog("[System] - Could not update variable $var1 (${var1::class.simpleName}) with $var2 (${var2::class.simpleName}). The type conversion resulted in a loss of precision. The maximum precision of 2e53 was reached (DOUBLE). This can be avoided by disabling preserveType, disabling overflow errors, or making the value fit.", LogType.ERROR)
@@ -123,6 +136,7 @@ fun convertNumberTypes(var1 : Any, var2 : Any, checkedFit : Boolean, overflowSet
                 return var2.toDouble()
             }
             is Float -> {
+                // Check if a float loses precision
                 if (overflowSettings != Feedback.NONE && abs(var2.toFloat()) > MAX_FLOAT_PRECISION) {
                     if (overflowSettings == Feedback.ERRORS) {
                         Log.addToLog("[System] - Could not update variable $var1 (${var1::class.simpleName}) with $var2 (${var2::class.simpleName}). The type conversion resulted in a loss of precision. The maximum precision of 2e24 was reached (FLOAT). This can be avoided by disabling preserveType, disabling overflow errors, or making the value fit.", LogType.ERROR)
@@ -169,6 +183,7 @@ fun convertNumberTypes(var1 : Any, var2 : Any, checkedFit : Boolean, overflowSet
             }
         }
     }
+    // The new value is an unsigned number (unsigned is not a child of Number)
     if (isUnsigned(var2)) {
         val var2ULong = when (var2) {
             is UInt -> var2.toULong()
@@ -181,6 +196,7 @@ fun convertNumberTypes(var1 : Any, var2 : Any, checkedFit : Boolean, overflowSet
             }
         }
 
+        // Check if it fits
         if (!checkedFit) {
             // It is not needed to check Float and Double, as they will not trigger a fit check.
             val doesFit = when (var1) {
@@ -197,6 +213,7 @@ fun convertNumberTypes(var1 : Any, var2 : Any, checkedFit : Boolean, overflowSet
                     return ErrorObject
                 }
             }
+            // Act on an overflow, based on the overflow settings
             if (!doesFit) {
                 if (overflowSettings == Feedback.ERRORS) {
                     Log.addToLog("[State] - Could not perform action update $var1 (${var1::class.simpleName}) with $var2 (${var2::class.simpleName}). The update value did not fit. This can be avoided by disabling preserveType, disabling overflow errors, or making the value fit.", LogType.ERROR)
@@ -207,6 +224,7 @@ fun convertNumberTypes(var1 : Any, var2 : Any, checkedFit : Boolean, overflowSet
             }
         }
 
+        // It fits
         when (var1) {
             is UInt -> return var2ULong.toUInt()
             is ULong -> return var2ULong
@@ -214,6 +232,7 @@ fun convertNumberTypes(var1 : Any, var2 : Any, checkedFit : Boolean, overflowSet
             is UShort -> return var2ULong.toUShort()
             is Int -> return var2ULong.toInt()
             is Double -> {
+                // Check if a double loses precision
                 if (overflowSettings != Feedback.NONE && abs(var2ULong.toDouble()) > MAX_DOUBLE_PRECISION) {
                     if (overflowSettings == Feedback.ERRORS) {
                         Log.addToLog("[System] - Could not update variable $var1 (${var1::class.simpleName}) with $var2 (${var2::class.simpleName}). The type conversion resulted in a loss of precision. The maximum precision of 2e53 was reached (DOUBLE). This can be avoided by disabling preserveType, disabling overflow errors, or making the value fit.", LogType.ERROR)
@@ -225,6 +244,7 @@ fun convertNumberTypes(var1 : Any, var2 : Any, checkedFit : Boolean, overflowSet
                 return var2ULong.toDouble()
             }
             is Float -> {
+                // Check if a float loses precision
                 if (overflowSettings != Feedback.NONE && abs(var2ULong.toFloat()) > MAX_FLOAT_PRECISION) {
                     if (overflowSettings == Feedback.ERRORS) {
                         Log.addToLog("[System] - Could not update variable $var1 (${var1::class.simpleName}) with $var2 (${var2::class.simpleName}). The type conversion resulted in a loss of precision. The maximum precision of 2e24 was reached (FLOAT). This can be avoided by disabling preserveType, disabling overflow errors, or making the value fit.", LogType.ERROR)
@@ -245,8 +265,8 @@ fun convertNumberTypes(var1 : Any, var2 : Any, checkedFit : Boolean, overflowSet
     return ErrorObject
 }
 
-// Going from smallest to largest. The order is mixed up intentionally to put (expected) most common ones on top
-fun getNumberTypeSize(var1 : Any) : Int {
+// Obtain an ordering of the types that need to be checked. An original estimation of fitting can be based on this.
+private fun getNumberTypeSize(var1 : Any) : Int {
     return when (var1) {
         is Int, is UInt -> 3
         is Double -> 6

@@ -5,6 +5,13 @@ import com.github.ThomSipkens.engine.log.LogType
 import com.github.ThomSipkens.engine.util.MAX_DOUBLE_PRECISION
 import com.github.ThomSipkens.engine.util.isAcceptableType
 
+/*
+    Created by T.K.H. Sipkens (1372475)
+    Eindhoven University of Technology
+    December 2026
+ */
+
+// Return null when a mistake happens
 fun evaluateCondition(value: Any, targetValue: Any, typeSensitive: Boolean, operator: String) : Boolean? {
     if (typeSensitive && value::class != targetValue::class) {
         Log.addToLog("[System] - Could not evaluate condition '$value (${value::class.simpleName}) $operator $targetValue (${targetValue::class.simpleName})'. There was no way to evaluate these types. This may be due to type-sensitivity.", LogType.ERROR)
@@ -33,7 +40,7 @@ fun evaluateCondition(value: Any, targetValue: Any, typeSensitive: Boolean, oper
         "lt" -> evaluateDifference(value, targetValue, typeSensitive, operator)
         else -> {
             Log.addToLog("[System] - Could not evaluate RuleCondition. The given operator $operator is not supported. This is likely a backend issue.", LogType.ERROR)
-            return null
+            null
         }
     }
 }
@@ -54,6 +61,8 @@ private fun evaluateOr(value: Any, targetValue: Any) : Boolean? {
     return null
 }
 
+// Compare eq, neq
+// neq can invert the result
 private fun evaluateEq(value: Any, targetValue: Any, typeSensitive: Boolean, operator : String) : Boolean? {
     if (value::class == targetValue::class) {
         return when {
@@ -84,6 +93,7 @@ private fun evaluateEq(value: Any, targetValue: Any, typeSensitive: Boolean, ope
     return null
 }
 
+// Compare >,<,>=,<=
 private fun evaluateDifference(value: Any, targetValue: Any, typeSensitive: Boolean, operator : String) : Boolean? {
     if (isNumber(value) && isNumber(targetValue)) {
         if (value is Double || value is Float || targetValue is Double || targetValue is Float) {
@@ -138,6 +148,7 @@ private fun evaluateDifference(value: Any, targetValue: Any, typeSensitive: Bool
     return null
 }
 
+// Compare numbers
 // Pre: call isNumber on the values
 private fun compareNumbers(value : Any, targetValue: Any) : Int {
     if (value is Double || value is Float || targetValue is Double || targetValue is Float) {
@@ -170,11 +181,11 @@ private fun compareNumbers(value : Any, targetValue: Any) : Int {
     return toLong(value)!!.compareTo(toLong(targetValue)!!)
 }
 
+// Check if it a number.
 private fun isNumber(var1 : Any) : Boolean {
     return (var1 is Number || var1 is UShort || var1 is UByte || var1 is UInt || var1 is ULong)
 }
 
-// Returns ErrorObject
 private fun toDouble(var1 : Any) : Double? {
     return when (var1) {
         is Number -> var1.toDouble()

@@ -8,9 +8,17 @@ import com.github.ThomSipkens.engine.log.Log
 import com.github.ThomSipkens.engine.log.LogType
 import com.github.ThomSipkens.view.formatting.formatModel
 
+/*
+    Created by T.K.H. Sipkens (1372475)
+    Eindhoven University of Technology
+    December 2026
+ */
+
 class Controller {
+    // The one instance of the engine
     private val engine : Engine = Engine()
 
+    // Variables to obtain the information from the engine and to provide information to the view
     val read get() = engine.read
     val currentUseCase get() = engine.currentUsecase
     val useCases get() = engine.useCases
@@ -85,6 +93,7 @@ class Controller {
         return engine.getProtocolNames()
     }
 
+    // Function to create the lines for the model popup
     fun getFormattedModel() : List<String> {
         val emulator = currentSimulator
         val useCaseName = currentUseCase

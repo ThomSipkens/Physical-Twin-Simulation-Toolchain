@@ -7,4 +7,10 @@ import kotlinx.coroutines.Job
 import com.github.ThomSipkens.engine.state.State
 import com.github.ThomSipkens.system.variables.Variable
 
+/*
+    Created by T.K.H. Sipkens (1372475)
+    Eindhoven University of Technology
+    December 2026
+ */
+
 data class Session(val fileName : String, val simulator : SimulatorComponent, val usecase : UseCaseComponent, val state : State, val job : Job, val currentState : SnapshotStateMap<String, Variable>)

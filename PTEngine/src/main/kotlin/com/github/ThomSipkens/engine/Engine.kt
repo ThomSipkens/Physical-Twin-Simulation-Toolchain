@@ -29,12 +29,14 @@ import com.github.ThomSipkens.protocols.SocketIOComponent
 import com.github.ThomSipkens.protocols.WebSocketComponent
 import com.github.ThomSipkens.system.rules.actions.ConditionAction
 import com.github.ThomSipkens.system.rules.actions.ExpressionAction
+import kotlinx.coroutines.CancellationException
 
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
@@ -44,8 +46,17 @@ import java.io.File
 import kotlin.collections.forEach
 import kotlin.time.Duration.Companion.milliseconds
 
+/*
+    Created by T.K.H. Sipkens (1372475)
+    Eindhoven University of Technology
+    December 2026
+ */
+
+// Functions create local variables for session so that jobs can finish if the main job is cancelled.
+
 class Engine() {
 
+    // Variables that can be shared with the controller
     private var currentSession by mutableStateOf<Session?>(null)
     val read get() = currentSession != null
     val currentUsecase get() = currentSession?.usecase?.name
@@ -53,12 +64,15 @@ class Engine() {
     val currentState get() = currentSession?.currentState
     val currentFileName get() = currentSession?.fileName
     val currentSimulator get() = currentSession?.simulator
+
+    // Mutex to share the environment
     val mutex = Mutex()
 
-
+    // Read a simulator file
     fun readSimulator(filePath : String) {
         val session = currentSession
 
+        // Stop a current session
         if (session != null) {
             stopSimulator()
         }
@@ -81,6 +95,7 @@ class Engine() {
 
             clearCurrentLoad()
 
+            // We were able to read it, we initialise a session
             initialiseSimulator(file.nameWithoutExtension, readEmulator)
             return
         }
@@ -89,13 +104,12 @@ class Engine() {
             LogType.ERROR)
     }
 
-    // Does not clear the values yet to provide them to the user while stopped.
     fun stopSimulator() {
         pauseSimulator(stopping = true)
         clearCurrentLoad()
     }
 
-
+    // Pausing cancels the main job
     fun pauseSimulator(stopping : Boolean = false) {
         val session = currentSession
 
@@ -118,7 +132,7 @@ class Engine() {
         }
     }
 
-    // The only place that makes items null
+    // The only place that makes currentSession null
     private fun clearCurrentLoad() {
         currentSession = null
     }
@@ -172,6 +186,7 @@ class Engine() {
         }
     }
 
+    // Swap to a new use case
     fun swapUsecase(name : String) {
 
         val session = currentSession
@@ -181,6 +196,7 @@ class Engine() {
             return
         }
 
+        // The simulator is stopped
         stopSimulator()
 
         val readUsecase = getUsecase(name, session)
@@ -191,6 +207,7 @@ class Engine() {
         }
 
         try {
+            // Generate a new session with a new use case
             val readState = State(readUsecase.protocols, readUsecase.system, readUsecase.settings)
             val readCurrentState = mutableStateMapOf<String, Variable>()
             CoroutineScope(Dispatchers.Default).launch {
@@ -210,6 +227,7 @@ class Engine() {
         Log.addToLog("[Use-case] - Swapped to use-case to $name.", LogType.INFO)
     }
 
+    // Obtain the current use case
     fun getUsecase(name : String, runningSession : Session? = currentSession) : UseCaseComponent? {
         val session = runningSession
         if (session == null) {
@@ -226,13 +244,12 @@ class Engine() {
         return null
     }
 
-    // Be sure to clear it when you restart
+    // Update the state for the view
     fun updateCurrentState(state : State, currentState: SnapshotStateMap<String, Variable>) {
         val snapshot : Map<String, Variable> = state.getEnvironment()
 
         snapshot.forEach { (key, value) ->
             if (value is SubsystemVariable) {
-                //currentState["(${value.subsystemName}) " + key] = value
                 currentState[key] = value
             } else {
                 currentState[key] = value
@@ -240,6 +257,7 @@ class Engine() {
         }
     }
 
+    // Make a variable visible to a protocol
     fun makeVisible(varName : String, protocolName : String) {
         val session = currentSession
 
@@ -273,6 +291,7 @@ class Engine() {
 
     }
 
+    // Make a variable invisible to a protocol
     fun makeInvisible(varName : String, protocolName : String) {
         val session = currentSession
 
@@ -307,6 +326,7 @@ class Engine() {
 
     }
 
+    // Make a variable mutable to a protocol
     fun makeMutable(varName : String, protocolName : String) {
         val session = currentSession
 
@@ -342,6 +362,7 @@ class Engine() {
 
     }
 
+    // Make a variable immutable to a protocol
     fun makeImmutable(varName : String, protocolName : String) {
         val session = currentSession
 
@@ -374,6 +395,7 @@ class Engine() {
         }
     }
 
+    // get all protocols in the simulator. Does not mean they are active.
     fun getProtocolNames() : Set<String> {
         val session = currentSession
 
@@ -385,6 +407,9 @@ class Engine() {
         return session.state.getProtocolNames()
     }
 
+    // Generate a job for the main execution cycle.
+    // All rules execute every own cooldown.
+    // If a condition is true, all actions and selections are executed.
     private fun generateJob(readUseCase : UseCaseComponent, readState : State, readCurrentState: SnapshotStateMap<String, Variable>) : Job {
         with(readUseCase) {
             val scope = CoroutineScope(Dispatchers.Default)
@@ -402,6 +427,7 @@ class Engine() {
                                     try {
                                         updateCurrentState(localState, localCurrentState)
                                         val updateStash = mutableListOf<StashedUpdate>()
+                                        // Compute condition
                                         val ruleCond = compute(rule.condition.condition, localState, rule.condition.typeSensitive)
 
                                         if (ruleCond == null) {
@@ -409,7 +435,9 @@ class Engine() {
                                             return@withLock
                                         }
 
+                                        // Compute actions if the condition is true. Stash them in a list.
                                         if (ruleCond) {
+                                            // Compute actions
                                             for (action in rule.action.actions) {
                                                 when (action) {
                                                     is ExpressionAction -> {
@@ -431,6 +459,7 @@ class Engine() {
                                                 }
                                             }
 
+                                            // Compute selections
                                             for (selection in rule.action.selections) {
                                                 val updates = select(selection)
 
@@ -460,18 +489,19 @@ class Engine() {
 
                                         val updatedVariables = mutableListOf<String>()
 
+                                        // Update the entire stash. Warn if a variable is udpated twice in one rule.
                                         for (update in updateStash) {
                                             val result = localState.setValue(update.varname, update.computation, update.scope)
 
                                             if (updatedVariables.contains(update.varname) && result == 0) {
-                                                Log.addToLog("[State] - Variable ${update.varname} was updated more than once in one step.", LogType.WARNING)
+                                                Log.addToLog("[State] - Variable ${update.varname} was updated more than once in one rule.", LogType.WARNING)
                                             } else if (result == 0) {
                                                 updatedVariables.add(update.varname)
                                             }
                                         }
                                         updateCurrentState(localState, localCurrentState)
                                     } catch (e : Exception) {
-                                        Log.addToLog("[Scheduler] - An error occurred while performing a step update of the variables.", LogType.ERROR)
+                                        Log.addToLog("[Scheduler] - An error occurred while performing a rule update of the variables.", LogType.ERROR)
                                         Log.addToLog("$[Scheduler] - ${e.printStackTrace()}", LogType.ERROR)
                                     }
                                 }
@@ -486,6 +516,8 @@ class Engine() {
 
     }
 
+    // Change the cooldown of a variable.
+    // This can only happen when paused because the coroutines cannot be running for rules.
     fun updateCooldown(varname: String, cooldown: String) {
         val session = currentSession
 
@@ -512,6 +544,7 @@ class Engine() {
         }
     }
 
+    // Manual update of a variable value
     fun updateVariable(varName : String, value : String) {
         val session = currentSession
 
@@ -534,6 +567,7 @@ class Engine() {
                         return@withLock
                     }
 
+                    // Guess what the user was trying to type and create a value
                     val newValue = stringToAcceptableType(value, currentValue::class)
 
 
@@ -552,6 +586,9 @@ class Engine() {
 
 
             } catch (e: Exception) {
+                if (e is CancellationException) {
+                    ensureActive()
+                }
                 Log.addToLog(e.printStackTrace().toString(), LogType.ERROR)
             }
 
@@ -559,15 +596,8 @@ class Engine() {
 
     }
 
+    // Start the simulator
     fun startSimulator() {
-        //TODO: What happens if an update is inbound or outbound. This can destroy the functionality of the system,
-        // while at the same time, response time can be vital in DT, so you don't always want to wait for updates.
-        // This is fixed with Mutex. Writing tasks share a "key" that they need to update. If the other has it, it has to wait.
-
-        //TODO: What if outbound updates happen at the same time as scheduled updates? They might be sent mid-update.
-        // We use the snapshot pattern.
-        // Atomic Swap / Immutable State patterns?
-
         val session = currentSession
 
         if (session == null) {
@@ -600,6 +630,7 @@ class Engine() {
         }
     }
 
+    // Start all protocol clients and servers. No reference is kept, but they cancel when the main job cancels
     private fun startProtocols(protocols : List<ProtocolComponent>, session : Session) {
         protocols.forEach {
             when (it) {

@@ -18,6 +18,12 @@ import java.nio.charset.StandardCharsets
 import kotlin.coroutines.cancellation.CancellationException
 import kotlin.time.Duration.Companion.milliseconds
 
+/*
+    Created by T.K.H. Sipkens (1372475)
+    Eindhoven University of Technology
+    December 2026
+ */
+
 fun startMQTTClient(protocol: MQTTComponent, session: Session, engine: Engine) {
     val scope = CoroutineScope(Dispatchers.IO + session.job)
 
@@ -36,21 +42,25 @@ fun startMQTTClient(protocol: MQTTComponent, session: Session, engine: Engine) {
 
             val topic = protocol.topic
 
+            // Receiver end
             client.subscribeWith()
                 .topicFilter("$topic/in/+")
                 .callback { publish ->
+                    // Obtain variable based on topic
                     val detailedTopic = publish.topic.toString()
                     val varName = detailedTopic.substringAfterLast('/')
                     val msg = String(publish.payloadAsBytes, StandardCharsets.UTF_8)
                     Log.addToLog("[Client-Receive] - Received on $detailedTopic: $msg", LogType.MQTT)
 
                     scope.launch(Dispatchers.Default) {
+                        // Use mutex when accessing state
                         engine.mutex.withLock {
+                            // Obtain type of variable that is received
                             val currentType = state.getType(varName) ?: run {
                                 Log.addToLog("[Client-Receive] - Skipped unknown variable $varName.", LogType.MQTT)
                                 return@withLock
                             }
-
+                            // Check if the variable is mutable
                             val isMutable = state.isMutable(varName, protocol.name) ?: run {
                                 Log.addToLog(
                                     "[Client-Receive] - Skipped update for unknown variable $varName or unknown protocol ${protocol.name}.",
@@ -58,13 +68,17 @@ fun startMQTTClient(protocol: MQTTComponent, session: Session, engine: Engine) {
                                 )
                                 return@withLock
                             }
+                            // Do not update if not mutable
                             if (!isMutable) return@withLock
 
+                            // Guess the correct value type and translate
                             val value = stringToAcceptableType(msg, currentType)
+                            // Update the variable
                             val result = state.setValue(varName, value, " ", true)
                             if (result == -1) {
                                 Log.addToLog("[Client-Receive] - Could not update variable $varName. Update skipped.", LogType.MQTT)
                             }
+                            // Update the state view
                             engine.updateCurrentState(state, session.currentState)
                         }
                     }
@@ -76,10 +90,13 @@ fun startMQTTClient(protocol: MQTTComponent, session: Session, engine: Engine) {
 
             val environment = engine.mutex.withLock { state.getEnvironment() }
 
+            // Sender end
+            // Launch a coroutine for each variable on this protocol with a delay of their cooldown
             for ((key, variable) in environment) {
                 launch(Dispatchers.Default) {
                     delay(variable.cooldown.milliseconds)
 
+                    // Keep going until shut down
                     while (isActive) {
                         if (!client.state.isConnected) {
                             delay(1000.milliseconds)
@@ -89,6 +106,7 @@ fun startMQTTClient(protocol: MQTTComponent, session: Session, engine: Engine) {
                         var currentValue: Any? = null
                         var skip = false
 
+                        // Check if the variable is visible.
                         engine.mutex.withLock {
                             val isVisible = state.isVisible(key, protocol.name)
                             if (isVisible == null) {
@@ -104,6 +122,7 @@ fun startMQTTClient(protocol: MQTTComponent, session: Session, engine: Engine) {
                             }
                         }
 
+                        // Send the variable if it is visible
                         if (!skip) {
                             if (currentValue == null) {
                                 Log.addToLog(
@@ -136,7 +155,6 @@ fun startMQTTClient(protocol: MQTTComponent, session: Session, engine: Engine) {
                     client.disconnect().join()
                 }
             } catch (_: Exception) {
-                // Ignore disconnect errors during shutdown
             }
             Log.addToLog("[Client] - Disconnected.", LogType.MQTT)
         }
