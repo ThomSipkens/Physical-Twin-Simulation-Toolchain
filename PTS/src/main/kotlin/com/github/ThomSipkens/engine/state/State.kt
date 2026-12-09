@@ -100,7 +100,7 @@ class State(val protocols : List<ProtocolComponent>, val system : SystemComponen
                 }
             }
 
-            // We may assume there are no duplicate names. A check is performed during the creation of the EmulatorSystem.
+            // We may assume there are no duplicate names. A check is performed during the creation of the SimulatorSystem.
             subsystemNames.add(subsystem.name)
         }
     }

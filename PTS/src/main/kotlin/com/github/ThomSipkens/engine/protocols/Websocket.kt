@@ -271,6 +271,7 @@ fun startWebsocketServer(protocol : WebSocketComponent, session : Session, engin
             }
         } catch (e : Exception) {
             Log.addToLog("[Server] - Critical Error : ${e.localizedMessage}", LogType.WEBSOCKET)
+            e.printStackTrace()
         }
 
     }

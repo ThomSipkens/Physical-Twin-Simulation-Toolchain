@@ -72,7 +72,7 @@ fun taskBarComposable(controller : Controller) {
                             if (controller.useCases != null) {
                                 expanded = true
                             } else {
-                                Log.addToLog("[Use-case] - No use-case found. No emulator has been loaded.", LogType.WARNING)
+                                Log.addToLog("[Use-case] - No use-case found. No simulator has been loaded.", LogType.WARNING)
                             }
                         }) {
                             Icon(Icons.Outlined.SwapHoriz, contentDescription = "Swap Use-case", tint = Color.Gray)
@@ -111,7 +111,7 @@ fun taskBarComposable(controller : Controller) {
                             if (controller.read) {
                                 controller.toggleModel()
                             } else {
-                                Log.addToLog("[View] - Could not show model. No emulator has been loaded.", LogType.WARNING)
+                                Log.addToLog("[View] - Could not show model. No simulator has been loaded.", LogType.WARNING)
                             }
                         }) {
                         // Note that painterResource is depricated and may break in the future.

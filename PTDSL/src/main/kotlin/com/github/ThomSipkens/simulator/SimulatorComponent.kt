@@ -29,10 +29,10 @@ fun SimulatorComponent.save(fileName : String) {
 
     // Use a custom extension
     File(JSON_OUTPUT_DIRECTORY, fileName + ".ptem").writeText(jsonString)
-    println("Saved the emulator configuration in Json as $fileName in $JSON_OUTPUT_DIRECTORY.")
+    println("Saved the simulator configuration in Json as $fileName in $JSON_OUTPUT_DIRECTORY.")
 }
 
-// Create an emulator block to define an EmulatorComponent
+// Create a simulator block to define an SimulatorComponent
 fun simulator(init : Simulator.() -> Unit) : SimulatorComponent {
     val simulatorBuilder = SimulatorBuilder()
     simulatorBuilder.init()

@@ -95,12 +95,12 @@ class Controller {
 
     // Function to create the lines for the model popup
     fun getFormattedModel() : List<String> {
-        val emulator = currentSimulator
+        val simulator = currentSimulator
         val useCaseName = currentUseCase
         val formattedList = mutableListOf<String>()
 
-        if (emulator == null) {
-            Log.addToLog("[Model] - Could not show model. No emulator has been loaded. Please try again.", LogType.ERROR)
+        if (simulator == null) {
+            Log.addToLog("[Model] - Could not show model. No simulator has been loaded. Please try again.", LogType.ERROR)
             formattedList.add("Unknown Model")
             return formattedList
         }

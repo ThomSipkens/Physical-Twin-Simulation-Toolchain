@@ -71,27 +71,28 @@ class Engine() {
         val file : File = File(filePath)
 
         if (file.exists() && file.canRead()) {
-            var readEmulator : SimulatorComponent? = null
+            var readSimulator : SimulatorComponent? = null
             try {
-                readEmulator = customJson.decodeFromString<SimulatorComponent>(file.readText())
+                readSimulator = customJson.decodeFromString<SimulatorComponent>(file.readText())
             } catch (e : Exception) {
-                Log.addToLog("[Loading] - Could not load emulator file at $filePath. The structure could not be read correctly. Verify that it is an emulator file and that the syntax is correct. You can utilize the DSL to verify this. Error: ${e.message}", LogType.ERROR)
+                Log.addToLog("[Loading] - Could not load simulator file at $filePath. The structure could not be read correctly. Verify that it is a simulator file and that the syntax is correct. You can utilize the DSL to verify this. Error: ${e.message}", LogType.ERROR)
                 return
             }
 
             clearCurrentLoad()
 
             // We were able to read it, we initialise a session
-            initialiseSimulator(file.nameWithoutExtension, readEmulator)
+            initialiseSimulator(file.nameWithoutExtension, readSimulator)
             return
         }
 
-        Log.addToLog("[Loading] - Could not load emulator file at $filePath. Check if the file exists and that there is permission to access it.",
+        Log.addToLog("[Loading] - Could not load simulator file at $filePath. Check if the file exists and that there is permission to access it.",
             LogType.ERROR)
     }
 
     fun stopSimulator() {
         pauseSimulator(stopping = true)
+        Log.addToLog("[Play] - Stopping the simulator.", LogType.INFO)
         clearCurrentLoad()
     }
 
@@ -104,16 +105,19 @@ class Engine() {
             val job = session.job
             if (job.isActive) {
                 job.cancel()
+                if (!stopping) {
+                    Log.addToLog("[Play] - Paused the simulator.", LogType.INFO)
+                }
             } else {
                 if (!stopping) {
-                    Log.addToLog("[Play] - Could not pause the emulator. Emulator is not running.", LogType.WARNING)
+                    Log.addToLog("[Play] - Could not pause the simulator. Simulator is not running.", LogType.WARNING)
                 }
             }
         } else {
             if (stopping) {
-                Log.addToLog("[Play] - Could not stop the emulator. No emulator has been loaded.", LogType.WARNING)
+                Log.addToLog("[Play] - Could not stop the simulator. No simulator has been loaded.", LogType.WARNING)
             } else {
-                Log.addToLog("[Play] - Could not pause the emulator. No emulator has been loaded.", LogType.WARNING)
+                Log.addToLog("[Play] - Could not pause the simulator. No simulator has been loaded.", LogType.WARNING)
             }
         }
     }
@@ -123,13 +127,13 @@ class Engine() {
         currentSession = null
     }
 
-    // req: readEmulator != Null
-    private fun initialiseSimulator(fileName : String, readEmulator: SimulatorComponent) {
+    // req: readSimulator != Null
+    private fun initialiseSimulator(fileName : String, readSimulator: SimulatorComponent) {
 
-        with(readEmulator) {
+        with(readSimulator) {
             // No use-cases
             if (useCases.isEmpty()) {
-                Log.addToLog("[Initialize] - Could not initialize emulator. There are no use-cases defined. Define at least one.",
+                Log.addToLog("[Initialize] - Could not initialize simulator. There are no use-cases defined. Define at least one.",
                     LogType.ERROR)
                 return
             }
@@ -138,18 +142,18 @@ class Engine() {
             val names = mutableSetOf<String>()
             useCases.forEach { names.add(it.name)}
             if (names.size != useCases.size) {
-                Log.addToLog("[Initialize] - Could not initialize emulator. There are use-cases with duplicate names. Change them to be unique and non-empty.",
+                Log.addToLog("[Initialize] - Could not initialize simulator. There are use-cases with duplicate names. Change them to be unique and non-empty.",
                     LogType.ERROR)
                 return
             }
             // Empty use-case name
             (names.forEach { if (it.isEmpty()) {
-                Log.addToLog("[Initialize] - Could not initialize emulator. There is a use-case with an empty name. Ensure every use-case is non-empty.",
+                Log.addToLog("[Initialize] - Could not initialize simulator. There is a use-case with an empty name. Ensure every use-case is non-empty.",
                     LogType.ERROR)
                 return
             } })
 
-            // Figure out all information of the Emulator
+            // Figure out all information of the Simulator
             val readUsecase = useCases.first()
             try {
                 val readState = State(readUsecase.protocols, readUsecase.system, readUsecase.settings)
@@ -161,11 +165,11 @@ class Engine() {
                 }
                 val readJob = generateJob(readUsecase, readState, readCurrentState)
 
-                // Storing the information of the Emulator
-                currentSession = Session(fileName, readEmulator, readUsecase, readState, readJob, readCurrentState)
+                // Storing the information of the Simulator
+                currentSession = Session(fileName, readSimulator, readUsecase, readState, readJob, readCurrentState)
             } catch (e : PTException) {
                 clearCurrentLoad()
-                Log.addToLog("[Initialize] - Could not initialize emulator.", LogType.WARNING)
+                Log.addToLog("[Initialize] - Could not initialize simulator.", LogType.WARNING)
                 return
             }
 
@@ -178,7 +182,7 @@ class Engine() {
         val session = currentSession
 
         if (session == null) {
-            Log.addToLog("[Use-case] - Could not swap use-case. No emulator has been loaded.", LogType.ERROR)
+            Log.addToLog("[Use-case] - Could not swap use-case. No simulator has been loaded.", LogType.ERROR)
             return
         }
 
@@ -206,7 +210,7 @@ class Engine() {
             currentSession = Session(session.fileName, session.simulator, readUsecase, readState, readJob, readCurrentState)
         } catch (e : PTException) {
             clearCurrentLoad()
-            Log.addToLog("[Use-Case] - Could not swap use-case. Closed the current emulator.", LogType.WARNING)
+            Log.addToLog("[Use-Case] - Could not swap use-case. Closed the current simulator.", LogType.WARNING)
         }
 
 
@@ -217,7 +221,7 @@ class Engine() {
     fun getUsecase(name : String, runningSession : Session? = currentSession) : UseCaseComponent? {
         val session = runningSession
         if (session == null) {
-            Log.addToLog("[Use-case] - Could not obtain the use-case. No emulator has been loaded.", LogType.ERROR)
+            Log.addToLog("[Use-case] - Could not obtain the use-case. No simulator has been loaded.", LogType.ERROR)
             return null
         }
 
@@ -248,12 +252,12 @@ class Engine() {
         val session = currentSession
 
         if (session == null) {
-            Log.addToLog("[State-Edit] - Could not update visibility. No emulator has been loaded.", LogType.ERROR)
+            Log.addToLog("[State-Edit] - Could not update visibility. No simulator has been loaded.", LogType.ERROR)
             return
         }
 
         if (session.job.isActive) {
-            Log.addToLog("[State-Edit] - Could not update visibility. The emulator cannot be running during visibility updates.", LogType.WARNING)
+            Log.addToLog("[State-Edit] - Could not update visibility. The simulator cannot be running during visibility updates.", LogType.WARNING)
             return
         }
 
@@ -282,12 +286,12 @@ class Engine() {
         val session = currentSession
 
         if (session == null) {
-            Log.addToLog("[State-Edit] - Could not update visibility. No emulator has been loaded.", LogType.ERROR)
+            Log.addToLog("[State-Edit] - Could not update visibility. No simulator has been loaded.", LogType.ERROR)
             return
         }
 
         if (session.job.isActive) {
-            Log.addToLog("[State-Edit] - Could not update visibility. The emulator cannot be running during visibility updates.", LogType.WARNING)
+            Log.addToLog("[State-Edit] - Could not update visibility. The simulator cannot be running during visibility updates.", LogType.WARNING)
             return
         }
 
@@ -317,12 +321,12 @@ class Engine() {
         val session = currentSession
 
         if (session == null) {
-            Log.addToLog("[State-Edit] - Could not update mutability. No emulator has been loaded.", LogType.ERROR)
+            Log.addToLog("[State-Edit] - Could not update mutability. No simulator has been loaded.", LogType.ERROR)
             return
         }
 
         if (session.job.isActive) {
-            Log.addToLog("[State-Edit] - Could not update mutability. The emulator cannot be running during mutability updates.", LogType.WARNING)
+            Log.addToLog("[State-Edit] - Could not update mutability. The simulator cannot be running during mutability updates.", LogType.WARNING)
             return
         }
 
@@ -353,12 +357,12 @@ class Engine() {
         val session = currentSession
 
         if (session == null) {
-            Log.addToLog("[State-Edit] - Could not update mutability. No emulator has been loaded.", LogType.ERROR)
+            Log.addToLog("[State-Edit] - Could not update mutability. No simulator has been loaded.", LogType.ERROR)
             return
         }
 
         if (session.job.isActive) {
-            Log.addToLog("[State-Edit] - Could not update mutability. The emulator cannot be running during mutability updates.", LogType.WARNING)
+            Log.addToLog("[State-Edit] - Could not update mutability. The simulator cannot be running during mutability updates.", LogType.WARNING)
             return
         }
 
@@ -386,7 +390,7 @@ class Engine() {
         val session = currentSession
 
         if (session == null) {
-            Log.addToLog("[State-Edit] - Could not get protocol names. No emulator has been loaded.", LogType.ERROR)
+            Log.addToLog("[State-Edit] - Could not get protocol names. No simulator has been loaded.", LogType.ERROR)
             return setOf()
         }
 
@@ -508,7 +512,7 @@ class Engine() {
         val session = currentSession
 
         if (session == null) {
-            Log.addToLog("[State-Edit] - Could not update cooldown of $varname. No emulator has been loaded.", LogType.ERROR)
+            Log.addToLog("[State-Edit] - Could not update cooldown of $varname. No simulator has been loaded.", LogType.ERROR)
             return
         }
 
@@ -518,7 +522,7 @@ class Engine() {
         }
 
         if (session.job.isActive) {
-            Log.addToLog("[State-Edit] - Could not update cooldown of $varname. The emulator cannot be running during cooldown updates.", LogType.WARNING)
+            Log.addToLog("[State-Edit] - Could not update cooldown of $varname. The simulator cannot be running during cooldown updates.", LogType.WARNING)
             return
         }
 
@@ -535,7 +539,7 @@ class Engine() {
         val session = currentSession
 
         if (session == null) {
-            Log.addToLog("[State-Edit] - Could not update state. No emulator has been loaded.", LogType.ERROR)
+            Log.addToLog("[State-Edit] - Could not update state. No simulator has been loaded.", LogType.ERROR)
             return
         }
 
@@ -587,12 +591,12 @@ class Engine() {
         val session = currentSession
 
         if (session == null) {
-            Log.addToLog("[Play] - Could not start emulator. No emulator has been loaded.", LogType.WARNING)
+            Log.addToLog("[Play] - Could not start simulator. No simulator has been loaded.", LogType.WARNING)
             return
         }
 
         if (session.job.isActive) {
-            Log.addToLog("[Play] - Could not start emulator. Emulator is already running.", LogType.WARNING)
+            Log.addToLog("[Play] - Could not start simulator. Simulator is already running.", LogType.WARNING)
             return
         }
 
@@ -609,6 +613,7 @@ class Engine() {
         }
         // We want to start fresh
         else {
+            Log.addToLog("[Play] - Starting the simulation.", LogType.INFO)
             val protocols = session.usecase.protocols
             session.job.start()
             startProtocols(protocols, session)
