@@ -1,0 +1,1160 @@
+{
+    "useCases": [
+        {
+            "name": "Physical",
+            "protocols": [
+                {
+                    "JsonDiscriminatorType": "com.github.ThomSipkens.protocols.WebSocketComponent",
+                    "name": "Garbage",
+                    "type": "CLIENT",
+                    "url": "ws://10.21.160.64:8080",
+                    "port": 8080,
+                    "startDelay": 0,
+                    "jsonCooldown": 500
+                }
+            ],
+            "system": {
+                "systemVariables": [
+                    {
+                        "JsonDiscriminatorType": "com.github.ThomSipkens.system.variables.SimplifiedSystemVariable",
+                        "name": "mode",
+                        "value": {
+                            "type": "String",
+                            "value": "Physical Mode"
+                        },
+                        "visible": true,
+                        "mutable": false,
+                        "cooldown": 1000,
+                        "preserveType": true
+                    }
+                ],
+                "subSystems": [
+                    {
+                        "name": "Temperature",
+                        "subsystemVariables": [
+                            {
+                                "JsonDiscriminatorType": "com.github.ThomSipkens.system.variables.SimplifiedSubsystemVariable",
+                                "name": "Temperature_Organic",
+                                "value": {
+                                    "type": "Double",
+                                    "value": "0.0"
+                                },
+                                "subsystemName": "Temperature",
+                                "visible": false,
+                                "mutable": false,
+                                "cooldown": 5000,
+                                "preserveType": true
+                            },
+                            {
+                                "JsonDiscriminatorType": "com.github.ThomSipkens.system.variables.SimplifiedSubsystemVariable",
+                                "name": "Temperature_PMD",
+                                "value": {
+                                    "type": "Double",
+                                    "value": "0.0"
+                                },
+                                "subsystemName": "Temperature",
+                                "visible": false,
+                                "mutable": false,
+                                "cooldown": 5000,
+                                "preserveType": true
+                            },
+                            {
+                                "JsonDiscriminatorType": "com.github.ThomSipkens.system.variables.SimplifiedSubsystemVariable",
+                                "name": "Temperature_Paper",
+                                "value": {
+                                    "type": "Double",
+                                    "value": "0.0"
+                                },
+                                "subsystemName": "Temperature",
+                                "visible": false,
+                                "mutable": false,
+                                "cooldown": 5000,
+                                "preserveType": true
+                            },
+                            {
+                                "JsonDiscriminatorType": "com.github.ThomSipkens.system.variables.SimplifiedSubsystemVariable",
+                                "name": "Average_Temperature",
+                                "value": {
+                                    "type": "Double",
+                                    "value": "0.0"
+                                },
+                                "subsystemName": "Temperature",
+                                "visible": false,
+                                "mutable": false,
+                                "cooldown": 5000,
+                                "preserveType": true
+                            }
+                        ],
+                        "rules": {
+                            "rules": [
+                                {
+                                    "condition": {
+                                        "condition": {
+                                            "JsonDiscriminatorType": "com.github.ThomSipkens.system.rules.conditions.DefaultCondition",
+                                            "result": true
+                                        },
+                                        "typeSensitive": false
+                                    },
+                                    "action": {
+                                        "actions": [
+                                            {
+                                                "JsonDiscriminatorType": "com.github.ThomSipkens.system.rules.actions.ExpressionAction",
+                                                "varName": "Average_Temperature",
+                                                "update": {
+                                                    "JsonDiscriminatorType": "com.github.ThomSipkens.system.rules.actions.ExpressionBasicExpression",
+                                                    "expression": {
+                                                        "JsonDiscriminatorType": "com.github.ThomSipkens.system.rules.actions.VariableExpressionExpression",
+                                                        "varName": "Temperature_Paper",
+                                                        "expression": {
+                                                            "JsonDiscriminatorType": "com.github.ThomSipkens.system.rules.actions.VariableVariableExpression",
+                                                            "varName1": "Temperature_Organic",
+                                                            "varName2": "Temperature_PMD",
+                                                            "operator": "+",
+                                                            "subsystemName": "Temperature"
+                                                        },
+                                                        "operator": "+",
+                                                        "subsystemName": "Temperature",
+                                                        "inverted": true
+                                                    },
+                                                    "value": {
+                                                        "type": "Double",
+                                                        "value": "3.0"
+                                                    },
+                                                    "operator": "/"
+                                                }
+                                            }
+                                        ],
+                                        "selections": []
+                                    },
+                                    "cooldown": 5000
+                                }
+                            ]
+                        }
+                    },
+                    {
+                        "name": "Humidity",
+                        "subsystemVariables": [
+                            {
+                                "JsonDiscriminatorType": "com.github.ThomSipkens.system.variables.SimplifiedSubsystemVariable",
+                                "name": "Humidity_Organic",
+                                "value": {
+                                    "type": "Double",
+                                    "value": "0.0"
+                                },
+                                "subsystemName": "Humidity",
+                                "visible": false,
+                                "mutable": false,
+                                "cooldown": 5000,
+                                "preserveType": true
+                            },
+                            {
+                                "JsonDiscriminatorType": "com.github.ThomSipkens.system.variables.SimplifiedSubsystemVariable",
+                                "name": "Humidity_PMD",
+                                "value": {
+                                    "type": "Double",
+                                    "value": "0.0"
+                                },
+                                "subsystemName": "Humidity",
+                                "visible": false,
+                                "mutable": false,
+                                "cooldown": 5000,
+                                "preserveType": true
+                            },
+                            {
+                                "JsonDiscriminatorType": "com.github.ThomSipkens.system.variables.SimplifiedSubsystemVariable",
+                                "name": "Humidity_Paper",
+                                "value": {
+                                    "type": "Double",
+                                    "value": "0.0"
+                                },
+                                "subsystemName": "Humidity",
+                                "visible": false,
+                                "mutable": false,
+                                "cooldown": 5000,
+                                "preserveType": true
+                            },
+                            {
+                                "JsonDiscriminatorType": "com.github.ThomSipkens.system.variables.SimplifiedSubsystemVariable",
+                                "name": "Average_Humidity",
+                                "value": {
+                                    "type": "Double",
+                                    "value": "0.0"
+                                },
+                                "subsystemName": "Humidity",
+                                "visible": false,
+                                "mutable": false,
+                                "cooldown": 5000,
+                                "preserveType": true
+                            }
+                        ],
+                        "rules": {
+                            "rules": [
+                                {
+                                    "condition": {
+                                        "condition": {
+                                            "JsonDiscriminatorType": "com.github.ThomSipkens.system.rules.conditions.DefaultCondition",
+                                            "result": true
+                                        },
+                                        "typeSensitive": false
+                                    },
+                                    "action": {
+                                        "actions": [
+                                            {
+                                                "JsonDiscriminatorType": "com.github.ThomSipkens.system.rules.actions.ExpressionAction",
+                                                "varName": "Average_Humidity",
+                                                "update": {
+                                                    "JsonDiscriminatorType": "com.github.ThomSipkens.system.rules.actions.ExpressionBasicExpression",
+                                                    "expression": {
+                                                        "JsonDiscriminatorType": "com.github.ThomSipkens.system.rules.actions.VariableExpressionExpression",
+                                                        "varName": "Humidity_Paper",
+                                                        "expression": {
+                                                            "JsonDiscriminatorType": "com.github.ThomSipkens.system.rules.actions.VariableVariableExpression",
+                                                            "varName1": "Humidity_Organic",
+                                                            "varName2": "Humidity_PMD",
+                                                            "operator": "+",
+                                                            "subsystemName": "Humidity"
+                                                        },
+                                                        "operator": "+",
+                                                        "subsystemName": "Humidity",
+                                                        "inverted": true
+                                                    },
+                                                    "value": {
+                                                        "type": "Double",
+                                                        "value": "3.0"
+                                                    },
+                                                    "operator": "/"
+                                                }
+                                            }
+                                        ],
+                                        "selections": []
+                                    },
+                                    "cooldown": 5000
+                                }
+                            ]
+                        }
+                    },
+                    {
+                        "name": "Distance",
+                        "subsystemVariables": [
+                            {
+                                "JsonDiscriminatorType": "com.github.ThomSipkens.system.variables.SimplifiedSubsystemVariable",
+                                "name": "Distance_Organic",
+                                "value": {
+                                    "type": "Double",
+                                    "value": "0.0"
+                                },
+                                "subsystemName": "Distance",
+                                "visible": false,
+                                "mutable": false,
+                                "cooldown": 5000,
+                                "preserveType": true
+                            },
+                            {
+                                "JsonDiscriminatorType": "com.github.ThomSipkens.system.variables.SimplifiedSubsystemVariable",
+                                "name": "Distance_PMD",
+                                "value": {
+                                    "type": "Double",
+                                    "value": "0.0"
+                                },
+                                "subsystemName": "Distance",
+                                "visible": false,
+                                "mutable": false,
+                                "cooldown": 5000,
+                                "preserveType": true
+                            },
+                            {
+                                "JsonDiscriminatorType": "com.github.ThomSipkens.system.variables.SimplifiedSubsystemVariable",
+                                "name": "Distance_Paper",
+                                "value": {
+                                    "type": "Double",
+                                    "value": "0.0"
+                                },
+                                "subsystemName": "Distance",
+                                "visible": false,
+                                "mutable": false,
+                                "cooldown": 5000,
+                                "preserveType": true
+                            },
+                            {
+                                "JsonDiscriminatorType": "com.github.ThomSipkens.system.variables.SimplifiedSubsystemVariable",
+                                "name": "Average_Distance",
+                                "value": {
+                                    "type": "Double",
+                                    "value": "0.0"
+                                },
+                                "subsystemName": "Distance",
+                                "visible": false,
+                                "mutable": false,
+                                "cooldown": 5000,
+                                "preserveType": true
+                            }
+                        ],
+                        "rules": {
+                            "rules": [
+                                {
+                                    "condition": {
+                                        "condition": {
+                                            "JsonDiscriminatorType": "com.github.ThomSipkens.system.rules.conditions.DefaultCondition",
+                                            "result": true
+                                        },
+                                        "typeSensitive": false
+                                    },
+                                    "action": {
+                                        "actions": [
+                                            {
+                                                "JsonDiscriminatorType": "com.github.ThomSipkens.system.rules.actions.ExpressionAction",
+                                                "varName": "Average_Distance",
+                                                "update": {
+                                                    "JsonDiscriminatorType": "com.github.ThomSipkens.system.rules.actions.ExpressionBasicExpression",
+                                                    "expression": {
+                                                        "JsonDiscriminatorType": "com.github.ThomSipkens.system.rules.actions.VariableExpressionExpression",
+                                                        "varName": "Distance_Paper",
+                                                        "expression": {
+                                                            "JsonDiscriminatorType": "com.github.ThomSipkens.system.rules.actions.VariableVariableExpression",
+                                                            "varName1": "Distance_Organic",
+                                                            "varName2": "Distance_PMD",
+                                                            "operator": "+",
+                                                            "subsystemName": "Distance"
+                                                        },
+                                                        "operator": "+",
+                                                        "subsystemName": "Distance",
+                                                        "inverted": true
+                                                    },
+                                                    "value": {
+                                                        "type": "Double",
+                                                        "value": "3.0"
+                                                    },
+                                                    "operator": "/"
+                                                }
+                                            }
+                                        ],
+                                        "selections": []
+                                    },
+                                    "cooldown": 5000
+                                }
+                            ]
+                        }
+                    },
+                    {
+                        "name": "isFull",
+                        "subsystemVariables": [
+                            {
+                                "JsonDiscriminatorType": "com.github.ThomSipkens.system.variables.SimplifiedSubsystemVariable",
+                                "name": "Organic_isFull",
+                                "value": {
+                                    "type": "Boolean",
+                                    "value": "false"
+                                },
+                                "subsystemName": "isFull",
+                                "visible": false,
+                                "mutable": false,
+                                "cooldown": 5000,
+                                "preserveType": true
+                            },
+                            {
+                                "JsonDiscriminatorType": "com.github.ThomSipkens.system.variables.SimplifiedSubsystemVariable",
+                                "name": "PMD_isFull",
+                                "value": {
+                                    "type": "Boolean",
+                                    "value": "false"
+                                },
+                                "subsystemName": "isFull",
+                                "visible": false,
+                                "mutable": false,
+                                "cooldown": 5000,
+                                "preserveType": true
+                            },
+                            {
+                                "JsonDiscriminatorType": "com.github.ThomSipkens.system.variables.SimplifiedSubsystemVariable",
+                                "name": "Paper_isFull",
+                                "value": {
+                                    "type": "Boolean",
+                                    "value": "false"
+                                },
+                                "subsystemName": "isFull",
+                                "visible": false,
+                                "mutable": false,
+                                "cooldown": 5000,
+                                "preserveType": true
+                            },
+                            {
+                                "JsonDiscriminatorType": "com.github.ThomSipkens.system.variables.SimplifiedSubsystemVariable",
+                                "name": "Amount_Full",
+                                "value": {
+                                    "type": "Int",
+                                    "value": "0"
+                                },
+                                "subsystemName": "isFull",
+                                "visible": false,
+                                "mutable": false,
+                                "cooldown": 5000,
+                                "preserveType": true
+                            }
+                        ],
+                        "rules": {
+                            "rules": [
+                                {
+                                    "condition": {
+                                        "condition": {
+                                            "JsonDiscriminatorType": "com.github.ThomSipkens.system.rules.conditions.ConditionConditionCondition",
+                                            "condition1": {
+                                                "JsonDiscriminatorType": "com.github.ThomSipkens.system.rules.conditions.ConditionConditionCondition",
+                                                "condition1": {
+                                                    "JsonDiscriminatorType": "com.github.ThomSipkens.system.rules.conditions.NotVariableCondition",
+                                                    "varName": "Organic_isFull",
+                                                    "subsystemName": "isFull"
+                                                },
+                                                "condition2": {
+                                                    "JsonDiscriminatorType": "com.github.ThomSipkens.system.rules.conditions.NotVariableCondition",
+                                                    "varName": "PMD_isFull",
+                                                    "subsystemName": "isFull"
+                                                },
+                                                "operator": "and"
+                                            },
+                                            "condition2": {
+                                                "JsonDiscriminatorType": "com.github.ThomSipkens.system.rules.conditions.NotVariableCondition",
+                                                "varName": "Paper_isFull",
+                                                "subsystemName": "isFull"
+                                            },
+                                            "operator": "and"
+                                        },
+                                        "typeSensitive": false
+                                    },
+                                    "action": {
+                                        "actions": [
+                                            {
+                                                "JsonDiscriminatorType": "com.github.ThomSipkens.system.rules.actions.ExpressionAction",
+                                                "varName": "Amount_Full",
+                                                "update": {
+                                                    "JsonDiscriminatorType": "com.github.ThomSipkens.system.rules.actions.DefaultExpression",
+                                                    "v": {
+                                                        "type": "Int",
+                                                        "value": "0"
+                                                    }
+                                                }
+                                            }
+                                        ],
+                                        "selections": []
+                                    },
+                                    "cooldown": 1000
+                                },
+                                {
+                                    "condition": {
+                                        "condition": {
+                                            "JsonDiscriminatorType": "com.github.ThomSipkens.system.rules.conditions.ConditionConditionCondition",
+                                            "condition1": {
+                                                "JsonDiscriminatorType": "com.github.ThomSipkens.system.rules.conditions.ConditionConditionCondition",
+                                                "condition1": {
+                                                    "JsonDiscriminatorType": "com.github.ThomSipkens.system.rules.conditions.ConditionConditionCondition",
+                                                    "condition1": {
+                                                        "JsonDiscriminatorType": "com.github.ThomSipkens.system.rules.conditions.ConditionVariableCondition",
+                                                        "condition": {
+                                                            "JsonDiscriminatorType": "com.github.ThomSipkens.system.rules.conditions.NotVariableCondition",
+                                                            "varName": "PMD_isFull",
+                                                            "subsystemName": "isFull"
+                                                        },
+                                                        "varName": "Organic_isFull",
+                                                        "operator": "and",
+                                                        "subsystemName": "isFull",
+                                                        "inverted": true
+                                                    },
+                                                    "condition2": {
+                                                        "JsonDiscriminatorType": "com.github.ThomSipkens.system.rules.conditions.NotVariableCondition",
+                                                        "varName": "Paper_isFull",
+                                                        "subsystemName": "isFull"
+                                                    },
+                                                    "operator": "and"
+                                                },
+                                                "condition2": {
+                                                    "JsonDiscriminatorType": "com.github.ThomSipkens.system.rules.conditions.ConditionConditionCondition",
+                                                    "condition1": {
+                                                        "JsonDiscriminatorType": "com.github.ThomSipkens.system.rules.conditions.ConditionVariableCondition",
+                                                        "condition": {
+                                                            "JsonDiscriminatorType": "com.github.ThomSipkens.system.rules.conditions.NotVariableCondition",
+                                                            "varName": "Organic_isFull",
+                                                            "subsystemName": "isFull"
+                                                        },
+                                                        "varName": "PMD_isFull",
+                                                        "operator": "and",
+                                                        "subsystemName": "isFull"
+                                                    },
+                                                    "condition2": {
+                                                        "JsonDiscriminatorType": "com.github.ThomSipkens.system.rules.conditions.NotVariableCondition",
+                                                        "varName": "Paper_isFull",
+                                                        "subsystemName": "isFull"
+                                                    },
+                                                    "operator": "and"
+                                                },
+                                                "operator": "or"
+                                            },
+                                            "condition2": {
+                                                "JsonDiscriminatorType": "com.github.ThomSipkens.system.rules.conditions.ConditionVariableCondition",
+                                                "condition": {
+                                                    "JsonDiscriminatorType": "com.github.ThomSipkens.system.rules.conditions.ConditionConditionCondition",
+                                                    "condition1": {
+                                                        "JsonDiscriminatorType": "com.github.ThomSipkens.system.rules.conditions.NotVariableCondition",
+                                                        "varName": "Organic_isFull",
+                                                        "subsystemName": "isFull"
+                                                    },
+                                                    "condition2": {
+                                                        "JsonDiscriminatorType": "com.github.ThomSipkens.system.rules.conditions.NotVariableCondition",
+                                                        "varName": "PMD_isFull",
+                                                        "subsystemName": "isFull"
+                                                    },
+                                                    "operator": "and"
+                                                },
+                                                "varName": "Paper_isFull",
+                                                "operator": "and",
+                                                "subsystemName": "isFull"
+                                            },
+                                            "operator": "or"
+                                        },
+                                        "typeSensitive": false
+                                    },
+                                    "action": {
+                                        "actions": [
+                                            {
+                                                "JsonDiscriminatorType": "com.github.ThomSipkens.system.rules.actions.ExpressionAction",
+                                                "varName": "Amount_Full",
+                                                "update": {
+                                                    "JsonDiscriminatorType": "com.github.ThomSipkens.system.rules.actions.DefaultExpression",
+                                                    "v": {
+                                                        "type": "Int",
+                                                        "value": "1"
+                                                    }
+                                                }
+                                            }
+                                        ],
+                                        "selections": []
+                                    },
+                                    "cooldown": 1000
+                                },
+                                {
+                                    "condition": {
+                                        "condition": {
+                                            "JsonDiscriminatorType": "com.github.ThomSipkens.system.rules.conditions.ConditionConditionCondition",
+                                            "condition1": {
+                                                "JsonDiscriminatorType": "com.github.ThomSipkens.system.rules.conditions.ConditionConditionCondition",
+                                                "condition1": {
+                                                    "JsonDiscriminatorType": "com.github.ThomSipkens.system.rules.conditions.ConditionConditionCondition",
+                                                    "condition1": {
+                                                        "JsonDiscriminatorType": "com.github.ThomSipkens.system.rules.conditions.VariableVariableCondition",
+                                                        "varName1": "Organic_isFull",
+                                                        "varName2": "PMD_isFull",
+                                                        "subsystemName": "isFull",
+                                                        "operator": "and"
+                                                    },
+                                                    "condition2": {
+                                                        "JsonDiscriminatorType": "com.github.ThomSipkens.system.rules.conditions.NotVariableCondition",
+                                                        "varName": "Paper_isFull",
+                                                        "subsystemName": "isFull"
+                                                    },
+                                                    "operator": "and"
+                                                },
+                                                "condition2": {
+                                                    "JsonDiscriminatorType": "com.github.ThomSipkens.system.rules.conditions.ConditionVariableCondition",
+                                                    "condition": {
+                                                        "JsonDiscriminatorType": "com.github.ThomSipkens.system.rules.conditions.ConditionVariableCondition",
+                                                        "condition": {
+                                                            "JsonDiscriminatorType": "com.github.ThomSipkens.system.rules.conditions.NotVariableCondition",
+                                                            "varName": "PMD_isFull",
+                                                            "subsystemName": "isFull"
+                                                        },
+                                                        "varName": "Organic_isFull",
+                                                        "operator": "and",
+                                                        "subsystemName": "isFull",
+                                                        "inverted": true
+                                                    },
+                                                    "varName": "Paper_isFull",
+                                                    "operator": "and",
+                                                    "subsystemName": "isFull"
+                                                },
+                                                "operator": "or"
+                                            },
+                                            "condition2": {
+                                                "JsonDiscriminatorType": "com.github.ThomSipkens.system.rules.conditions.ConditionVariableCondition",
+                                                "condition": {
+                                                    "JsonDiscriminatorType": "com.github.ThomSipkens.system.rules.conditions.ConditionVariableCondition",
+                                                    "condition": {
+                                                        "JsonDiscriminatorType": "com.github.ThomSipkens.system.rules.conditions.NotVariableCondition",
+                                                        "varName": "Organic_isFull",
+                                                        "subsystemName": "isFull"
+                                                    },
+                                                    "varName": "PMD_isFull",
+                                                    "operator": "and",
+                                                    "subsystemName": "isFull"
+                                                },
+                                                "varName": "Paper_isFull",
+                                                "operator": "and",
+                                                "subsystemName": "isFull"
+                                            },
+                                            "operator": "or"
+                                        },
+                                        "typeSensitive": false
+                                    },
+                                    "action": {
+                                        "actions": [
+                                            {
+                                                "JsonDiscriminatorType": "com.github.ThomSipkens.system.rules.actions.ExpressionAction",
+                                                "varName": "Amount_Full",
+                                                "update": {
+                                                    "JsonDiscriminatorType": "com.github.ThomSipkens.system.rules.actions.DefaultExpression",
+                                                    "v": {
+                                                        "type": "Int",
+                                                        "value": "2"
+                                                    }
+                                                }
+                                            }
+                                        ],
+                                        "selections": []
+                                    },
+                                    "cooldown": 1000
+                                },
+                                {
+                                    "condition": {
+                                        "condition": {
+                                            "JsonDiscriminatorType": "com.github.ThomSipkens.system.rules.conditions.ConditionVariableCondition",
+                                            "condition": {
+                                                "JsonDiscriminatorType": "com.github.ThomSipkens.system.rules.conditions.VariableVariableCondition",
+                                                "varName1": "Organic_isFull",
+                                                "varName2": "PMD_isFull",
+                                                "subsystemName": "isFull",
+                                                "operator": "and"
+                                            },
+                                            "varName": "Paper_isFull",
+                                            "operator": "and",
+                                            "subsystemName": "isFull"
+                                        },
+                                        "typeSensitive": false
+                                    },
+                                    "action": {
+                                        "actions": [
+                                            {
+                                                "JsonDiscriminatorType": "com.github.ThomSipkens.system.rules.actions.ExpressionAction",
+                                                "varName": "Amount_Full",
+                                                "update": {
+                                                    "JsonDiscriminatorType": "com.github.ThomSipkens.system.rules.actions.DefaultExpression",
+                                                    "v": {
+                                                        "type": "Int",
+                                                        "value": "3"
+                                                    }
+                                                }
+                                            }
+                                        ],
+                                        "selections": []
+                                    },
+                                    "cooldown": 1000
+                                }
+                            ]
+                        }
+                    }
+                ]
+            },
+            "settings": {
+                "overflowSettings": "WARNINGS"
+            }
+        },
+        {
+            "name": "Simulation",
+            "protocols": [
+                {
+                    "JsonDiscriminatorType": "com.github.ThomSipkens.protocols.WebSocketComponent",
+                    "name": "Garbage",
+                    "type": "CLIENT",
+                    "url": "ws://10.21.160.64:8080",
+                    "port": 8080,
+                    "startDelay": 0,
+                    "jsonCooldown": 500
+                }
+            ],
+            "system": {
+                "systemVariables": [
+                    {
+                        "JsonDiscriminatorType": "com.github.ThomSipkens.system.variables.SimplifiedSystemVariable",
+                        "name": "mode",
+                        "value": {
+                            "type": "String",
+                            "value": "Simulation Mode"
+                        },
+                        "visible": true,
+                        "mutable": false,
+                        "cooldown": 1000,
+                        "preserveType": true
+                    },
+                    {
+                        "JsonDiscriminatorType": "com.github.ThomSipkens.system.variables.SimplifiedSystemVariable",
+                        "name": "Organic_isFull",
+                        "value": {
+                            "type": "Boolean",
+                            "value": "false"
+                        },
+                        "visible": false,
+                        "mutable": false,
+                        "cooldown": 5000,
+                        "preserveType": true
+                    },
+                    {
+                        "JsonDiscriminatorType": "com.github.ThomSipkens.system.variables.SimplifiedSystemVariable",
+                        "name": "PMD_isFull",
+                        "value": {
+                            "type": "Boolean",
+                            "value": "false"
+                        },
+                        "visible": false,
+                        "mutable": false,
+                        "cooldown": 5000,
+                        "preserveType": true
+                    },
+                    {
+                        "JsonDiscriminatorType": "com.github.ThomSipkens.system.variables.SimplifiedSystemVariable",
+                        "name": "Paper_isFull",
+                        "value": {
+                            "type": "Boolean",
+                            "value": "false"
+                        },
+                        "visible": false,
+                        "mutable": false,
+                        "cooldown": 5000,
+                        "preserveType": true
+                    }
+                ],
+                "subSystems": [
+                    {
+                        "name": "FillingBins",
+                        "subsystemVariables": [
+                            {
+                                "JsonDiscriminatorType": "com.github.ThomSipkens.system.variables.SimplifiedSubsystemVariable",
+                                "name": "Distance_Organic",
+                                "value": {
+                                    "type": "Double",
+                                    "value": "0.0"
+                                },
+                                "subsystemName": "FillingBins",
+                                "visible": false,
+                                "mutable": false,
+                                "cooldown": 5000,
+                                "preserveType": true
+                            },
+                            {
+                                "JsonDiscriminatorType": "com.github.ThomSipkens.system.variables.SimplifiedSubsystemVariable",
+                                "name": "Distance_PMD",
+                                "value": {
+                                    "type": "Double",
+                                    "value": "0.0"
+                                },
+                                "subsystemName": "FillingBins",
+                                "visible": false,
+                                "mutable": false,
+                                "cooldown": 5000,
+                                "preserveType": true
+                            },
+                            {
+                                "JsonDiscriminatorType": "com.github.ThomSipkens.system.variables.SimplifiedSubsystemVariable",
+                                "name": "Distance_Paper",
+                                "value": {
+                                    "type": "Double",
+                                    "value": "0.0"
+                                },
+                                "subsystemName": "FillingBins",
+                                "visible": false,
+                                "mutable": false,
+                                "cooldown": 5000,
+                                "preserveType": true
+                            }
+                        ],
+                        "rules": {
+                            "rules": [
+                                {
+                                    "condition": {
+                                        "condition": {
+                                            "JsonDiscriminatorType": "com.github.ThomSipkens.system.rules.conditions.VariableBasicCondition",
+                                            "varName": "Distance_Organic",
+                                            "targetValue": {
+                                                "type": "Double",
+                                                "value": "80.0"
+                                            },
+                                            "subsystemName": "FillingBins",
+                                            "operator": "leq"
+                                        },
+                                        "typeSensitive": false
+                                    },
+                                    "action": {
+                                        "actions": [],
+                                        "selections": [
+                                            {
+                                                "range": "0..1",
+                                                "seed": null,
+                                                "options": [
+                                                    {
+                                                        "JsonDiscriminatorType": "com.github.ThomSipkens.system.rules.actions.ExpressionAction",
+                                                        "varName": "Distance_Organic",
+                                                        "update": {
+                                                            "JsonDiscriminatorType": "com.github.ThomSipkens.system.rules.actions.VariableBasicExpression",
+                                                            "varName": "Distance_Organic",
+                                                            "value": {
+                                                                "type": "Double",
+                                                                "value": "20.0"
+                                                            },
+                                                            "operator": "+",
+                                                            "subsystemName": "FillingBins"
+                                                        }
+                                                    }
+                                                ]
+                                            }
+                                        ]
+                                    },
+                                    "cooldown": 10000
+                                },
+                                {
+                                    "condition": {
+                                        "condition": {
+                                            "JsonDiscriminatorType": "com.github.ThomSipkens.system.rules.conditions.VariableBasicCondition",
+                                            "varName": "Distance_PMD",
+                                            "targetValue": {
+                                                "type": "Double",
+                                                "value": "80.0"
+                                            },
+                                            "subsystemName": "FillingBins",
+                                            "operator": "leq"
+                                        },
+                                        "typeSensitive": false
+                                    },
+                                    "action": {
+                                        "actions": [],
+                                        "selections": [
+                                            {
+                                                "range": "0..1",
+                                                "seed": null,
+                                                "options": [
+                                                    {
+                                                        "JsonDiscriminatorType": "com.github.ThomSipkens.system.rules.actions.ExpressionAction",
+                                                        "varName": "Distance_PMD",
+                                                        "update": {
+                                                            "JsonDiscriminatorType": "com.github.ThomSipkens.system.rules.actions.VariableBasicExpression",
+                                                            "varName": "Distance_PMD",
+                                                            "value": {
+                                                                "type": "Double",
+                                                                "value": "20.0"
+                                                            },
+                                                            "operator": "+",
+                                                            "subsystemName": "FillingBins"
+                                                        }
+                                                    }
+                                                ]
+                                            }
+                                        ]
+                                    },
+                                    "cooldown": 10000
+                                },
+                                {
+                                    "condition": {
+                                        "condition": {
+                                            "JsonDiscriminatorType": "com.github.ThomSipkens.system.rules.conditions.VariableBasicCondition",
+                                            "varName": "Distance_Paper",
+                                            "targetValue": {
+                                                "type": "Double",
+                                                "value": "80.0"
+                                            },
+                                            "subsystemName": "FillingBins",
+                                            "operator": "leq"
+                                        },
+                                        "typeSensitive": false
+                                    },
+                                    "action": {
+                                        "actions": [],
+                                        "selections": [
+                                            {
+                                                "range": "0..1",
+                                                "seed": null,
+                                                "options": [
+                                                    {
+                                                        "JsonDiscriminatorType": "com.github.ThomSipkens.system.rules.actions.ExpressionAction",
+                                                        "varName": "Distance_Paper",
+                                                        "update": {
+                                                            "JsonDiscriminatorType": "com.github.ThomSipkens.system.rules.actions.VariableBasicExpression",
+                                                            "varName": "Distance_Paper",
+                                                            "value": {
+                                                                "type": "Double",
+                                                                "value": "20.0"
+                                                            },
+                                                            "operator": "+",
+                                                            "subsystemName": "FillingBins"
+                                                        }
+                                                    }
+                                                ]
+                                            }
+                                        ]
+                                    },
+                                    "cooldown": 10000
+                                },
+                                {
+                                    "condition": {
+                                        "condition": {
+                                            "JsonDiscriminatorType": "com.github.ThomSipkens.system.rules.conditions.VariableBasicCondition",
+                                            "varName": "Distance_Organic",
+                                            "targetValue": {
+                                                "type": "Double",
+                                                "value": "75.0"
+                                            },
+                                            "subsystemName": "FillingBins",
+                                            "operator": "geq"
+                                        },
+                                        "typeSensitive": false
+                                    },
+                                    "action": {
+                                        "actions": [
+                                            {
+                                                "JsonDiscriminatorType": "com.github.ThomSipkens.system.rules.actions.ConditionAction",
+                                                "varName": "Organic_isFull",
+                                                "update": {
+                                                    "JsonDiscriminatorType": "com.github.ThomSipkens.system.rules.conditions.DefaultCondition",
+                                                    "result": true
+                                                }
+                                            }
+                                        ],
+                                        "selections": []
+                                    },
+                                    "cooldown": 1000
+                                },
+                                {
+                                    "condition": {
+                                        "condition": {
+                                            "JsonDiscriminatorType": "com.github.ThomSipkens.system.rules.conditions.VariableBasicCondition",
+                                            "varName": "Distance_Organic",
+                                            "targetValue": {
+                                                "type": "Double",
+                                                "value": "75.0"
+                                            },
+                                            "subsystemName": "FillingBins",
+                                            "operator": "lt"
+                                        },
+                                        "typeSensitive": false
+                                    },
+                                    "action": {
+                                        "actions": [
+                                            {
+                                                "JsonDiscriminatorType": "com.github.ThomSipkens.system.rules.actions.ConditionAction",
+                                                "varName": "Organic_isFull",
+                                                "update": {
+                                                    "JsonDiscriminatorType": "com.github.ThomSipkens.system.rules.conditions.DefaultCondition",
+                                                    "result": false
+                                                }
+                                            }
+                                        ],
+                                        "selections": []
+                                    },
+                                    "cooldown": 1000
+                                },
+                                {
+                                    "condition": {
+                                        "condition": {
+                                            "JsonDiscriminatorType": "com.github.ThomSipkens.system.rules.conditions.VariableBasicCondition",
+                                            "varName": "Distance_PMD",
+                                            "targetValue": {
+                                                "type": "Double",
+                                                "value": "75.0"
+                                            },
+                                            "subsystemName": "FillingBins",
+                                            "operator": "geq"
+                                        },
+                                        "typeSensitive": false
+                                    },
+                                    "action": {
+                                        "actions": [
+                                            {
+                                                "JsonDiscriminatorType": "com.github.ThomSipkens.system.rules.actions.ConditionAction",
+                                                "varName": "PMD_isFull",
+                                                "update": {
+                                                    "JsonDiscriminatorType": "com.github.ThomSipkens.system.rules.conditions.DefaultCondition",
+                                                    "result": true
+                                                }
+                                            }
+                                        ],
+                                        "selections": []
+                                    },
+                                    "cooldown": 1000
+                                },
+                                {
+                                    "condition": {
+                                        "condition": {
+                                            "JsonDiscriminatorType": "com.github.ThomSipkens.system.rules.conditions.VariableBasicCondition",
+                                            "varName": "Distance_PMD",
+                                            "targetValue": {
+                                                "type": "Double",
+                                                "value": "75.0"
+                                            },
+                                            "subsystemName": "FillingBins",
+                                            "operator": "lt"
+                                        },
+                                        "typeSensitive": false
+                                    },
+                                    "action": {
+                                        "actions": [
+                                            {
+                                                "JsonDiscriminatorType": "com.github.ThomSipkens.system.rules.actions.ConditionAction",
+                                                "varName": "PMD_isFull",
+                                                "update": {
+                                                    "JsonDiscriminatorType": "com.github.ThomSipkens.system.rules.conditions.DefaultCondition",
+                                                    "result": false
+                                                }
+                                            }
+                                        ],
+                                        "selections": []
+                                    },
+                                    "cooldown": 1000
+                                },
+                                {
+                                    "condition": {
+                                        "condition": {
+                                            "JsonDiscriminatorType": "com.github.ThomSipkens.system.rules.conditions.VariableBasicCondition",
+                                            "varName": "Distance_Paper",
+                                            "targetValue": {
+                                                "type": "Double",
+                                                "value": "75.0"
+                                            },
+                                            "subsystemName": "FillingBins",
+                                            "operator": "geq"
+                                        },
+                                        "typeSensitive": false
+                                    },
+                                    "action": {
+                                        "actions": [
+                                            {
+                                                "JsonDiscriminatorType": "com.github.ThomSipkens.system.rules.actions.ConditionAction",
+                                                "varName": "Paper_isFull",
+                                                "update": {
+                                                    "JsonDiscriminatorType": "com.github.ThomSipkens.system.rules.conditions.DefaultCondition",
+                                                    "result": true
+                                                }
+                                            }
+                                        ],
+                                        "selections": []
+                                    },
+                                    "cooldown": 1000
+                                },
+                                {
+                                    "condition": {
+                                        "condition": {
+                                            "JsonDiscriminatorType": "com.github.ThomSipkens.system.rules.conditions.VariableBasicCondition",
+                                            "varName": "Distance_Paper",
+                                            "targetValue": {
+                                                "type": "Double",
+                                                "value": "75.0"
+                                            },
+                                            "subsystemName": "FillingBins",
+                                            "operator": "lt"
+                                        },
+                                        "typeSensitive": false
+                                    },
+                                    "action": {
+                                        "actions": [
+                                            {
+                                                "JsonDiscriminatorType": "com.github.ThomSipkens.system.rules.actions.ConditionAction",
+                                                "varName": "Paper_isFull",
+                                                "update": {
+                                                    "JsonDiscriminatorType": "com.github.ThomSipkens.system.rules.conditions.DefaultCondition",
+                                                    "result": false
+                                                }
+                                            }
+                                        ],
+                                        "selections": []
+                                    },
+                                    "cooldown": 1000
+                                }
+                            ]
+                        }
+                    },
+                    {
+                        "name": "ExtraData",
+                        "subsystemVariables": [
+                            {
+                                "JsonDiscriminatorType": "com.github.ThomSipkens.system.variables.SimplifiedSubsystemVariable",
+                                "name": "Temperature_Organic",
+                                "value": {
+                                    "type": "Double",
+                                    "value": "0.0"
+                                },
+                                "subsystemName": "ExtraData",
+                                "visible": false,
+                                "mutable": false,
+                                "cooldown": 5000,
+                                "preserveType": true
+                            },
+                            {
+                                "JsonDiscriminatorType": "com.github.ThomSipkens.system.variables.SimplifiedSubsystemVariable",
+                                "name": "Humidity_Organic",
+                                "value": {
+                                    "type": "Double",
+                                    "value": "0.0"
+                                },
+                                "subsystemName": "ExtraData",
+                                "visible": false,
+                                "mutable": false,
+                                "cooldown": 5000,
+                                "preserveType": true
+                            },
+                            {
+                                "JsonDiscriminatorType": "com.github.ThomSipkens.system.variables.SimplifiedSubsystemVariable",
+                                "name": "Temperature_PMD",
+                                "value": {
+                                    "type": "Double",
+                                    "value": "0.0"
+                                },
+                                "subsystemName": "ExtraData",
+                                "visible": false,
+                                "mutable": false,
+                                "cooldown": 5000,
+                                "preserveType": true
+                            },
+                            {
+                                "JsonDiscriminatorType": "com.github.ThomSipkens.system.variables.SimplifiedSubsystemVariable",
+                                "name": "Humidity_PMD",
+                                "value": {
+                                    "type": "Double",
+                                    "value": "0.0"
+                                },
+                                "subsystemName": "ExtraData",
+                                "visible": false,
+                                "mutable": false,
+                                "cooldown": 5000,
+                                "preserveType": true
+                            },
+                            {
+                                "JsonDiscriminatorType": "com.github.ThomSipkens.system.variables.SimplifiedSubsystemVariable",
+                                "name": "Temperature_Paper",
+                                "value": {
+                                    "type": "Double",
+                                    "value": "0.0"
+                                },
+                                "subsystemName": "ExtraData",
+                                "visible": false,
+                                "mutable": false,
+                                "cooldown": 5000,
+                                "preserveType": true
+                            },
+                            {
+                                "JsonDiscriminatorType": "com.github.ThomSipkens.system.variables.SimplifiedSubsystemVariable",
+                                "name": "Humidity_Paper",
+                                "value": {
+                                    "type": "Double",
+                                    "value": "0.0"
+                                },
+                                "subsystemName": "ExtraData",
+                                "visible": false,
+                                "mutable": false,
+                                "cooldown": 5000,
+                                "preserveType": true
+                            }
+                        ],
+                        "rules": {
+                            "rules": []
+                        }
+                    }
+                ]
+            },
+            "settings": {
+                "overflowSettings": "WARNINGS"
+            }
+        }
+    ]
+}

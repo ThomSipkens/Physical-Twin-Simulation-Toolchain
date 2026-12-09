@@ -1,0 +1,453 @@
+{
+    "useCases": [
+        {
+            "name": "Main",
+            "protocols": [
+                {
+                    "JsonDiscriminatorType": "com.github.ThomSipkens.protocols.SocketIOComponent",
+                    "name": "PTClient",
+                    "url": "ws://localhost:3000/hal",
+                    "port": 3000,
+                    "inputEvent": "inputUpdate",
+                    "outputEvent": "outputUpdate"
+                }
+            ],
+            "system": {
+                "systemVariables": [
+                    {
+                        "JsonDiscriminatorType": "com.github.ThomSipkens.system.variables.SimplifiedSystemVariable",
+                        "name": "45",
+                        "value": {
+                            "type": "Boolean",
+                            "value": "true"
+                        },
+                        "visible": false,
+                        "mutable": true,
+                        "cooldown": 5000,
+                        "preserveType": true
+                    },
+                    {
+                        "JsonDiscriminatorType": "com.github.ThomSipkens.system.variables.SimplifiedSystemVariable",
+                        "name": "3",
+                        "value": {
+                            "type": "Boolean",
+                            "value": "false"
+                        },
+                        "visible": false,
+                        "mutable": true,
+                        "cooldown": 5000,
+                        "preserveType": true
+                    },
+                    {
+                        "JsonDiscriminatorType": "com.github.ThomSipkens.system.variables.SimplifiedSystemVariable",
+                        "name": "4",
+                        "value": {
+                            "type": "Boolean",
+                            "value": "false"
+                        },
+                        "visible": false,
+                        "mutable": true,
+                        "cooldown": 5000,
+                        "preserveType": true
+                    },
+                    {
+                        "JsonDiscriminatorType": "com.github.ThomSipkens.system.variables.SimplifiedSystemVariable",
+                        "name": "27",
+                        "value": {
+                            "type": "Boolean",
+                            "value": "false"
+                        },
+                        "visible": false,
+                        "mutable": true,
+                        "cooldown": 5000,
+                        "preserveType": true
+                    },
+                    {
+                        "JsonDiscriminatorType": "com.github.ThomSipkens.system.variables.SimplifiedSystemVariable",
+                        "name": "2",
+                        "value": {
+                            "type": "Boolean",
+                            "value": "false"
+                        },
+                        "visible": false,
+                        "mutable": true,
+                        "cooldown": 5000,
+                        "preserveType": true
+                    },
+                    {
+                        "JsonDiscriminatorType": "com.github.ThomSipkens.system.variables.SimplifiedSystemVariable",
+                        "name": "8",
+                        "value": {
+                            "type": "Boolean",
+                            "value": "false"
+                        },
+                        "visible": false,
+                        "mutable": true,
+                        "cooldown": 5000,
+                        "preserveType": true
+                    },
+                    {
+                        "JsonDiscriminatorType": "com.github.ThomSipkens.system.variables.SimplifiedSystemVariable",
+                        "name": "13",
+                        "value": {
+                            "type": "Boolean",
+                            "value": "true"
+                        },
+                        "visible": false,
+                        "mutable": true,
+                        "cooldown": 5000,
+                        "preserveType": true
+                    },
+                    {
+                        "JsonDiscriminatorType": "com.github.ThomSipkens.system.variables.SimplifiedSystemVariable",
+                        "name": "24",
+                        "value": {
+                            "type": "Boolean",
+                            "value": "false"
+                        },
+                        "visible": false,
+                        "mutable": true,
+                        "cooldown": 5000,
+                        "preserveType": true
+                    },
+                    {
+                        "JsonDiscriminatorType": "com.github.ThomSipkens.system.variables.SimplifiedSystemVariable",
+                        "name": "26",
+                        "value": {
+                            "type": "Boolean",
+                            "value": "false"
+                        },
+                        "visible": false,
+                        "mutable": true,
+                        "cooldown": 5000,
+                        "preserveType": true
+                    },
+                    {
+                        "JsonDiscriminatorType": "com.github.ThomSipkens.system.variables.SimplifiedSystemVariable",
+                        "name": "35",
+                        "value": {
+                            "type": "Boolean",
+                            "value": "true"
+                        },
+                        "visible": false,
+                        "mutable": true,
+                        "cooldown": 5000,
+                        "preserveType": true
+                    },
+                    {
+                        "JsonDiscriminatorType": "com.github.ThomSipkens.system.variables.SimplifiedSystemVariable",
+                        "name": "34",
+                        "value": {
+                            "type": "Boolean",
+                            "value": "true"
+                        },
+                        "visible": false,
+                        "mutable": true,
+                        "cooldown": 5000,
+                        "preserveType": true
+                    },
+                    {
+                        "JsonDiscriminatorType": "com.github.ThomSipkens.system.variables.SimplifiedSystemVariable",
+                        "name": "28",
+                        "value": {
+                            "type": "Boolean",
+                            "value": "false"
+                        },
+                        "visible": true,
+                        "mutable": false,
+                        "cooldown": 5000,
+                        "preserveType": true
+                    },
+                    {
+                        "JsonDiscriminatorType": "com.github.ThomSipkens.system.variables.SimplifiedSystemVariable",
+                        "name": "16",
+                        "value": {
+                            "type": "Boolean",
+                            "value": "false"
+                        },
+                        "visible": true,
+                        "mutable": false,
+                        "cooldown": 5000,
+                        "preserveType": true
+                    },
+                    {
+                        "JsonDiscriminatorType": "com.github.ThomSipkens.system.variables.SimplifiedSystemVariable",
+                        "name": "18",
+                        "value": {
+                            "type": "Boolean",
+                            "value": "false"
+                        },
+                        "visible": true,
+                        "mutable": false,
+                        "cooldown": 5000,
+                        "preserveType": true
+                    },
+                    {
+                        "JsonDiscriminatorType": "com.github.ThomSipkens.system.variables.SimplifiedSystemVariable",
+                        "name": "15",
+                        "value": {
+                            "type": "Boolean",
+                            "value": "false"
+                        },
+                        "visible": true,
+                        "mutable": false,
+                        "cooldown": 5000,
+                        "preserveType": true
+                    },
+                    {
+                        "JsonDiscriminatorType": "com.github.ThomSipkens.system.variables.SimplifiedSystemVariable",
+                        "name": "29",
+                        "value": {
+                            "type": "Boolean",
+                            "value": "false"
+                        },
+                        "visible": true,
+                        "mutable": false,
+                        "cooldown": 5000,
+                        "preserveType": true
+                    }
+                ],
+                "subSystems": [
+                    {
+                        "name": "A",
+                        "subsystemVariables": [],
+                        "rules": {
+                            "rules": [
+                                {
+                                    "condition": {
+                                        "condition": {
+                                            "JsonDiscriminatorType": "com.github.ThomSipkens.system.rules.conditions.VariableBasicCondition",
+                                            "varName": "45",
+                                            "targetValue": {
+                                                "type": "Boolean",
+                                                "value": "false"
+                                            },
+                                            "subsystemName": "A",
+                                            "operator": "eq"
+                                        },
+                                        "typeSensitive": false
+                                    },
+                                    "action": {
+                                        "actions": [
+                                            {
+                                                "JsonDiscriminatorType": "com.github.ThomSipkens.system.rules.actions.ConditionAction",
+                                                "varName": "28",
+                                                "update": {
+                                                    "JsonDiscriminatorType": "com.github.ThomSipkens.system.rules.conditions.DefaultCondition",
+                                                    "result": true
+                                                }
+                                            }
+                                        ],
+                                        "selections": []
+                                    },
+                                    "cooldown": 100
+                                },
+                                {
+                                    "condition": {
+                                        "condition": {
+                                            "JsonDiscriminatorType": "com.github.ThomSipkens.system.rules.conditions.VariableBasicCondition",
+                                            "varName": "3",
+                                            "targetValue": {
+                                                "type": "Boolean",
+                                                "value": "true"
+                                            },
+                                            "subsystemName": "A",
+                                            "operator": "eq"
+                                        },
+                                        "typeSensitive": false
+                                    },
+                                    "action": {
+                                        "actions": [
+                                            {
+                                                "JsonDiscriminatorType": "com.github.ThomSipkens.system.rules.actions.ConditionAction",
+                                                "varName": "16",
+                                                "update": {
+                                                    "JsonDiscriminatorType": "com.github.ThomSipkens.system.rules.conditions.DefaultCondition",
+                                                    "result": true
+                                                }
+                                            },
+                                            {
+                                                "JsonDiscriminatorType": "com.github.ThomSipkens.system.rules.actions.ConditionAction",
+                                                "varName": "28",
+                                                "update": {
+                                                    "JsonDiscriminatorType": "com.github.ThomSipkens.system.rules.conditions.DefaultCondition",
+                                                    "result": false
+                                                }
+                                            }
+                                        ],
+                                        "selections": []
+                                    },
+                                    "cooldown": 100
+                                },
+                                {
+                                    "condition": {
+                                        "condition": {
+                                            "JsonDiscriminatorType": "com.github.ThomSipkens.system.rules.conditions.VariableBasicCondition",
+                                            "varName": "8",
+                                            "targetValue": {
+                                                "type": "Boolean",
+                                                "value": "true"
+                                            },
+                                            "subsystemName": "A",
+                                            "operator": "eq"
+                                        },
+                                        "typeSensitive": false
+                                    },
+                                    "action": {
+                                        "actions": [
+                                            {
+                                                "JsonDiscriminatorType": "com.github.ThomSipkens.system.rules.actions.ConditionAction",
+                                                "varName": "18",
+                                                "update": {
+                                                    "JsonDiscriminatorType": "com.github.ThomSipkens.system.rules.conditions.DefaultCondition",
+                                                    "result": true
+                                                }
+                                            }
+                                        ],
+                                        "selections": []
+                                    },
+                                    "cooldown": 100
+                                },
+                                {
+                                    "condition": {
+                                        "condition": {
+                                            "JsonDiscriminatorType": "com.github.ThomSipkens.system.rules.conditions.VariableBasicCondition",
+                                            "varName": "13",
+                                            "targetValue": {
+                                                "type": "Boolean",
+                                                "value": "false"
+                                            },
+                                            "subsystemName": "A",
+                                            "operator": "eq"
+                                        },
+                                        "typeSensitive": false
+                                    },
+                                    "action": {
+                                        "actions": [
+                                            {
+                                                "JsonDiscriminatorType": "com.github.ThomSipkens.system.rules.actions.ConditionAction",
+                                                "varName": "15",
+                                                "update": {
+                                                    "JsonDiscriminatorType": "com.github.ThomSipkens.system.rules.conditions.DefaultCondition",
+                                                    "result": true
+                                                }
+                                            },
+                                            {
+                                                "JsonDiscriminatorType": "com.github.ThomSipkens.system.rules.actions.ConditionAction",
+                                                "varName": "16",
+                                                "update": {
+                                                    "JsonDiscriminatorType": "com.github.ThomSipkens.system.rules.conditions.DefaultCondition",
+                                                    "result": false
+                                                }
+                                            }
+                                        ],
+                                        "selections": []
+                                    },
+                                    "cooldown": 100
+                                },
+                                {
+                                    "condition": {
+                                        "condition": {
+                                            "JsonDiscriminatorType": "com.github.ThomSipkens.system.rules.conditions.VariableBasicCondition",
+                                            "varName": "24",
+                                            "targetValue": {
+                                                "type": "Boolean",
+                                                "value": "true"
+                                            },
+                                            "subsystemName": "A",
+                                            "operator": "eq"
+                                        },
+                                        "typeSensitive": false
+                                    },
+                                    "action": {
+                                        "actions": [
+                                            {
+                                                "JsonDiscriminatorType": "com.github.ThomSipkens.system.rules.actions.ConditionAction",
+                                                "varName": "18",
+                                                "update": {
+                                                    "JsonDiscriminatorType": "com.github.ThomSipkens.system.rules.conditions.DefaultCondition",
+                                                    "result": false
+                                                }
+                                            }
+                                        ],
+                                        "selections": []
+                                    },
+                                    "cooldown": 100
+                                },
+                                {
+                                    "condition": {
+                                        "condition": {
+                                            "JsonDiscriminatorType": "com.github.ThomSipkens.system.rules.conditions.VariableBasicCondition",
+                                            "varName": "26",
+                                            "targetValue": {
+                                                "type": "Boolean",
+                                                "value": "true"
+                                            },
+                                            "subsystemName": "A",
+                                            "operator": "eq"
+                                        },
+                                        "typeSensitive": false
+                                    },
+                                    "action": {
+                                        "actions": [
+                                            {
+                                                "JsonDiscriminatorType": "com.github.ThomSipkens.system.rules.actions.ConditionAction",
+                                                "varName": "29",
+                                                "update": {
+                                                    "JsonDiscriminatorType": "com.github.ThomSipkens.system.rules.conditions.DefaultCondition",
+                                                    "result": true
+                                                }
+                                            }
+                                        ],
+                                        "selections": []
+                                    },
+                                    "cooldown": 100
+                                },
+                                {
+                                    "condition": {
+                                        "condition": {
+                                            "JsonDiscriminatorType": "com.github.ThomSipkens.system.rules.conditions.VariableBasicCondition",
+                                            "varName": "34",
+                                            "targetValue": {
+                                                "type": "Boolean",
+                                                "value": "false"
+                                            },
+                                            "subsystemName": "A",
+                                            "operator": "eq"
+                                        },
+                                        "typeSensitive": false
+                                    },
+                                    "action": {
+                                        "actions": [
+                                            {
+                                                "JsonDiscriminatorType": "com.github.ThomSipkens.system.rules.actions.ConditionAction",
+                                                "varName": "15",
+                                                "update": {
+                                                    "JsonDiscriminatorType": "com.github.ThomSipkens.system.rules.conditions.DefaultCondition",
+                                                    "result": false
+                                                }
+                                            },
+                                            {
+                                                "JsonDiscriminatorType": "com.github.ThomSipkens.system.rules.actions.ConditionAction",
+                                                "varName": "29",
+                                                "update": {
+                                                    "JsonDiscriminatorType": "com.github.ThomSipkens.system.rules.conditions.DefaultCondition",
+                                                    "result": false
+                                                }
+                                            }
+                                        ],
+                                        "selections": []
+                                    },
+                                    "cooldown": 100
+                                }
+                            ]
+                        }
+                    }
+                ]
+            },
+            "settings": {
+                "overflowSettings": "WARNINGS"
+            }
+        }
+    ]
+}
